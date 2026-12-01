@@ -15,8 +15,11 @@ import {
   Skeleton,
 } from '@/components/basic';
 import { useAuth } from '@/context/AuthContext';
-import { AppointmentStatus, QueueStatus, Role } from '@/types/enums';
+import { AppointmentStatus, Permission, QueueStatus, Role } from '@/types/enums';
+import { CLINICAL_CARE_ROLES } from '@/types/permission-groups';
 import { formatLongWeekdayDate, formatTime, todayLocalIso } from '@/utils/format';
+import { hasPermission } from '@/utils/permissions';
+import { displayPetName } from '@/utils/pet-name';
 import { TodaySchedule } from '../dashboard/TodaySchedule';
 import { WaitingList } from '../dashboard/WaitingList';
 
@@ -25,9 +28,17 @@ const QUEUE_POLL_MS = 30_000;
 const VACCINATION_DUE_DAYS = 7;
 
 export function ClinicalDashboardPage() {
-  const { user } = useAuth();
+  const { user, permissions } = useAuth();
   const branchId = user?.branchId ?? undefined;
   const isDoctor = user?.role === Role.DOCTOR;
+  const canReceiveAtDesk =
+    hasPermission(user?.role, permissions, Permission.QUEUE_MANAGE) &&
+    hasPermission(user?.role, permissions, Permission.APPOINTMENT_CREATE);
+  const canViewVaccinations = Boolean(
+    user?.role &&
+      CLINICAL_CARE_ROLES.includes(user.role) &&
+      hasPermission(user.role, permissions, Permission.VACCINATION_VIEW),
+  );
   const today = todayLocalIso();
 
   const queueQuery = useQuery({
@@ -53,6 +64,7 @@ export function ClinicalDashboardPage() {
   const vaccinationQuery = useQuery({
     queryKey: ['vaccinations', 'due', branchId, VACCINATION_DUE_DAYS],
     queryFn: () => vaccinationsApi.due({ days: VACCINATION_DUE_DAYS, branchId }),
+    enabled: canViewVaccinations,
   });
 
   const queue = queueQuery.data ?? [];
@@ -76,13 +88,15 @@ export function ClinicalDashboardPage() {
         title="Hôm nay"
         description={formatLongWeekdayDate(new Date())}
         actions={
-          <Link
-            to="/staff/queue"
-            className="inline-flex min-h-touch items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
-          >
-            <Icon name="plus" className="h-4 w-4" />
-            Tiếp nhận khách
-          </Link>
+          canReceiveAtDesk ? (
+            <Link
+              to="/staff/queue"
+              className="inline-flex min-h-touch items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+            >
+              <Icon name="plus" className="h-4 w-4" />
+              Tiếp nhận khách
+            </Link>
+          ) : undefined
         }
       />
 
@@ -104,7 +118,11 @@ export function ClinicalDashboardPage() {
             <StatTile
               label="Đang khám"
               value={inRoom.length}
-              hint={inRoom.length > 0 ? inRoom.map((entry) => entry.pet?.name).join(', ') : 'Chưa có ca nào'}
+              hint={
+                inRoom.length > 0
+                  ? inRoom.map((entry) => displayPetName(entry.pet?.name)).join(', ')
+                  : 'Chưa có ca nào'
+              }
               icon="stethoscope"
               to="/staff/queue"
             />
@@ -115,14 +133,24 @@ export function ClinicalDashboardPage() {
               icon="calendar"
               to="/staff/appointments"
             />
-            <StatTile
-              label={`Nhắc tiêm ${VACCINATION_DUE_DAYS} ngày tới`}
-              value={vaccinationQuery.data?.length ?? 0}
-              hint="Cần gọi nhắc chủ nuôi"
-              icon="syringe"
-              tone={(vaccinationQuery.data?.length ?? 0) > 0 ? 'warning' : 'default'}
-              to="/staff/vaccinations/due"
-            />
+            {canViewVaccinations ? (
+              <StatTile
+                label={`Nhắc tiêm ${VACCINATION_DUE_DAYS} ngày tới`}
+                value={vaccinationQuery.data?.length ?? 0}
+                hint="Cần gọi nhắc chủ nuôi"
+                icon="syringe"
+                tone={(vaccinationQuery.data?.length ?? 0) > 0 ? 'warning' : 'default'}
+                to="/staff/vaccinations/due"
+              />
+            ) : (
+              <StatTile
+                label="Hoàn tất hôm nay"
+                value={completed.length}
+                hint={`Trên tổng ${appointments.length} lịch hẹn`}
+                icon="check"
+                to="/staff/appointments"
+              />
+            )}
           </>
         )}
       </section>
@@ -143,44 +171,46 @@ export function ClinicalDashboardPage() {
             onRetry={() => void queueQuery.refetch()}
           />
 
-          <Card as="section">
-            <CardHeader>
-              <CardTitle as="h2">Cần nhắc lịch tiêm</CardTitle>
-              <Link
-                to="/staff/vaccinations/due"
-                className="text-sm font-medium text-primary hover:underline"
-              >
-                Xem tất cả
-              </Link>
-            </CardHeader>
-            <CardBody className="pt-3">
-              {vaccinationQuery.isLoading ? (
-                <Skeleton className="h-20 w-full" />
-              ) : (vaccinationQuery.data ?? []).length === 0 ? (
-                <EmptyState
-                  className="border-0 bg-transparent px-0 py-6"
-                  title="Không có mũi nào đến hạn"
-                  description={`Trong ${VACCINATION_DUE_DAYS} ngày tới.`}
-                />
-              ) : (
-                <ul className="flex flex-col divide-y divide-border">
-                  {(vaccinationQuery.data ?? []).slice(0, 5).map((row) => (
-                    <li key={`${row.petId}-${row.vaccineId}`} className="py-2 first:pt-0 last:pb-0">
-                      <Link
-                        to={`/staff/patients/${row.petId}`}
-                        className="block text-data font-medium text-foreground hover:text-primary"
-                      >
-                        {row.petName}
-                      </Link>
-                      <p className="text-xs text-muted">
-                        {row.vaccineName} · hạn {row.nextDueDate}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardBody>
-          </Card>
+          {canViewVaccinations && (
+            <Card as="section">
+              <CardHeader>
+                <CardTitle as="h2">Cần nhắc lịch tiêm</CardTitle>
+                <Link
+                  to="/staff/vaccinations/due"
+                  className="text-sm font-medium text-primary hover:underline"
+                >
+                  Xem tất cả
+                </Link>
+              </CardHeader>
+              <CardBody className="pt-3">
+                {vaccinationQuery.isLoading ? (
+                  <Skeleton className="h-20 w-full" />
+                ) : (vaccinationQuery.data ?? []).length === 0 ? (
+                  <EmptyState
+                    className="border-0 bg-transparent px-0 py-6"
+                    title="Không có mũi nào đến hạn"
+                    description={`Trong ${VACCINATION_DUE_DAYS} ngày tới.`}
+                  />
+                ) : (
+                  <ul className="flex flex-col divide-y divide-border">
+                    {(vaccinationQuery.data ?? []).slice(0, 5).map((row) => (
+                      <li key={`${row.petId}-${row.vaccineId}`} className="py-2 first:pt-0 last:pb-0">
+                        <Link
+                          to={`/staff/patients/${row.petId}`}
+                          className="block text-data font-medium text-foreground hover:text-primary"
+                        >
+                          {displayPetName(row.petName)}
+                        </Link>
+                        <p className="text-xs text-muted">
+                          {row.vaccineName} · hạn {row.nextDueDate}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CardBody>
+            </Card>
+          )}
         </div>
       </div>
     </div>

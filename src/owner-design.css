@@ -13,8 +13,8 @@
 .pet-public p { line-height: 1.75; }
 .pet-public h1, .pet-public h2 { text-wrap: balance; }
 .pet-public h2 { font-size: clamp(1.4rem, 2.6vw, 2rem); letter-spacing: -.04em; }
-.pet-public :where(input, select, textarea) { border-radius: 12px; }
-.pet-public :where(input, select) { min-height: 46px; }
+.pet-public :where(input:not([type='radio']):not([type='checkbox']), select, textarea) { border-radius: 12px; }
+.pet-public :where(input:not([type='radio']):not([type='checkbox']), select) { min-height: 46px; }
 .pet-public :where(button, a):focus-visible { outline: 3px solid #ab7856; outline-offset: 4px; }
 .pet-header { background: #f8f7f2f5; box-shadow: none; }
 .pet-header > nav { height: 88px; gap: 28px; }
@@ -85,9 +85,6 @@
 .pet-auth-form h1 { font-size: 30px; font-weight: 500; }
 .pet-auth > p { grid-column: 2; }
 .owner-space { background: #f8f7f2; }
-.owner-navigation { max-width: 1208px; padding-block: 25px; }
-.owner-navigation nav { padding: 5px; background: #ecefe5; border-radius: 99px; }
-.owner-navigation nav a { font-size: 1rem; }
 .owner-brand small { font-size: 1rem; }
 .owner-welcome { background: #e7ecdd; border-radius: 24px; }
 .owner-welcome > div { padding: 38px; }
@@ -106,9 +103,9 @@
 .doctor-editorial-card { background: #fff; padding: 28px; }
 .doctor-profile-details summary { font-size: 1rem; }
 .doctor-profile-expanded dd { font-size: 1rem; }
-.pet-chat { max-width: 960px; padding-block: 52px; }
-.pet-chat h1 { font-size: 26px; line-height: 1.4; font-weight: 700; }
-.pet-chat [role='log'] { padding: 24px; border-radius: 22px; min-height: 390px; background: #fff; }
+.pet-chat { max-width: 960px; padding-block: 12px; }
+.pet-chat h1 { font-size: 20px; line-height: 1.35; font-weight: 700; }
+.pet-chat [role='log'] { padding: 18px; border-radius: 20px; background: #fff; }
 .pet-chat form { background: transparent; padding: 0; border: none; }
 .pet-chat form input { border: 0; }
 .pet-footer { background: #edf0e7; }
@@ -144,12 +141,10 @@
   .pet-auth { display: block; max-width: 500px; padding-block: 32px; }
   .pet-auth-story { display: none; }
   .pet-auth-form { padding: 26px; }
-  .pet-page-heading > div { padding-top: 36px; padding-bottom: 30px; }
-  .owner-navigation nav { width: 100%; border-radius: 14px; }
-  .owner-navigation nav a { padding-inline: 10px; font-size: 1rem; }
-  .pet-chat { padding-block: 30px; }
-  .pet-chat h1 { font-size: 22px; line-height: 1.4; }
-  .pet-chat [role='log'] { padding: 16px; }
+  .pet-page-heading > div { padding-top: 32px; padding-bottom: 28px; }
+  .pet-chat { padding-block: 8px; }
+  .pet-chat h1 { font-size: 18px; line-height: 1.35; }
+  .pet-chat [role='log'] { padding: 14px; }
 }
 @media(prefers-reduced-motion: reduce) {
   .pet-public *, .pet-public *::before, .pet-public *::after { animation: none !important; transition: none !important; }

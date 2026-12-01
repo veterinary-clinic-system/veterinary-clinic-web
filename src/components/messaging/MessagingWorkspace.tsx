@@ -35,7 +35,7 @@ export function MessagingWorkspace({ basePath, viewer, className }: MessagingWor
   return (
     <div
       className={cn(
-        'grid h-[calc(100vh-12rem)] min-h-[28rem] overflow-hidden rounded-xl border border-border bg-surface lg:grid-cols-[20rem_1fr]',
+        'grid h-full min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-surface lg:grid-cols-[20rem_1fr]',
         className,
       )}
     >
@@ -46,7 +46,7 @@ export function MessagingWorkspace({ basePath, viewer, className }: MessagingWor
           conversationId && 'hidden lg:flex',
         )}
       >
-        <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-3">
           <h2 className="font-semibold text-foreground">Cuộc trò chuyện</h2>
           <Button size="sm" variant="secondary" onClick={() => setDialogOpen(true)}>
             <Icon name="plus" className="h-4 w-4" />
@@ -67,7 +67,12 @@ export function MessagingWorkspace({ basePath, viewer, className }: MessagingWor
         </div>
       </aside>
 
-      <div className={cn('min-h-0', !conversationId && 'hidden lg:block')}>
+      <div
+        className={cn(
+          'flex min-h-0 flex-col overflow-hidden',
+          !conversationId && 'hidden lg:flex',
+        )}
+      >
         {active && user ? (
           <MessageThread
             key={active.id}

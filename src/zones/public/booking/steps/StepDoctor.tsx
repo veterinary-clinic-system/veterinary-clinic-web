@@ -1,15 +1,17 @@
-import { EmptyState, Skeleton } from '@/components/basic';
+import { Link } from 'react-router-dom';
+import { cn, EmptyState, Skeleton } from '@/components/basic';
 import { getInitial, specializationLabel } from '@/utils/display';
 import { ANY_DOCTOR } from '../types';
 import { BookingForm } from '../use-booking-form';
-import { DoctorProfileDetails } from '../../components/DoctorProfileDetails';
 
 export function StepDoctor({
   doctor,
   branchName,
+  onBeforeViewProfile,
 }: {
   doctor: BookingForm['doctor'];
   branchName?: string;
+  onBeforeViewProfile?: () => void;
 }) {
   return (
     <section aria-labelledby="buoc-bac-si">
@@ -67,11 +69,10 @@ export function StepDoctor({
         {doctor.list?.map((item) => (
           <div
             key={item.id}
-            className={`booking-doctor-choice${doctor.id === item.id ? 'is-selected' : ''}`}
+            className={cn('booking-doctor-choice', doctor.id === item.id && 'is-selected')}
           >
             <button
               type="button"
-              key={item.id}
               aria-pressed={doctor.id === item.id}
               onClick={() => doctor.select(item.id)}
               className={
@@ -112,7 +113,16 @@ export function StepDoctor({
                 </span>
               </span>
             </button>
-            <DoctorProfileDetails doctor={item} />
+            <div className="flex justify-end px-4 py-2.5">
+              <Link
+                to={`/doctors/${item.id}`}
+                state={{ fromBooking: true }}
+                onClick={() => onBeforeViewProfile?.()}
+                className="text-xs font-semibold text-primary hover:underline"
+              >
+                Xem hồ sơ bác sĩ →
+              </Link>
+            </div>
           </div>
         ))}
       </div>

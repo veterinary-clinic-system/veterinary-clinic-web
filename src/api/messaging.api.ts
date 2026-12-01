@@ -38,6 +38,7 @@ export interface ChatMessage {
   kind: MessageKind;
   body: string | null;
   imageUrl: string | null;
+  imageUrls?: string[];
   createdAt: string;
   call: {
     id: string;
@@ -48,6 +49,15 @@ export interface ChatMessage {
     endedAt: string | null;
     endReason: string | null;
   } | null;
+}
+
+export function resolveMessageImages(
+  message: Pick<ChatMessage, 'imageUrl' | 'imageUrls'>,
+): string[] {
+  if (message.imageUrls && message.imageUrls.length > 0) {
+    return message.imageUrls.filter(Boolean);
+  }
+  return message.imageUrl ? [message.imageUrl] : [];
 }
 
 export interface RtcConfig {
@@ -82,7 +92,7 @@ export const messagingApi = {
 
   send: async (
     conversationId: string,
-    payload: { body?: string; imageUrl?: string },
+    payload: { body?: string; imageUrl?: string; imageUrls?: string[] },
   ): Promise<ChatMessage> =>
     (await apiClient.post(`/messaging/conversations/${conversationId}/messages`, payload)).data,
 

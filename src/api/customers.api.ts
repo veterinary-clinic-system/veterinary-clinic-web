@@ -39,9 +39,29 @@ export type UpdateCustomerPayload = Partial<
   Pick<CreateCustomerPayload, 'fullName' | 'avatarUrl' | 'email' | 'dateOfBirth' | 'address' | 'note'>
 > & { active?: boolean };
 
+export interface CustomerLookupRecord {
+  id: string;
+  customerCode?: string;
+  fullName: string;
+  phone: string;
+  email: string | null;
+  address: string | null;
+  isActive: boolean;
+}
+
+export interface CustomerLookupResult {
+  found: boolean;
+  customer: CustomerLookupRecord | null;
+  pets: Pet[];
+}
+
 export const customersApi = {
   list: (params: CustomerListParams) =>
     apiClient.get<PaginatedResult<Customer>>('/customers', { params }).then((r) => r.data),
+  lookupByPhone: (phone: string) =>
+    apiClient
+      .get<CustomerLookupResult>('/customers/lookup', { params: { phone } })
+      .then((r) => r.data),
   getOne: (id: string) => apiClient.get<CustomerDetail>(`/customers/${id}`).then((r) => r.data),
   create: (payload: CreateCustomerPayload) =>
     apiClient.post<CustomerDetail>('/customers', payload).then((r) => r.data),

@@ -39,7 +39,7 @@ export function DoctorShiftsTab() {
           { value: '', label: '— Chọn bác sĩ —' },
           ...doctors.map((doctor) => ({
             value: doctor.id,
-            label: `${doctor.fullName} · ${doctor.branch.branchName}`,
+            label: doctor.branch ? `${doctor.fullName} · ${doctor.branch.branchName}` : doctor.fullName,
           })),
         ]}
       />

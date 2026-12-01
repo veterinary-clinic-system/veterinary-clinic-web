@@ -1,10 +1,17 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { ForbiddenState } from '@/components/basic';
 import { useAuth } from '@/context/AuthContext';
-import { Role, STAFF_ROLES } from '@/types/enums';
+import { Permission, Role, STAFF_ROLES } from '@/types/enums';
+import { hasAnyPermission } from '@/utils/permissions';
 
-export function RequireAuth({ allow }: { allow?: Role[] }) {
-  const { user, isLoading } = useAuth();
+export function RequireAuth({
+  allow,
+  permissions: requiredPermissions,
+}: {
+  allow?: Role[];
+  permissions?: Permission[];
+}) {
+  const { user, permissions, isLoading } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -15,7 +22,14 @@ export function RequireAuth({ allow }: { allow?: Role[] }) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (allow && !allow.includes(user.role)) {
+  const roleDenied = Boolean(allow && !allow.includes(user.role));
+  const permissionDenied = Boolean(
+    requiredPermissions &&
+      requiredPermissions.length > 0 &&
+      !hasAnyPermission(user.role, permissions, requiredPermissions),
+  );
+
+  if (roleDenied || permissionDenied) {
     const isStaff = STAFF_ROLES.includes(user.role);
     const inStaffConsole = location.pathname.startsWith('/staff');
 

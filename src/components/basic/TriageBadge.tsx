@@ -10,16 +10,16 @@ const COLOR_CLASSES: Record<PriorityColor, string> = {
   [PriorityColor.RED]: 'bg-triage-red/10 text-triage-red',
   [PriorityColor.ORANGE]: 'bg-triage-orange/10 text-triage-orange',
   [PriorityColor.YELLOW]: 'bg-triage-yellow/10 text-triage-yellow',
-  [PriorityColor.GREEN]: 'bg-triage-green/10 text-triage-green',
   [PriorityColor.BLUE]: 'bg-triage-blue/10 text-triage-blue',
+  [PriorityColor.GREEN]: 'bg-triage-green/10 text-triage-green',
 };
 
 const DOT_CLASSES: Record<PriorityColor, string> = {
   [PriorityColor.RED]: 'bg-triage-red',
   [PriorityColor.ORANGE]: 'bg-triage-orange',
   [PriorityColor.YELLOW]: 'bg-triage-yellow',
-  [PriorityColor.GREEN]: 'bg-triage-green',
   [PriorityColor.BLUE]: 'bg-triage-blue',
+  [PriorityColor.GREEN]: 'bg-triage-green',
 };
 
 export function TriageBadge({ color, className }: TriageBadgeProps) {

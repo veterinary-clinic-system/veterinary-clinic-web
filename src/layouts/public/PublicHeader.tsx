@@ -163,7 +163,8 @@ export function PublicHeader() {
         <div className="flex flex-col gap-1">
           {navItems.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className={drawerNavClass}>
-              {item.label}
+              <span className="flex-1">{item.label}</span>
+              {item.to === '/my/messages' && <UnreadMessagesBadge className="ml-2" />}
             </NavLink>
           ))}
 

@@ -1,9 +1,11 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Appointment } from '@/types/models';
 import { SummaryRow } from './SummaryRow';
 import { PaymentStatus } from '@/types/enums';
 import { sepayApi, SepayQrTicket } from '@/api/billing.api';
-import { useQuery } from '@tanstack/react-query';
+import { SepayTransferInfo } from '@/components/SepayTransferInfo';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatCurrency, formatWeekdayDateTimeVN } from '@/utils/format';
 import type { BookingForm } from './use-booking-form';
 
@@ -22,14 +24,23 @@ export function BookingSuccess({
   isLoggedIn: boolean;
   payment: BookingForm['payment'];
 }) {
+  const queryClient = useQueryClient();
   const statusQuery = useQuery({
     queryKey: ['public-sepay-ticket', payment.ticket?.paymentId],
     queryFn: () => sepayApi.publicTicket(payment.ticket!.paymentId),
     enabled: !!payment.ticket,
-    refetchInterval: (query) =>
-      query.state.data?.status === PaymentStatus.PENDING ? 3_000 : false,
+    refetchInterval: (query) => {
+      const status = query.state.data?.status;
+      return !status || status === PaymentStatus.PENDING ? 3_000 : false;
+    },
   });
   const paid = statusQuery.data?.status === PaymentStatus.SUCCESS;
+
+  useEffect(() => {
+    if (paid) {
+      void queryClient.invalidateQueries({ queryKey: ['appointments'] });
+    }
+  }, [paid, queryClient]);
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 text-center">
@@ -146,13 +157,12 @@ function BookingPayment({
       <img
         src={ticket.qrImageUrl}
         alt="Mã QR thanh toán phí đặt lịch"
-        className="mx-auto mt-4 w-full max-w-64 rounded-lg"
+        className="mx-auto mt-4 w-full max-w-64 rounded-lg border border-border bg-white p-2"
       />
-      <p className="mt-3 text-sm text-muted">Nội dung chuyển khoản</p>
-      <p className="mt-1 select-all font-mono font-semibold text-foreground">
-        {ticket.transferContent}
+      <SepayTransferInfo ticket={ticket} className="mx-auto mt-4 max-w-md" />
+      <p className="mt-3 text-xs text-muted">
+        Giữ nguyên nội dung chuyển khoản — hệ thống đang tự động chờ xác nhận thanh toán.
       </p>
-      <p className="mt-3 text-xs text-muted">Hệ thống đang tự động chờ xác nhận thanh toán.</p>
     </div>
   );
 }

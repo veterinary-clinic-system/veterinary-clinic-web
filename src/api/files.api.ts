@@ -7,6 +7,7 @@ export type FileCategory =
   | 'user-avatars'
   | 'employee-avatars'
   | 'catalog-images'
+  | 'branch-images'
   | 'symptom-photos'
   | 'symptom-videos'
   | 'exam-attachments'

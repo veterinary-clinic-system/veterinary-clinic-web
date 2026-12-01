@@ -31,6 +31,28 @@ const LIMIT = 20;
 
 const CAN_WRITE_ROLES = [Role.ADMIN, Role.MANAGER, Role.PHARMACIST];
 
+function referenceTypeLabel(type: string | null | undefined): string {
+  switch (type?.toUpperCase()) {
+    case 'GOODS_RECEIPT':
+      return 'Phiếu nhập';
+    case 'STOCK_TAKE':
+      return 'Kiểm kê';
+    case 'PURCHASE_ORDER':
+      return 'Đơn đặt hàng';
+    case 'INVOICE':
+    case 'POS':
+      return 'Hóa đơn';
+    case 'PRESCRIPTION':
+      return 'Đơn thuốc';
+    case 'MANUAL':
+    case 'MANUAL_ISSUE':
+    case 'MANUAL_ADJUSTMENT':
+      return 'Thủ công';
+    default:
+      return type || '—';
+  }
+}
+
 export function InventoryPage() {
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -252,24 +274,59 @@ export function InventoryPage() {
   ];
 
   const ledgerColumns: Column<InventoryTransaction>[] = [
-    { key: 'createdAt', header: 'Thời điểm', render: (row) => formatDateTime(row.createdAt) },
+    {
+      key: 'createdAt',
+      header: 'Thời điểm',
+      className: 'whitespace-nowrap tabular-nums text-muted',
+      render: (row) => formatDateTime(row.createdAt),
+    },
     {
       key: 'type',
       header: 'Loại',
+      className: 'whitespace-nowrap',
       render: (row) => <Badge>{INVENTORY_TRANSACTION_TYPE_LABEL_VI[row.type]}</Badge>,
     },
     {
       key: 'quantityChange',
       header: 'Thay đổi',
-      
+      align: 'right',
+      className: 'whitespace-nowrap tabular-nums font-medium',
       render: (row) => (
         <span className={row.quantityChange < 0 ? 'text-danger' : 'text-success'}>
           {row.quantityChange > 0 ? `+${row.quantityChange}` : row.quantityChange}
         </span>
       ),
     },
-    { key: 'quantityAfter', header: 'Tồn sau', render: (row) => row.quantityAfter },
-    { key: 'batch', header: 'Lô', render: (row) => row.batch?.batchNo ?? '—' },
+    {
+      key: 'quantityAfter',
+      header: 'Tồn sau',
+      align: 'right',
+      className: 'whitespace-nowrap tabular-nums',
+      render: (row) => row.quantityAfter,
+    },
+    {
+      key: 'batch',
+      header: 'Lô',
+      className: 'whitespace-nowrap font-mono text-xs text-muted',
+      render: (row) => row.batch?.batchNo ?? '—',
+    },
+    {
+      key: 'reference',
+      header: 'Chứng từ',
+      className: 'whitespace-nowrap',
+      render: (row) => (
+        <span className="inline-flex items-center gap-1.5 text-xs">
+          <span className="font-medium text-foreground">
+            {referenceTypeLabel(row.referenceType)}
+          </span>
+          {row.referenceId && (
+            <span className="font-mono text-muted" title={row.referenceId}>
+              #{row.referenceId.slice(0, 8).toUpperCase()}
+            </span>
+          )}
+        </span>
+      ),
+    },
     { key: 'note', header: 'Ghi chú', render: (row) => row.note ?? '—' },
   ];
 
@@ -389,6 +446,7 @@ export function InventoryPage() {
         open={ledgerOf !== null}
         onClose={() => setLedgerOf(null)}
         title={ledgerOf ? `Sổ cái — ${ledgerOf.item?.itemName ?? ''}` : ''}
+        className="max-w-5xl"
         footer={
           <Button variant="secondary" onClick={() => setLedgerOf(null)}>
             Đóng
@@ -401,6 +459,7 @@ export function InventoryPage() {
             ngược, không sửa dòng cũ.
           </p>
           <Table
+            minWidth="850px"
             columns={ledgerColumns}
             data={ledgerQuery.data?.data ?? []}
             getRowId={(row) => row.id}

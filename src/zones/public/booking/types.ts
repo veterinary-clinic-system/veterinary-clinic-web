@@ -53,4 +53,5 @@ export interface BookingHandoffState {
   branchId?: string;
   serviceId?: string;
   petId?: string;
+  restoreDraft?: boolean;
 }

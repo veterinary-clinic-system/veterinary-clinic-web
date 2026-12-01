@@ -1,9 +1,8 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { DoctorPublic } from '@/api/doctors.api';
 import { Avatar, Badge, Button, Icon } from '@/components/basic';
 import { specializationLabel } from '@/utils/display';
 import { getVnYear } from '@/utils/format';
-import { DoctorProfileDetails } from './DoctorProfileDetails';
 
 function experienceLabel(yearOfStart: number | null): string | null {
   if (!yearOfStart) return null;
@@ -21,17 +20,20 @@ export function DoctorCard({ doctor }: { doctor: DoctorPublic }) {
       <Avatar name={doctor.fullName} src={doctor.avatarUrl} size="lg" />
 
       <div className="min-w-0 flex-1">
-        {}
-        <h3 className="text-base font-semibold text-foreground">{doctor.fullName}</h3>
+        <h3 className="text-base font-semibold text-foreground">
+          <Link to={`/doctors/${doctor.id}`} className="hover:text-primary hover:underline">
+            {doctor.fullName}
+          </Link>
+        </h3>
 
         <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted">
-          <Icon name="building" className="h-4 w-4" />
+          <Icon name="building" className="h-4 w-4 shrink-0" />
           <span className="truncate">{doctor.branch?.branchName ?? 'Chi nhánh đang cập nhật'}</span>
         </p>
         {experience && (
           <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted">
-            <Icon name="clock" className="h-4 w-4" />
-            {experience}
+            <Icon name="clock" className="h-4 w-4 shrink-0" />
+            <span>{experience}</span>
           </p>
         )}
 
@@ -45,17 +47,23 @@ export function DoctorCard({ doctor }: { doctor: DoctorPublic }) {
           </ul>
         )}
 
-        <DoctorProfileDetails doctor={doctor} />
-        <Button
-          variant="secondary"
-          size="sm"
-          className="mt-4"
-          onClick={() =>
-            navigate('/booking', { state: { doctorId: doctor.id, branchId: doctor.branch?.id } })
-          }
-        >
-          Đặt lịch với bác sĩ này
-        </Button>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() =>
+              navigate('/booking', { state: { doctorId: doctor.id, branchId: doctor.branch?.id } })
+            }
+          >
+            Đặt lịch với bác sĩ này
+          </Button>
+          <Link
+            to={`/doctors/${doctor.id}`}
+            className="text-sm font-medium text-primary hover:underline"
+          >
+            Xem hồ sơ bác sĩ →
+          </Link>
+        </div>
       </div>
     </article>
   );

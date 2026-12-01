@@ -1,5 +1,5 @@
 import { ChangeEvent, useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigationType } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/context/AuthContext';
 import { branchesApi } from '@/api/branches.api';
@@ -15,6 +15,8 @@ import { SepayQrTicket } from '@/api/billing.api';
 import { useToast } from '@/components/basic';
 import { getErrorMessage, isConflictError } from '@/utils/errors';
 import { addVnDays, addVnWeeks, parseVnDateKey, todayLocalIso } from '@/utils/format';
+import { normalizePetName, validatePetName } from '@/utils/pet-name';
+import { clearBookingDraft, loadBookingDraft, saveBookingDraft } from './draft';
 import {
   BookingHandoffState,
   createEmptyNewPet,
@@ -30,40 +32,95 @@ import { resolveOwnedPetId } from './handoff';
 export function useBookingForm() {
   const { user } = useAuth();
   const location = useLocation();
+  const navigationType = useNavigationType();
   const queryClient = useQueryClient();
   const toast = useToast();
   const isOwner = user?.role === Role.PET_OWNER;
   const handoff = (location.state as BookingHandoffState | null) ?? {};
 
-  const [step, setStep] = useState<Step>(1);
+  const [initialState] = useState(() => {
+    const shouldRestore = Boolean(handoff.restoreDraft) || navigationType === 'POP';
+    const draft = shouldRestore ? loadBookingDraft() : null;
+    const initialBranchId = handoff.branchId ?? draft?.branchId ?? '';
+    const branchChanged = Boolean(
+      handoff.branchId && draft?.branchId && handoff.branchId !== draft.branchId,
+    );
+    const initialDoctorId =
+      handoff.doctorId !== undefined
+        ? handoff.doctorId
+        : branchChanged
+          ? null
+          : (draft?.doctorId ?? null);
+    const doctorChanged = Boolean(
+      handoff.doctorId !== undefined && draft?.doctorId && handoff.doctorId !== draft.doctorId,
+    );
+    const initialServiceId = handoff.serviceId ?? draft?.serviceId ?? '';
+    const initialSelectedSlot =
+      branchChanged || doctorChanged ? null : (draft?.selectedSlot ?? null);
+    const initialStep: Step = (() => {
+      if (!draft) return 1;
+      if (branchChanged) return initialServiceId ? 3 : 2;
+      if (doctorChanged) return initialBranchId && initialServiceId ? 3 : 1;
+      return draft.step;
+    })();
+    return {
+      draft,
+      shouldRestore,
+      step: initialStep,
+      branchId: initialBranchId,
+      doctorId: initialDoctorId,
+      serviceId: initialServiceId,
+      selectedSlot: initialSelectedSlot,
+    };
+  });
 
-  const [branchId, setBranchId] = useState(handoff.branchId ?? '');
+  useEffect(() => {
+    if (!initialState.shouldRestore) {
+      clearBookingDraft();
+    }
+  }, [initialState.shouldRestore]);
 
-  const [doctorId, setDoctorId] = useState<string | null>(handoff.doctorId ?? null);
-  const [serviceId, setServiceId] = useState(handoff.serviceId ?? '');
+  const [step, setStep] = useState<Step>(initialState.step);
 
-  const [weekOf, setWeekOf] = useState(() => addVnDays(todayLocalIso(), 1));
-  const [autoAdvanced, setAutoAdvanced] = useState(false);
-  const [selectedSlot, setSelectedSlot] = useState<SelectedSlot | null>(null);
+  const [branchId, setBranchId] = useState(initialState.branchId);
 
-  const [phone, setPhone] = useState(user?.phone ?? '');
-  const [ownerFullName, setOwnerFullName] = useState('');
-  const [email, setEmail] = useState('');
+  const [doctorId, setDoctorId] = useState<string | null>(initialState.doctorId);
+  const [serviceId, setServiceId] = useState(initialState.serviceId);
+
+  const [weekOf, setWeekOf] = useState(
+    () => initialState.draft?.weekOf || addVnDays(todayLocalIso(), 1),
+  );
+  const [autoAdvanced, setAutoAdvanced] = useState(Boolean(initialState.draft?.weekOf));
+  const [selectedSlot, setSelectedSlot] = useState<SelectedSlot | null>(initialState.selectedSlot);
+
+  const [phone, setPhone] = useState(initialState.draft?.phone || user?.phone || '');
+  const [ownerFullName, setOwnerFullName] = useState(initialState.draft?.ownerFullName ?? '');
+  const [email, setEmail] = useState(initialState.draft?.email ?? '');
   const [lookupState, setLookupState] = useState<LookupState>('idle');
-  const [petMode, setPetMode] = useState<PetMode>('existing');
-  const [petId, setPetId] = useState(handoff.petId ?? '');
-  const [newPet, setNewPet] = useState<NewPetFormState>(createEmptyNewPet);
+  const [petMode, setPetMode] = useState<PetMode>(initialState.draft?.petMode ?? 'existing');
+  const [petId, setPetId] = useState(handoff.petId ?? initialState.draft?.petId ?? '');
+  const [newPet, setNewPet] = useState<NewPetFormState>(
+    () => initialState.draft?.newPet ?? createEmptyNewPet(),
+  );
 
   const [nameLocked, setNameLocked] = useState(true);
 
-  const [commonSymptoms, setCommonSymptoms] = useState<CommonSymptom[]>([]);
-  const [otherSymptoms, setOtherSymptoms] = useState('');
-  const [photoItems, setPhotoItems] = useState<PhotoItem[]>([]);
-  const [videoItems, setVideoItems] = useState<PhotoItem[]>([]);
+  const [commonSymptoms, setCommonSymptoms] = useState<CommonSymptom[]>(
+    () => initialState.draft?.commonSymptoms ?? [],
+  );
+  const [otherSymptoms, setOtherSymptoms] = useState(initialState.draft?.otherSymptoms ?? '');
+  const [photoItems, setPhotoItems] = useState<PhotoItem[]>(
+    () => initialState.draft?.photoItems ?? [],
+  );
+  const [videoItems, setVideoItems] = useState<PhotoItem[]>(
+    () => initialState.draft?.videoItems ?? [],
+  );
 
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [bookingResult, setBookingResult] = useState<Appointment | null>(null);
-  const [paymentOption, setPaymentOption] = useState<'AT_CLINIC' | 'SEPAY_QR'>('AT_CLINIC');
+  const [paymentOption, setPaymentOption] = useState<'AT_CLINIC' | 'SEPAY_QR'>(
+    initialState.draft?.paymentOption ?? 'AT_CLINIC',
+  );
   const [paymentTicket, setPaymentTicket] = useState<SepayQrTicket | null>(null);
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
@@ -196,7 +253,11 @@ export function useBookingForm() {
   const canGoPrevWeek = addVnWeeks(weekOf, -1) >= todayVn;
 
   // Chặn số liệu vô lý trước khi gửi (backend cũng kiểm lại).
-  const newPetErrors: { weight?: string; birthDate?: string } = {};
+  const petNameValidationError = validatePetName(newPet.name);
+  const newPetErrors: { name?: string; weight?: string; birthDate?: string } = {};
+  if (newPet.name.length > 0 && petNameValidationError) {
+    newPetErrors.name = petNameValidationError;
+  }
   if (newPet.weight !== '' && !(Number(newPet.weight) > 0)) {
     newPetErrors.weight = 'Cân nặng phải lớn hơn 0';
   }
@@ -218,7 +279,7 @@ export function useBookingForm() {
     if (effectivePetMode === 'existing') {
       if (!selectedExistingPet) step5Errors.pet = 'Vui lòng chọn một bé';
     } else {
-      if (!newPet.name.trim()) step5Errors.petName = 'Vui lòng nhập tên thú cưng';
+      if (petNameValidationError) step5Errors.petName = petNameValidationError;
       if (!newPet.breedId) {
         step5Errors.breed = newPet.speciesId
           ? 'Vui lòng chọn giống'
@@ -241,7 +302,7 @@ export function useBookingForm() {
         if (!phone.trim() || !ownerFullName.trim()) return false;
         if (effectivePetMode === 'existing') return !!selectedExistingPet;
         return (
-          newPet.name.trim().length > 0 &&
+          !petNameValidationError &&
           !!newPet.breedId &&
           !newPetErrors.weight &&
           !newPetErrors.birthDate
@@ -431,7 +492,7 @@ export function useBookingForm() {
       payload.petId = selectedExistingPet.id;
     } else {
       payload.newPet = {
-        name: newPet.name.trim(),
+        name: normalizePetName(newPet.name),
         speciesId: newPet.speciesId || undefined,
         breedId: newPet.breedId,
         gender: newPet.gender,
@@ -442,6 +503,7 @@ export function useBookingForm() {
 
     bookingMutation.mutate(payload, {
       onSuccess: (appointment) => {
+        clearBookingDraft();
         setBookingResult(appointment);
         if (paymentOption === 'SEPAY_QR') startCheckout(appointment);
       },
@@ -456,10 +518,33 @@ export function useBookingForm() {
     });
   }
 
+  function saveDraft() {
+    saveBookingDraft({
+      step,
+      branchId,
+      serviceId,
+      doctorId,
+      weekOf,
+      selectedSlot,
+      phone,
+      ownerFullName,
+      email,
+      petMode,
+      petId,
+      newPet,
+      commonSymptoms,
+      otherSymptoms,
+      photoItems,
+      videoItems,
+      paymentOption,
+    });
+  }
+
   return {
     user,
     step,
     setStep,
+    saveDraft,
     canProceed,
     goNext,
     step5Errors,

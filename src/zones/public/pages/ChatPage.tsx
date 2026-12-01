@@ -239,7 +239,7 @@ export function ChatPage() {
   useEffect(() => {
     const log = logRef.current;
     if (log) log.scrollTop = log.scrollHeight;
-  }, [messages, isUploadingFiles]);
+  }, [messages, isUploadingFiles, isSendingMessage]);
 
   // Giải phóng ảnh xem trước còn treo khi rời trang.
   useEffect(() => () => attachmentsRef.current.forEach((a) => URL.revokeObjectURL(a.previewUrl)), []);
@@ -437,25 +437,27 @@ export function ChatPage() {
   }
 
   const lastMessageId = messages[messages.length - 1]?.id;
+  const hasStartedChat = messages.length > 1;
 
   return (
-    <div className="pet-chat mx-auto flex h-[calc(100dvh-5rem)] max-w-4xl flex-col px-4 py-4 sm:py-6">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-3">
+    <div className="pet-chat mx-auto flex h-full min-h-0 w-full max-w-4xl flex-1 flex-col overflow-hidden px-3 py-2 sm:px-4 sm:py-3">
+      <div className="flex shrink-0 items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <span
             aria-hidden="true"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary sm:h-10 sm:w-10"
           >
             <Icon name="sparkles" className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              Trợ lý AI sức khoẻ & đặt lịch
+            <h1 className="truncate text-lg font-bold tracking-tight text-foreground sm:text-xl">
+              Trợ lý AI sức khoẻ &amp; đặt lịch
             </h1>
-            <p className="mt-1 text-sm leading-relaxed text-muted">
-              Mô tả triệu chứng, gửi ảnh hoặc video để được đánh giá sơ bộ; trợ lý tự đặt lịch khám và gửi xác nhận qua
-              Zalo, Gmail.
-            </p>
+            {!hasStartedChat && (
+              <p className="mt-0.5 hidden text-xs leading-relaxed text-muted sm:block">
+                Mô tả triệu chứng, gửi ảnh hoặc video để sàng lọc sơ bộ và hỗ trợ đặt lịch khám.
+              </p>
+            )}
           </div>
         </div>
         <Button
@@ -471,17 +473,19 @@ export function ChatPage() {
         </Button>
       </div>
 
-      <Alert tone="warning" className="mt-4 text-xs sm:text-sm">
-        Đánh giá của AI chỉ mang tính sàng lọc ban đầu. Nếu bé khó thở, co giật hoặc chảy máu, hãy đưa bé tới phòng
-        khám ngay.
-      </Alert>
+      {!hasStartedChat && (
+        <Alert tone="warning" className="mt-2.5 shrink-0 py-2 text-xs">
+          Đánh giá của AI chỉ mang tính sàng lọc ban đầu. Nếu bé khó thở, co giật hoặc chảy máu, hãy đưa bé tới phòng
+          khám ngay.
+        </Alert>
+      )}
 
-      {!isOwner && (
-        <p className="mt-3 text-xs text-muted">
+      {!isOwner && !hasStartedChat && (
+        <p className="mt-2 shrink-0 text-xs text-muted">
           <Link to="/login" state={{ from: { pathname: '/chat' } }} className="font-semibold text-primary hover:underline">
             Đăng nhập
           </Link>{' '}
-          để trợ lý dùng hồ sơ bé có sẵn, không phải hỏi lại số điện thoại, và tra cứu được lịch tiêm, lịch tái khám.
+          để trợ lý dùng hồ sơ bé có sẵn và tra cứu lịch tiêm, lịch tái khám.
         </p>
       )}
 
@@ -490,7 +494,7 @@ export function ChatPage() {
         role="log"
         aria-live="polite"
         aria-label="Nội dung trò chuyện"
-        className="scrollbar-thin mt-4 flex min-h-[240px] flex-1 flex-col gap-5 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-6"
+        className="scrollbar-thin mt-2.5 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface p-3.5 shadow-sm sm:p-5"
       >
         {messages.map((message) => {
           const isUser = message.role === 'user';
@@ -632,31 +636,31 @@ export function ChatPage() {
       </div>
 
       {error && (
-        <Alert tone="danger" className="mt-3">
+        <Alert tone="danger" className="mt-2 shrink-0 py-2 text-xs">
           {error}
         </Alert>
       )}
 
       {attachments.length > 0 && (
-        <div className="mt-3 rounded-2xl border border-border bg-surface p-3">
+        <div className="mt-2 shrink-0 rounded-2xl border border-border bg-surface p-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-foreground">Tệp đính kèm ({attachments.length})</span>
             <button type="button" onClick={clearAttachments} className="text-muted hover:text-danger">
               Xoá tất cả
             </button>
           </div>
-          <ul className="mt-2 flex flex-wrap gap-2.5">
+          <ul className="mt-1.5 flex max-h-24 flex-wrap gap-2 overflow-y-auto">
             {attachments.map((att) => (
               <li
                 key={att.id}
-                className="flex items-center gap-2 rounded-xl border border-border bg-surface-muted p-1.5 pr-2 text-xs"
+                className="flex items-center gap-2 rounded-xl border border-border bg-surface-muted p-1 pr-2 text-xs"
               >
                 {att.type === 'image' ? (
-                  <img src={att.previewUrl} alt="" className="h-12 w-12 rounded-lg object-cover" />
+                  <img src={att.previewUrl} alt="" className="h-10 w-10 rounded-lg object-cover" />
                 ) : (
-                  <video src={att.previewUrl} muted className="h-12 w-12 rounded-lg bg-foreground object-cover" />
+                  <video src={att.previewUrl} muted className="h-10 w-10 rounded-lg bg-foreground object-cover" />
                 )}
-                <span className="flex max-w-[160px] flex-col">
+                <span className="flex max-w-[140px] flex-col">
                   <span className="truncate font-medium text-foreground">{att.file.name}</span>
                   <span className="text-[10px] text-muted">
                     {formatFileSize(att.file.size)} · {att.type === 'image' ? 'Ảnh' : 'Video'}
@@ -676,8 +680,8 @@ export function ChatPage() {
         </div>
       )}
 
-      <form onSubmit={onSubmit} className="mt-3">
-        <div className="flex items-center gap-2 rounded-2xl border border-border bg-surface p-2 shadow-sm focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/40">
+      <form onSubmit={onSubmit} className="mt-2 shrink-0">
+        <div className="flex items-center gap-2 rounded-2xl border border-border bg-surface p-1.5 shadow-sm focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/40">
           <input
             ref={fileInputRef}
             type="file"
@@ -739,20 +743,22 @@ export function ChatPage() {
         )}
       </form>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2 px-1 text-xs">
-        {QUICK_ACTIONS.map((action) => (
-          <button
-            key={action.label}
-            type="button"
-            disabled={busy}
-            onClick={() => void send(action.message)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-foreground transition hover:border-primary/40 hover:text-primary disabled:opacity-50"
-          >
-            <Icon name={action.icon} className="h-3.5 w-3.5" />
-            {action.label}
-          </button>
-        ))}
-      </div>
+      {!hasStartedChat && (
+        <div className="mt-2 flex shrink-0 flex-wrap items-center gap-1.5 px-1 text-xs">
+          {QUICK_ACTIONS.map((action) => (
+            <button
+              key={action.label}
+              type="button"
+              disabled={busy}
+              onClick={() => void send(action.message)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-foreground transition hover:border-primary/40 hover:text-primary disabled:opacity-50"
+            >
+              <Icon name={action.icon} className="h-3.5 w-3.5" />
+              {action.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

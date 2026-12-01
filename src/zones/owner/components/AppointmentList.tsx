@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
+import { AppointmentPaymentSummaryBadge } from '@/components/AppointmentPaymentSummaryBadge';
 import { Badge, EmptyState, Icon, SkeletonCards } from '@/components/basic';
 import { AppointmentStatus } from '@/types/enums';
 import { Appointment } from '@/types/models';
 import { APPOINTMENT_STATUS_TONE } from '@/utils/appointment-status';
 import { formatDate, formatTime } from '@/utils/format';
 import { APPOINTMENT_STATUS_LABEL_VI } from '@/utils/labels';
+import { displayPetName } from '@/utils/pet-name';
 
 export interface AppointmentListProps {
   appointments: Appointment[];
@@ -45,6 +47,7 @@ export function AppointmentList({
     <ul className="flex flex-col gap-3">
       {appointments.map((appointment) => {
         const status = appointment.status as AppointmentStatus;
+        const doctorName = appointment.doctor?.fullName?.trim();
         return (
           <li key={appointment.id}>
             <Link
@@ -60,34 +63,40 @@ export function AppointmentList({
 
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <p className="font-medium text-foreground">
+                  <p className="min-w-0 break-words font-medium text-foreground">
                     {appointment.service?.item.itemName ?? 'Khám thú y'}
                   </p>
-                  <Badge variant={APPOINTMENT_STATUS_TONE[status] ?? 'neutral'}>
-                    {APPOINTMENT_STATUS_LABEL_VI[status] ?? appointment.status}
-                  </Badge>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge variant={APPOINTMENT_STATUS_TONE[status] ?? 'neutral'}>
+                      {APPOINTMENT_STATUS_LABEL_VI[status] ?? appointment.status}
+                    </Badge>
+                    <AppointmentPaymentSummaryBadge
+                      summary={appointment.paymentSummary}
+                      appointmentStatus={status}
+                    />
+                  </div>
                 </div>
 
                 <dl className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-                  {appointment.pet?.name && (
-                    <div className="flex items-center gap-1.5">
+                  {appointment.pet && (
+                    <div className="flex min-w-0 items-center gap-1.5">
                       <dt className="sr-only">Thú cưng</dt>
-                      <Icon name="paw" className="h-4 w-4" />
-                      <dd>{appointment.pet.name}</dd>
+                      <Icon name="paw" className="h-4 w-4 shrink-0" />
+                      <dd className="min-w-0 break-words">{displayPetName(appointment.pet.name)}</dd>
                     </div>
                   )}
-                  {appointment.doctor?.fullName && (
-                    <div className="flex items-center gap-1.5">
-                      <dt className="sr-only">Bác sĩ</dt>
-                      <Icon name="stethoscope" className="h-4 w-4" />
-                      <dd>{appointment.doctor.fullName}</dd>
-                    </div>
-                  )}
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <dt className="sr-only">Bác sĩ</dt>
+                    {doctorName && <Icon name="stethoscope" className="h-4 w-4 shrink-0" />}
+                    <dd className="min-w-0 break-words">
+                      {doctorName || 'Chưa chỉ định bác sĩ'}
+                    </dd>
+                  </div>
                   {appointment.branch?.branchName && (
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex min-w-0 items-center gap-1.5">
                       <dt className="sr-only">Chi nhánh</dt>
-                      <Icon name="building" className="h-4 w-4" />
-                      <dd>{appointment.branch.branchName}</dd>
+                      <Icon name="building" className="h-4 w-4 shrink-0" />
+                      <dd className="min-w-0 break-words">{appointment.branch.branchName}</dd>
                     </div>
                   )}
                 </dl>

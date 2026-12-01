@@ -4,8 +4,8 @@ import { useAuth } from '@/context/AuthContext';
 import { navGroupsFor } from './nav-model';
 
 export function WorkspaceModules() {
-  const { user } = useAuth();
-  const groups = navGroupsFor(user?.role).filter((group) => group.label);
+  const { user, permissions } = useAuth();
+  const groups = navGroupsFor(user?.role, permissions).filter((group) => group.label);
 
   return (
     <section aria-labelledby="workspace-modules-title">

@@ -19,15 +19,19 @@ import {
   TriageBadge,
 } from '@/components/basic';
 import { QueryErrorState } from '@/components/QueryErrorState';
+import { AppointmentPaymentSummaryBadge } from '@/components/AppointmentPaymentSummaryBadge';
 import { MessageDoctorButton } from '@/components/messaging/MessageDoctorButton';
 import { MESSAGEABLE_APPOINTMENT_STATUSES } from '@/components/messaging/messaging-shared';
-import { AppointmentStatus, COMMON_SYMPTOM_LABEL_VI } from '@/types/enums';
+import { AppointmentStatus, COMMON_SYMPTOM_LABEL_VI, InvoiceStatus } from '@/types/enums';
 import { Appointment } from '@/types/models';
+import { formatPaymentMethods } from '@/utils/appointment-payment';
 import { APPOINTMENT_STATUS_TONE, canCancel } from '@/utils/appointment-status';
 import { getErrorMessage } from '@/utils/errors';
 import { formatCurrency, formatDateTime, formatWeekdayDateTimeVN } from '@/utils/format';
 import { APPOINTMENT_STATUS_LABEL_VI } from '@/utils/labels';
+import { displayPetName } from '@/utils/pet-name';
 import { CancelAppointmentDialog } from '../components/CancelAppointmentDialog';
+import { InvoicePayButton } from '../pet-profile/InvoicePayButton';
 
 function buildTimeline(appointment: Appointment): TimelineEntry[] {
   const status = appointment.status as AppointmentStatus;
@@ -125,6 +129,23 @@ export function MyAppointmentDetailPage() {
   const cancellable = canCancel(status);
   const rebookable = !cancellable;
   const summary = `${formatDateTime(appointment.startAt)} · ${appointment.service?.item.itemName ?? 'Khám thú y'}`;
+  const paymentSummary = appointment.paymentSummary;
+  const remainingAmount = paymentSummary
+    ? Math.max(
+        0,
+        paymentSummary.remainingAmount ?? paymentSummary.totalAmount - paymentSummary.paidAmount,
+      )
+    : 0;
+  const payableInvoiceId =
+    paymentSummary?.invoiceId &&
+    !paymentSummary.paid &&
+    paymentSummary.status === InvoiceStatus.PENDING &&
+    paymentSummary.paidAmount <= 0 &&
+    remainingAmount > 0 &&
+    status !== AppointmentStatus.CANCELLED &&
+    status !== AppointmentStatus.NO_SHOW
+      ? paymentSummary.invoiceId
+      : null;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
@@ -143,13 +164,18 @@ export function MyAppointmentDetailPage() {
           </h1>
           <p className="mt-1 text-sm text-muted">
             {appointment.service?.item.itemName ?? 'Khám thú y'}
-            {appointment.pet?.name && ` · ${appointment.pet.name}`}
+            {appointment.pet && ` · ${displayPetName(appointment.pet.name)}`}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={APPOINTMENT_STATUS_TONE[status] ?? 'neutral'}>
             {APPOINTMENT_STATUS_LABEL_VI[status]}
           </Badge>
+          <AppointmentPaymentSummaryBadge
+            summary={appointment.paymentSummary}
+            appointmentStatus={status}
+            showMethod={false}
+          />
           {appointment.priorityColor && <TriageBadge color={appointment.priorityColor} />}
         </div>
       </div>
@@ -218,9 +244,54 @@ export function MyAppointmentDetailPage() {
                         ? formatCurrency(appointment.service.item.unitPrice)
                         : null,
                   },
+                  {
+                    label: 'Thanh toán',
+                    value: (
+                      <AppointmentPaymentSummaryBadge
+                        summary={appointment.paymentSummary}
+                        appointmentStatus={status}
+                        showAmounts
+                      />
+                    ),
+                  },
+                  ...(formatPaymentMethods(appointment.paymentSummary)
+                    ? [
+                        {
+                          label: 'Phương thức thanh toán',
+                          value: formatPaymentMethods(appointment.paymentSummary),
+                        },
+                      ]
+                    : []),
+                  ...(appointment.paymentSummary?.invoiceCode
+                    ? [
+                        {
+                          label: 'Mã hóa đơn',
+                          value: appointment.paymentSummary.invoiceCode,
+                        },
+                      ]
+                    : []),
                   { label: 'Kết thúc dự kiến', value: formatDateTime(appointment.endAt) },
                 ]}
               />
+              {payableInvoiceId && (
+                <div className="mt-4 flex flex-col gap-3 rounded-lg border border-border bg-surface-muted/40 p-4">
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">
+                      Thanh toán trực tuyến bằng VietQR
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted">
+                      {remainingAmount > 0
+                        ? `Còn lại ${formatCurrency(remainingAmount)}. Tạo mã QR để chuyển khoản và tự động đối soát.`
+                        : 'Tạo mã QR để chuyển khoản và tự động đối soát hóa đơn này.'}
+                    </p>
+                  </div>
+                  <InvoicePayButton
+                    invoiceId={payableInvoiceId}
+                    petId={appointment.petId ?? undefined}
+                    align="left"
+                  />
+                </div>
+              )}
             </CardBody>
           </Card>
 
@@ -239,7 +310,10 @@ export function MyAppointmentDetailPage() {
             <CardBody>
               <DescriptionList
                 items={[
-                  { label: 'Tên', value: appointment.pet?.name },
+                  {
+                    label: 'Tên',
+                    value: appointment.pet ? displayPetName(appointment.pet.name) : null,
+                  },
                   { label: 'Giống', value: appointment.pet?.breed?.breedName },
                   { label: 'Loài', value: appointment.pet?.breed?.species?.speciesName },
                 ]}

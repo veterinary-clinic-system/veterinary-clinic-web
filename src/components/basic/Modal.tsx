@@ -78,6 +78,9 @@ export function Modal({ open, onClose, title, children, footer, className }: Mod
     }
   }
 
+  const hasCustomMaxWidth =
+    typeof className === 'string' && /(?:^|\s)(?:[a-z0-9-]+:)*!?max-w-/.test(className);
+
   return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 p-4"
@@ -90,7 +93,8 @@ export function Modal({ open, onClose, title, children, footer, className }: Mod
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         className={cn(
-          'flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded bg-surface shadow-xl focus:outline-none',
+          'flex max-h-[90vh] w-full flex-col overflow-hidden rounded bg-surface shadow-xl focus:outline-none',
+          !hasCustomMaxWidth && 'max-w-lg',
           className,
         )}
       >

@@ -5,6 +5,7 @@ import { AxiosError } from 'axios';
 import { useAuth } from '@/context/AuthContext';
 import { appointmentsApi } from '@/api/appointments.api';
 import { prescreeningApi } from '@/api/prescreening.api';
+import { AppointmentPaymentSummaryBadge } from '@/components/AppointmentPaymentSummaryBadge';
 import { Skeleton, SkeletonText } from '@/components/basic';
 import { QueryErrorState } from '@/components/QueryErrorState';
 import { billingApi } from '@/api/billing.api';
@@ -12,16 +13,30 @@ import {
   AppointmentStatus,
   COMMON_SYMPTOM_LABEL_VI,
   PRIORITY_COLOR_LABEL_VI,
+  Permission,
   PriorityColor,
   Role,
 } from '@/types/enums';
+import { COUNTER_ROLES } from '@/types/permission-groups';
 import { formatDateTime } from '@/utils/format';
 import { APPOINTMENT_STATUS_LABEL_VI, triageColorClasses } from '@/utils/labels';
+import { hasPermission } from '@/utils/permissions';
+import { displayPetName } from '@/utils/pet-name';
 
 export function AppointmentDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { user } = useAuth();
+  const { user, permissions } = useAuth();
   const queryClient = useQueryClient();
+
+  const canViewInvoice = hasPermission(user?.role, permissions, Permission.INVOICE_VIEW);
+  const canViewBillingRoute = Boolean(
+    user && COUNTER_ROLES.includes(user.role) && canViewInvoice,
+  );
+  const canCreateInvoice = Boolean(
+    user &&
+      COUNTER_ROLES.includes(user.role) &&
+      hasPermission(user.role, permissions, Permission.INVOICE_CREATE),
+  );
 
   const apptQuery = useQuery({
     queryKey: ['appointment', id],
@@ -49,7 +64,7 @@ export function AppointmentDetailPage() {
   const invoiceQuery = useQuery({
     queryKey: ['invoice-by-appointment', id],
     queryFn: () => billingApi.getByAppointment(id!),
-    enabled: !!id,
+    enabled: !!id && canViewInvoice,
   });
 
   const generateInvoiceMutation = useMutation({
@@ -112,9 +127,7 @@ export function AppointmentDetailPage() {
     );
   }
 
-  const canOverride =
-    user?.role === Role.RECEPTIONIST || user?.role === Role.DOCTOR || user?.role === Role.ADMIN;
-  const canManageBilling = user?.role === Role.RECEPTIONIST || user?.role === Role.ADMIN;
+  const canOverride = hasPermission(user?.role, permissions, Permission.APPOINTMENT_UPDATE);
 
   const isFinished =
     appt.status === AppointmentStatus.COMPLETED ||
@@ -136,7 +149,7 @@ export function AppointmentDetailPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            Lịch hẹn — {appt.pet?.name ?? 'Thú cưng'}
+            Lịch hẹn — {appt.pet ? displayPetName(appt.pet.name) : 'Thú cưng'}
           </h1>
           <p className="text-muted">{formatDateTime(appt.startAt)}</p>
         </div>
@@ -232,7 +245,7 @@ export function AppointmentDetailPage() {
             <dt className="text-muted">Thú cưng</dt>
             <dd>
               <Link to={`/staff/patients/${appt.petId}`} className="text-primary hover:underline">
-                {appt.pet?.name ?? '—'}
+                {appt.pet ? displayPetName(appt.pet.name) : '—'}
               </Link>
             </dd>
             <dt className="text-muted">Chủ nuôi</dt>
@@ -247,6 +260,27 @@ export function AppointmentDetailPage() {
             <dd>{appt.service?.item.itemName ?? '—'}</dd>
             <dt className="text-muted">Trạng thái</dt>
             <dd>{APPOINTMENT_STATUS_LABEL_VI[appt.status]}</dd>
+            <dt className="text-muted">Thanh toán</dt>
+            <dd className="flex flex-wrap items-center gap-2">
+              <AppointmentPaymentSummaryBadge
+                summary={appt.paymentSummary}
+                appointmentStatus={appt.status}
+                showAmounts
+              />
+              {appt.paymentSummary?.invoiceId &&
+                (canViewBillingRoute ? (
+                  <Link
+                    to={`/staff/billing/${appt.paymentSummary.invoiceId}`}
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
+                    {appt.paymentSummary.invoiceCode ?? 'Xem hóa đơn'}
+                  </Link>
+                ) : appt.paymentSummary.invoiceCode ? (
+                  <span className="font-mono text-xs text-muted">
+                    {appt.paymentSummary.invoiceCode}
+                  </span>
+                ) : null)}
+            </dd>
             <dt className="text-muted">Mức độ ưu tiên</dt>
             <dd>
               {appt.priorityColor ? (
@@ -484,18 +518,30 @@ export function AppointmentDetailPage() {
 
       <section className="rounded border border-border bg-surface p-4">
         <h2 className="mb-3 font-medium">Hóa đơn</h2>
-        {invoiceQuery.isLoading ? (
+        {!canViewInvoice && !canCreateInvoice ? (
+          <p className="text-muted">Bạn không có quyền truy cập thông tin hóa đơn.</p>
+        ) : invoiceQuery.isLoading ? (
           <SkeletonText lines={1} />
         ) : invoiceQuery.data ? (
-          <Link
-            to={`/staff/billing/${invoiceQuery.data.id}`}
-            className="text-primary hover:underline"
-          >
-            Xem hóa đơn ({invoiceQuery.data.paid ? 'đã thanh toán' : 'chưa thanh toán'})
-          </Link>
+          canViewBillingRoute ? (
+            <Link
+              to={`/staff/billing/${invoiceQuery.data.id}`}
+              className="text-primary hover:underline"
+            >
+              Xem hóa đơn ({invoiceQuery.data.paid ? 'đã thanh toán' : 'chưa thanh toán'})
+            </Link>
+          ) : (
+            <p className="text-sm text-foreground">
+              Hóa đơn{' '}
+              {invoiceQuery.data.invoiceCode ? (
+                <span className="font-mono">{invoiceQuery.data.invoiceCode}</span>
+              ) : null}{' '}
+              ({invoiceQuery.data.paid ? 'đã thanh toán' : 'chưa thanh toán'})
+            </p>
+          )
         ) : isClosed ? (
           <p className="text-muted">Lịch hẹn đã hủy hoặc khách không đến - không tạo hóa đơn.</p>
-        ) : canManageBilling ? (
+        ) : canCreateInvoice ? (
           <button
             type="button"
             disabled={generateInvoiceMutation.isPending}
@@ -570,6 +616,11 @@ function EndAppointmentDialog({
             }
             className="rounded border border-border bg-surface px-3 py-2 text-sm"
           />
+          {isCancel && reason.length > 0 && reasonTooShort && (
+            <span className="text-xs text-destructive">
+              Vui lòng nhập lý do hủy tối thiểu 3 ký tự.
+            </span>
+          )}
         </label>
 
         {error && <p className="mt-2 text-sm text-destructive">{error}</p>}

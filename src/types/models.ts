@@ -14,6 +14,7 @@ import {
   MedicalRecordStatus,
   PaymentMethod,
   PaymentStatus,
+  Permission,
   PrescriptionStatus,
   PriorityColor,
   PurchaseOrderStatus,
@@ -41,6 +42,7 @@ export interface Branch {
   phone: string;
   description: string | null;
   address: string;
+  imageUrl?: string | null;
   active: boolean;
   openingHours?: OperatingHour[];
 }
@@ -168,6 +170,19 @@ export interface Medication {
   active: boolean;
 }
 
+export interface AppointmentPaymentSummary {
+  invoiceId: string | null;
+  invoiceCode: string | null;
+  status: InvoiceStatus | null;
+  paymentMethod: PaymentMethod | null;
+  paymentMethods: PaymentMethod[];
+  totalAmount: number;
+  paidAmount: number;
+  remainingAmount: number;
+  paid: boolean;
+  paidAt: string | null;
+}
+
 export interface Appointment {
   id: string;
   doctorId: string;
@@ -194,6 +209,7 @@ export interface Appointment {
   cancelledBy?: { id: string; fullName: string } | null;
   cancelledAt: string | null;
   cancelReason: string | null;
+  paymentSummary?: AppointmentPaymentSummary | null;
 }
 
 export interface SlotInfo {
@@ -791,6 +807,7 @@ export interface StaffUser {
   role: Role;
   active: boolean;
   branchId: string | null;
+  permissions?: Permission[];
 }
 
 export interface InventoryItem {
@@ -836,7 +853,7 @@ export interface PurchaseOrderItem {
   id: string;
   purchaseOrderId: string;
   itemId: string;
-  item: Item;
+  item?: Item | null;
   quantity: number;
   unitCost: number;
   receivedQuantity: number;
@@ -863,7 +880,7 @@ export interface GoodsReceiptItem {
   goodsReceiptId: string;
   purchaseOrderItemId: string | null;
   itemId: string;
-  item: Item;
+  item?: Item | null;
   quantity: number;
   unitCost: number;
   batchNo: string;
@@ -892,7 +909,7 @@ export interface StockTakeItem {
   stockTakeId: string;
   inventoryItemId: string;
   itemId: string;
-  item: Item;
+  item?: Item | null;
 
   systemQuantity: number;
 

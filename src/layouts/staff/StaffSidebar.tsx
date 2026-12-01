@@ -1,11 +1,12 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Icon, Tooltip, cn } from '@/components/basic';
-import { Role } from '@/types/enums';
+import { Permission, Role } from '@/types/enums';
 import { NavGroup, navGroupsFor } from './nav-model';
 
 export interface StaffSidebarProps {
   role: Role | undefined;
+  permissions?: readonly Permission[];
   collapsed: boolean;
   onToggleCollapse: () => void;
   onNavigate?: () => void;
@@ -21,6 +22,7 @@ const normalize = (value: string) =>
 
 export function StaffSidebar({
   role,
+  permissions,
   collapsed,
   onToggleCollapse,
   onNavigate,
@@ -28,7 +30,7 @@ export function StaffSidebar({
 }: StaffSidebarProps) {
   const [search, setSearch] = useState('');
   const query = normalize(search.trim());
-  const groups = navGroupsFor(role)
+  const groups = navGroupsFor(role, permissions)
     .map((group) => ({
       ...group,
       items: group.items.filter(
@@ -36,6 +38,7 @@ export function StaffSidebar({
       ),
     }))
     .filter((group) => group.items.length > 0);
+  const labeledGroupCount = groups.filter((group) => Boolean(group.label)).length;
 
   return (
     <div className="staff-sidebar flex h-full flex-col">
@@ -80,6 +83,7 @@ export function StaffSidebar({
           <NavGroupSection
             key={group.label ?? 'overview'}
             group={group}
+            defaultExpanded={Boolean(group.defaultOpen) || labeledGroupCount <= 3}
             collapsed={collapsed}
             searching={Boolean(query) && !collapsed}
             onNavigate={onNavigate}
@@ -116,11 +120,13 @@ export function StaffSidebar({
 
 function NavGroupSection({
   group,
+  defaultExpanded,
   collapsed,
   searching,
   onNavigate,
 }: {
   group: NavGroup;
+  defaultExpanded: boolean;
   collapsed: boolean;
   searching: boolean;
   onNavigate?: () => void;
@@ -130,9 +136,15 @@ function NavGroupSection({
   const active = group.items.some((item) =>
     item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`),
   );
-  const [fold, setFold] = useState<{ path: string; closed: boolean } | null>(null);
-  const open =
-    collapsed || searching || !group.label || (fold?.path === pathname ? !fold.closed : active);
+  const [expanded, setExpanded] = useState<boolean>(() => defaultExpanded || active);
+
+  useEffect(() => {
+    if (active) {
+      setExpanded(true);
+    }
+  }, [active]);
+
+  const open = collapsed || searching || !group.label || expanded;
 
   return (
     <section className="mb-2 last:mb-0">
@@ -147,7 +159,7 @@ function NavGroupSection({
             type="button"
             aria-expanded={open}
             aria-controls={id}
-            onClick={() => setFold({ path: pathname, closed: open })}
+            onClick={() => setExpanded((current) => !current)}
             className={cn(
               'staff-group-toggle flex min-h-12 w-full items-center gap-2 rounded-xl px-3 py-3 text-left text-base font-semibold',
               active && 'staff-group-active',

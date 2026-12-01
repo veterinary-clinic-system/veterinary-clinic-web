@@ -1,5 +1,6 @@
 import { Icon } from '@/components/basic';
 import { formatCurrency, formatDateTime } from '@/utils/format';
+import { displayPetName } from '@/utils/pet-name';
 import { BookingForm } from './use-booking-form';
 import { mediaImage } from '@/utils/media-assets';
 
@@ -17,7 +18,11 @@ export function BookingSummary({ form }: { form: BookingForm }) {
     ],
     [
       'Thú cưng',
-      form.pet.mode === 'existing' ? form.pet.selectedExisting?.name : form.pet.newPet.name,
+      form.pet.mode === 'existing'
+        ? form.pet.selectedExisting
+          ? displayPetName(form.pet.selectedExisting.name)
+          : undefined
+        : form.pet.newPet.name.trim() || undefined,
     ],
   ];
   return (

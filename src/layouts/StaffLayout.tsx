@@ -27,7 +27,7 @@ function shouldNotifyEmergencyRed(
 }
 
 export function StaffLayout() {
-  const { user } = useAuth();
+  const { user, permissions } = useAuth();
   const location = useLocation();
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -62,9 +62,17 @@ export function StaffLayout() {
   }, [location.pathname]);
 
   const density = isClinicalPath(location.pathname, user?.role) ? 'compact' : 'comfortable';
+  const isFullscreenMessages =
+    location.pathname === '/staff/messages' || location.pathname.startsWith('/staff/messages/');
 
   return (
-    <div data-density={density} className="staff-workspace flex min-h-screen bg-surface-muted">
+    <div
+      data-density={density}
+      className={cn(
+        'staff-workspace flex bg-surface-muted',
+        isFullscreenMessages ? 'h-dvh overflow-hidden' : 'min-h-screen',
+      )}
+    >
       <a
         href="#noi-dung-chinh"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:font-medium focus:text-primary-foreground"
@@ -80,6 +88,7 @@ export function StaffLayout() {
       >
         <StaffSidebar
           role={user?.role}
+          permissions={permissions}
           collapsed={collapsed}
           onToggleCollapse={() => setCollapsed((value) => !value)}
         />
@@ -97,15 +106,29 @@ export function StaffLayout() {
         <StaffSidebar
           bare
           role={user?.role}
+          permissions={permissions}
           collapsed={false}
           onToggleCollapse={() => undefined}
           onNavigate={() => setMobileNavOpen(false)}
         />
       </Drawer>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div
+        className={cn(
+          'flex min-w-0 flex-1 flex-col',
+          isFullscreenMessages && 'min-h-0 overflow-hidden',
+        )}
+      >
         <StaffTopbar onOpenMobileNav={() => setMobileNavOpen(true)} />
-        <main id="noi-dung-chinh" className="staff-main min-w-0 flex-1 px-4 py-6 sm:px-7 sm:py-8">
+        <main
+          id="noi-dung-chinh"
+          className={cn(
+            'staff-main min-w-0 flex-1',
+            isFullscreenMessages
+              ? 'flex min-h-0 flex-col overflow-hidden p-3 sm:p-4'
+              : 'px-4 py-6 sm:px-7 sm:py-8',
+          )}
+        >
           <Outlet />
         </main>
       </div>

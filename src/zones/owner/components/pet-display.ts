@@ -1,5 +1,6 @@
 import { Pet } from '@/types/models';
 import { diffVnMonths, diffVnYears } from '@/utils/format';
+import { displayPetName } from '@/utils/pet-name';
 
 export function petAgeLabel(birthDate: string | null, now: Date = new Date()): string | null {
   if (!birthDate) return null;
@@ -32,5 +33,5 @@ export function petAlerts(pet: Pet): { tone: 'danger' | 'warning'; label: string
 
 /** Hồ sơ cũ có thể mang tên toàn khoảng trắng (trước khi API chặn) - không để thẻ mất tiêu đề. */
 export function petDisplayName(pet: Pick<Pet, 'name'>): string {
-  return pet.name?.trim() || 'Bé chưa đặt tên';
+  return displayPetName(pet.name);
 }

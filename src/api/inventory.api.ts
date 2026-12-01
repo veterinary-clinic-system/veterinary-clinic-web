@@ -198,8 +198,21 @@ export const stockTakesApi = {
     apiClient
       .patch<StockTake>(`/catalog/stock-takes/${id}/counts`, { items })
       .then((r) => r.data),
-  confirm: (id: string, note?: string) =>
-    apiClient.post<StockTake>(`/catalog/stock-takes/${id}/confirm`, { note }).then((r) => r.data),
+  confirm: (
+    id: string,
+    payload?:
+      | string
+      | {
+          note?: string;
+          items?: { stockTakeItemId: string; countedQuantity: number; note?: string }[];
+        },
+  ) =>
+    apiClient
+      .post<StockTake>(
+        `/catalog/stock-takes/${id}/confirm`,
+        typeof payload === 'string' ? { note: payload } : (payload ?? {}),
+      )
+      .then((r) => r.data),
   cancel: (id: string) =>
     apiClient.post<StockTake>(`/catalog/stock-takes/${id}/cancel`, {}).then((r) => r.data),
 };

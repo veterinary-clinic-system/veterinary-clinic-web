@@ -11,8 +11,8 @@ const COLOR_MAP: Record<string, { bg: string; text: string; bar: string }> = {
   RED: { bg: 'bg-red-500/10', text: 'text-red-600 dark:text-red-400', bar: 'bg-red-500' },
   ORANGE: { bg: 'bg-orange-500/10', text: 'text-orange-600 dark:text-orange-400', bar: 'bg-orange-500' },
   YELLOW: { bg: 'bg-amber-500/10', text: 'text-amber-600 dark:text-amber-400', bar: 'bg-amber-500' },
-  GREEN: { bg: 'bg-emerald-500/10', text: 'text-emerald-600 dark:text-emerald-400', bar: 'bg-emerald-500' },
   BLUE: { bg: 'bg-blue-500/10', text: 'text-blue-600 dark:text-blue-400', bar: 'bg-blue-500' },
+  GREEN: { bg: 'bg-emerald-500/10', text: 'text-emerald-600 dark:text-emerald-400', bar: 'bg-emerald-500' },
 };
 
 /** Đủ 5 mức theo thứ tự nặng -> nhẹ, kể cả mức 0 ca (API cũ bỏ hẳn mức không có ca nào). */

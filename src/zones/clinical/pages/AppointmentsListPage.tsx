@@ -5,6 +5,7 @@ import { appointmentsApi } from '@/api/appointments.api';
 import { branchesApi } from '@/api/branches.api';
 import { doctorsApi } from '@/api/doctors.api';
 import { queueApi } from '@/api/queue.api';
+import { AppointmentPaymentSummaryBadge } from '@/components/AppointmentPaymentSummaryBadge';
 import {
   Badge,
   Button,
@@ -23,6 +24,7 @@ import { APPOINTMENT_STATUS_TONE } from '@/utils/appointment-status';
 import { getErrorMessage } from '@/utils/errors';
 import { formatDate, formatTime, isDeletedPhone } from '@/utils/format';
 import { APPOINTMENT_STATUS_LABEL_VI } from '@/utils/labels';
+import { displayPetName } from '@/utils/pet-name';
 import { MarkNoShowDialog } from '../appointments/MarkNoShowDialog';
 
 const LIMIT = 20;
@@ -128,7 +130,7 @@ export function AppointmentsListPage() {
       render: (appointment) => (
         <span>
           <span className="block font-medium text-foreground">
-            {appointment.pet?.name ?? 'Chưa có hồ sơ'}
+            {appointment.pet ? displayPetName(appointment.pet.name) : 'Chưa có hồ sơ'}
           </span>
           <span className="block text-xs text-muted">{appointment.pet?.breed?.breedName}</span>
         </span>
@@ -173,6 +175,20 @@ export function AppointmentsListPage() {
       hideBelow: 'lg',
       className: 'whitespace-nowrap',
       render: (appointment) => appointment.service?.item.itemName ?? '—',
+    },
+    {
+      key: 'payment',
+      header: 'Thanh toán',
+      width: '170px',
+      minWidth: '150px',
+      hideBelow: 'md',
+      className: 'whitespace-nowrap',
+      render: (appointment) => (
+        <AppointmentPaymentSummaryBadge
+          summary={appointment.paymentSummary}
+          appointmentStatus={appointment.status}
+        />
+      ),
     },
     {
       key: 'status',

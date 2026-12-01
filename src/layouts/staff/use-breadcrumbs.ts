@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom';
 import type { Crumb } from '@/components/basic';
-import { ALL_NAV_ITEMS } from './nav-model';
+import { getAllNavItems } from './nav-model';
 
 const LEAF_LABELS: Record<string, string> = {
   exam: 'Phiếu khám',
@@ -20,6 +20,7 @@ export function useBreadcrumbs(detailLabel?: string): Crumb[] {
   const crumbs: Crumb[] = [{ label: 'Tổng quan', to: '/staff' }];
   const segments = pathname.split('/').filter(Boolean).slice(1); 
 
+  const allNavItems = getAllNavItems();
   let accumulated = '/staff';
   segments.forEach((segment, index) => {
     accumulated += `/${segment}`;
@@ -31,7 +32,7 @@ export function useBreadcrumbs(detailLabel?: string): Crumb[] {
       return;
     }
 
-    const navItem = ALL_NAV_ITEMS.find((item) => item.to === accumulated);
+    const navItem = allNavItems.find((item) => item.to === accumulated);
     const label = navItem?.label ?? LEAF_LABELS[segment];
     if (!label) return;
 

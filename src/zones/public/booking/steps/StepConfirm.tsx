@@ -1,5 +1,6 @@
 import { COMMON_SYMPTOM_LABEL_VI } from '@/types/enums';
 import { formatCurrency, formatWeekdayDateTimeVN } from '@/utils/format';
+import { displayPetName } from '@/utils/pet-name';
 import { SummaryRow } from '../SummaryRow';
 import { BookingForm } from '../use-booking-form';
 
@@ -42,9 +43,11 @@ export function StepConfirm({ form }: { form: BookingForm }) {
           label="Thú cưng"
           value={
             pet.mode === 'existing'
-              ? pet.selectedExisting?.name
-              : pet.newPet.name
-                ? `${pet.newPet.name} (thú cưng mới)`
+              ? pet.selectedExisting
+                ? displayPetName(pet.selectedExisting.name)
+                : undefined
+              : pet.newPet.name.trim()
+                ? `${pet.newPet.name.trim()} (thú cưng mới)`
                 : undefined
           }
         />
@@ -71,7 +74,7 @@ export function StepConfirm({ form }: { form: BookingForm }) {
         <legend className="text-sm font-semibold text-foreground">Hình thức thanh toán</legend>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label
-            className={`cursor-pointer rounded-xl border p-4 ${payment.option === 'AT_CLINIC' ? 'border-primary bg-primary/5' : 'border-border'}`}
+            className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-4 ${payment.option === 'AT_CLINIC' ? 'border-primary bg-primary/5' : 'border-border'}`}
           >
             <input
               type="radio"
@@ -79,15 +82,17 @@ export function StepConfirm({ form }: { form: BookingForm }) {
               value="AT_CLINIC"
               checked={payment.option === 'AT_CLINIC'}
               onChange={() => payment.setOption('AT_CLINIC')}
-              className="mr-2"
+              className="mt-1 h-4 w-4 shrink-0 accent-primary"
             />
-            <span className="font-medium text-foreground">Thanh toán tại phòng khám</span>
-            <span className="mt-1 block pl-6 text-xs text-muted">
-              Thanh toán sau khi hoàn tất buổi khám.
+            <span className="min-w-0">
+              <span className="block font-medium text-foreground">Thanh toán tại phòng khám</span>
+              <span className="mt-1 block text-xs text-muted">
+                Thanh toán sau khi hoàn tất buổi khám.
+              </span>
             </span>
           </label>
           <label
-            className={`cursor-pointer rounded-xl border p-4 ${payment.option === 'SEPAY_QR' ? 'border-primary bg-primary/5' : 'border-border'}`}
+            className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-4 ${payment.option === 'SEPAY_QR' ? 'border-primary bg-primary/5' : 'border-border'}`}
           >
             <input
               type="radio"
@@ -95,11 +100,13 @@ export function StepConfirm({ form }: { form: BookingForm }) {
               value="SEPAY_QR"
               checked={payment.option === 'SEPAY_QR'}
               onChange={() => payment.setOption('SEPAY_QR')}
-              className="mr-2"
+              className="mt-1 h-4 w-4 shrink-0 accent-primary"
             />
-            <span className="font-medium text-foreground">Thanh toán ngay bằng QR</span>
-            <span className="mt-1 block pl-6 text-xs text-muted">
-              Thanh toán trước phí dịch vụ; chi phí phát sinh thanh toán sau.
+            <span className="min-w-0">
+              <span className="block font-medium text-foreground">Thanh toán ngay bằng QR</span>
+              <span className="mt-1 block text-xs text-muted">
+                Thanh toán trước phí dịch vụ; chi phí phát sinh thanh toán sau.
+              </span>
             </span>
           </label>
         </div>

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { branchesApi } from '@/api/branches.api';
 import { sepayApi, SepayQrTicket } from '@/api/billing.api';
 import { posApi } from '@/api/pos.api';
+import { SepayTransferInfo } from '@/components/SepayTransferInfo';
 import {
   Badge,
   Button,
@@ -633,15 +634,7 @@ function PosSepayPayment({
             alt="Mã VietQR thanh toán tại quầy"
             className="h-60 w-60 rounded-lg border border-border bg-white object-contain p-2"
           />
-          <p className="font-semibold">{formatCurrency(ticket.amount)}</p>
-          <p className="text-sm text-muted">Nội dung chuyển khoản</p>
-          <button
-            type="button"
-            className="select-all rounded bg-surface-muted px-3 py-2 font-mono font-semibold"
-            onClick={() => void navigator.clipboard.writeText(ticket.transferContent)}
-          >
-            {ticket.transferContent}
-          </button>
+          <SepayTransferInfo ticket={ticket} className="w-full max-w-md" />
           {failed ? (
             <Badge variant="destructive">Phiên thanh toán đã kết thúc</Badge>
           ) : (

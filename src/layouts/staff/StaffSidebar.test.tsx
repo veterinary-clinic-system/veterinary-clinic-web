@@ -15,14 +15,52 @@ function sidebar(role = Role.ADMIN, path = '/staff') {
 }
 
 describe('Grouped staff navigation', () => {
-  it('opens and folds a group using its accessible button', () => {
+  it('opens operational groups by default and folds/reopens via accessible button', () => {
     sidebar();
     const group = screen.getByRole('button', { name: 'Kho & cung ứng' });
-    expect(group.getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(group);
+    expect(group.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByRole('link', { name: 'Tồn kho' })).toBeTruthy();
     fireEvent.click(group);
+    expect(group.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByRole('link', { name: 'Tồn kho' })).toBeNull();
+    fireEvent.click(group);
+    expect(group.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('link', { name: 'Tồn kho' })).toBeTruthy();
+  });
+
+  it('enforces FIX-16 role menu matrix for DOCTOR, RECEPTIONIST, PHARMACIST, and STAFF', () => {
+    sidebar(Role.DOCTOR);
+    expect(screen.getByRole('link', { name: 'Nhắc lịch tiêm' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Xét nghiệm' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Khách hàng' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Hoá đơn' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Bán hàng' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Tồn kho' })).toBeNull();
+    cleanup();
+
+    sidebar(Role.RECEPTIONIST);
+    expect(screen.getByRole('link', { name: 'Khách hàng' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Hoá đơn' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Bán hàng' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Nhắc lịch tiêm' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Xét nghiệm' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Tồn kho' })).toBeNull();
+    cleanup();
+
+    sidebar(Role.PHARMACIST);
+    expect(screen.getByRole('link', { name: 'Tồn kho' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Quầy thuốc' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Hàng chờ' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Lịch hẹn' })).toBeNull();
+    cleanup();
+
+    sidebar(Role.STAFF);
+    expect(screen.getByRole('link', { name: 'Khách hàng' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Bán hàng' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Hoá đơn' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Tồn kho' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Hàng chờ' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Nhắc lịch tiêm' })).toBeNull();
   });
 
   it('finds Vietnamese labels without accents and reports no results', () => {

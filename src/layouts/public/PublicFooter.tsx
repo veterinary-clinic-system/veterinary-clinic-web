@@ -16,7 +16,7 @@ const CLINIC_LINKS = [
 export function PublicFooter() {
   return (
     <footer className="pet-footer border-t border-border bg-surface">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-3">
         <div>
           <p className="flex items-center gap-2 font-semibold text-foreground">
             <span
@@ -58,28 +58,6 @@ export function PublicFooter() {
             ))}
           </ul>
         </nav>
-
-        <div>
-          <h2 className="text-sm font-semibold text-foreground">Giờ làm việc</h2>
-          <dl className="mt-3 space-y-1 text-sm text-muted">
-            <div className="flex justify-between gap-4">
-              <dt>Thứ Hai - Thứ Sáu</dt>
-              <dd className="whitespace-nowrap text-right">
-                07:00 - 11:00
-                <br />
-                13:30 - 17:30
-              </dd>
-            </div>
-            <div className="flex justify-between gap-4">
-              <dt>Thứ Bảy - Chủ Nhật</dt>
-              <dd className="whitespace-nowrap">Nghỉ</dd>
-            </div>
-          </dl>
-          <p className="mt-3 text-sm text-muted">
-            Nghỉ trưa 11:00 - 13:30. Trường hợp cấp cứu ngoài giờ, vui lòng gọi trực tiếp chi nhánh
-            gần nhất.
-          </p>
-        </div>
       </div>
     </footer>
   );

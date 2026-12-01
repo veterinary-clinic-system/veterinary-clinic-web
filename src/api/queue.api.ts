@@ -22,6 +22,8 @@ export interface WalkInPayload {
   doctorId?: string;
   phone: string;
   ownerFullName?: string;
+  ownerEmail?: string;
+  ownerAddress?: string;
   petId?: string;
   newPet?: {
     name: string;

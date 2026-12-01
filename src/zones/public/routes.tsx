@@ -8,6 +8,9 @@ const ServicesPage = lazy(() =>
 const DoctorsPage = lazy(() =>
   import('./pages/DoctorsPage').then((m) => ({ default: m.DoctorsPage })),
 );
+const DoctorDetailPage = lazy(() =>
+  import('./pages/DoctorDetailPage').then((m) => ({ default: m.DoctorDetailPage })),
+);
 const BranchesPage = lazy(() =>
   import('./pages/BranchesPage').then((m) => ({ default: m.BranchesPage })),
 );
@@ -32,6 +35,7 @@ export function publicRoutes() {
     <Route key="services" path="/services" element={<ServicesPage />} />,
     <Route key="branches" path="/branches" element={<BranchesPage />} />,
     <Route key="doctors" path="/doctors" element={<DoctorsPage />} />,
+    <Route key="doctor-detail" path="/doctors/:id" element={<DoctorDetailPage />} />,
     <Route key="booking" path="/booking" element={<BookingPage />} />,
     <Route key="chat" path="/chat" element={<ChatPage />} />,
     <Route key="login" path="/login" element={<LoginPage />} />,

@@ -72,7 +72,11 @@ export function BookingPage() {
             {step === 1 && <StepBranch branch={form.branch} />}
             {step === 2 && <StepService service={form.service} />}
             {step === 3 && (
-              <StepDoctor doctor={form.doctor} branchName={form.branch.selected?.branchName} />
+              <StepDoctor
+                doctor={form.doctor}
+                branchName={form.branch.selected?.branchName}
+                onBeforeViewProfile={form.saveDraft}
+              />
             )}
             {step === 4 && <StepSchedule schedule={form.schedule} service={form.service} />}
             {step === 5 && (

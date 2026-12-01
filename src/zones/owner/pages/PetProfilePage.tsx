@@ -13,7 +13,6 @@ import { DocumentsTab } from '../pet-profile/DocumentsTab';
 import { HealthRecordTab } from '../pet-profile/HealthRecordTab';
 import { MedicalHistoryTab } from '../pet-profile/MedicalHistoryTab';
 import { PetHeader } from '../pet-profile/PetHeader';
-import { DeletePetSection } from '../pet-profile/DeletePetSection';
 
 type TabId = 'overview' | 'history' | 'health' | 'appointments' | 'documents';
 
@@ -122,12 +121,6 @@ export function PetProfilePage() {
           </div>
         )}
 
-        {tab === 'overview' && (
-          <div className="mt-6">
-            <DeletePetSection petId={pet.id} petName={petDisplayName(pet)} />
-          </div>
-        )}
-
         {tab === 'history' && <MedicalHistoryTab entries={timeline} isLoading={timelineLoading} />}
 
         {tab === 'health' && <HealthRecordTab petId={id as string} />}
@@ -136,7 +129,7 @@ export function PetProfilePage() {
           <AppointmentList
             appointments={petAppointments}
             isLoading={appointmentsLoading}
-            emptyTitle={`${pet.name} chưa có lịch hẹn nào`}
+            emptyTitle={`${petDisplayName(pet)} chưa có lịch hẹn nào`}
             emptyDescription="Đặt lịch khám để hệ thống theo dõi sức khoẻ của bé theo thời gian."
           />
         )}

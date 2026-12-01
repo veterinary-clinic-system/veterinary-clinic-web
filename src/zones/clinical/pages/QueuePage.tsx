@@ -19,7 +19,9 @@ import {
   useToast,
 } from '@/components/basic';
 import type { Column } from '@/components/basic';
+import { useAuth } from '@/context/AuthContext';
 import {
+  Permission,
   QueueEntry,
   QueueSource,
   QueueStatus,
@@ -28,6 +30,8 @@ import {
 } from '@/types/models';
 import { getErrorMessage } from '@/utils/errors';
 import { formatTime, todayLocalIso } from '@/utils/format';
+import { hasPermission } from '@/utils/permissions';
+import { displayPetName } from '@/utils/pet-name';
 import { AssignDoctorModal } from '../queue/AssignDoctorModal';
 import { CancelQueueEntryDialog } from '../queue/CancelQueueEntryDialog';
 import { CheckInModal } from '../queue/CheckInModal';
@@ -38,8 +42,14 @@ const today = () => todayLocalIso();
 const PAGE_SIZE = 20;
 
 export function QueuePage() {
+  const { user, permissions } = useAuth();
   const queryClient = useQueryClient();
   const toast = useToast();
+
+  const canManageQueue = hasPermission(user?.role, permissions, Permission.QUEUE_MANAGE);
+  const canReceiveAtDesk =
+    canManageQueue && hasPermission(user?.role, permissions, Permission.APPOINTMENT_CREATE);
+  const canOpenExam = hasPermission(user?.role, permissions, Permission.MEDICAL_RECORD_CREATE);
 
   const [branchId, setBranchId] = useState('');
   const [date, setDate] = useState(today());
@@ -109,7 +119,7 @@ export function QueuePage() {
             to={`/staff/patients/${row.petId}`}
             className="font-medium text-primary hover:underline whitespace-nowrap"
           >
-            {row.pet?.name ?? '—'}
+            {row.pet ? displayPetName(row.pet.name) : '—'}
           </Link>
           <span className="text-xs text-muted whitespace-nowrap">
             {row.pet?.owner?.fullName ?? '—'} · <span className="tabular-nums">{row.pet?.owner?.phone ?? '—'}</span>
@@ -191,12 +201,12 @@ export function QueuePage() {
       className: 'whitespace-nowrap',
       render: (row) => (
         <div className="flex items-center justify-end flex-nowrap gap-1.5 whitespace-nowrap">
-          {!isFinished(row.status) && (
+          {!isFinished(row.status) && canReceiveAtDesk && (
             <Button size="sm" variant="secondary" onClick={() => setAssignTarget(row)}>
               {row.doctorId ? 'Đổi bác sĩ' : 'Gán bác sĩ'}
             </Button>
           )}
-          {row.status === QueueStatus.ASSIGNED && (
+          {row.status === QueueStatus.ASSIGNED && canManageQueue && (
             <Button
               size="sm"
               onClick={() => updateMutation.mutate({ id: row.id, status: QueueStatus.IN_ROOM })}
@@ -206,7 +216,7 @@ export function QueuePage() {
           )}
           {row.status === QueueStatus.IN_ROOM && (
             <>
-              {row.appointmentId && (
+              {row.appointmentId && canOpenExam && (
                 <Link
                   to={`/staff/appointments/${row.appointmentId}/exam`}
                   className="inline-flex h-8 items-center rounded border border-border px-3 text-sm hover:bg-surface-muted whitespace-nowrap"
@@ -214,15 +224,17 @@ export function QueuePage() {
                   Phiếu khám
                 </Link>
               )}
-              <Button
-                size="sm"
-                onClick={() => updateMutation.mutate({ id: row.id, status: QueueStatus.DONE })}
-              >
-                Khám xong
-              </Button>
+              {canManageQueue && (
+                <Button
+                  size="sm"
+                  onClick={() => updateMutation.mutate({ id: row.id, status: QueueStatus.DONE })}
+                >
+                  Khám xong
+                </Button>
+              )}
             </>
           )}
-          {!isFinished(row.status) && (
+          {!isFinished(row.status) && canReceiveAtDesk && (
             <Button size="sm" variant="ghost" onClick={() => setCancelTarget(row)}>
               Huỷ lượt
             </Button>
@@ -251,16 +263,18 @@ export function QueuePage() {
         title="Hàng chờ"
         description="Danh sách tiếp nhận trong ngày, tự làm mới mỗi 30 giây."
         actions={
-          <>
-            <Button variant="secondary" onClick={() => setCheckInOpen(true)} disabled={!branchId}>
-              <Icon name="check" className="h-4 w-4" />
-              Tiếp nhận (Check-in)
-            </Button>
-            <Button onClick={() => setWalkInOpen(true)} disabled={!branchId}>
-              <Icon name="plus" className="h-4 w-4" />
-              Tiếp nhận vãng lai
-            </Button>
-          </>
+          canReceiveAtDesk ? (
+            <>
+              <Button variant="secondary" onClick={() => setCheckInOpen(true)} disabled={!branchId}>
+                <Icon name="check" className="h-4 w-4" />
+                Tiếp nhận (Check-in)
+              </Button>
+              <Button onClick={() => setWalkInOpen(true)} disabled={!branchId}>
+                <Icon name="plus" className="h-4 w-4" />
+                Tiếp nhận vãng lai
+              </Button>
+            </>
+          ) : undefined
         }
       />
 

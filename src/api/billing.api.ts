@@ -42,6 +42,36 @@ export interface SepayQrTicket {
   transferContent: string;
   accountNumber: string;
   bankCode: string;
+  bankName?: string;
+}
+
+const KNOWN_BANK_NAMES: Record<string, string> = {
+  TCB: 'Techcombank',
+  TECHCOMBANK: 'Techcombank',
+  VCB: 'Vietcombank',
+  MB: 'MB Bank',
+  MBBANK: 'MB Bank',
+  ACB: 'ACB',
+  BIDV: 'BIDV',
+  ICB: 'VietinBank',
+  VPB: 'VPBank',
+  TPB: 'TPBank',
+  STB: 'Sacombank',
+};
+
+export function formatBankDisplay(bankCode: string, bankName?: string): string {
+  const code = bankCode.trim();
+  const explicitName = bankName?.trim();
+  if (explicitName) {
+    return code && !explicitName.toUpperCase().includes(code.toUpperCase())
+      ? `${explicitName} (${code})`
+      : explicitName;
+  }
+  const known = KNOWN_BANK_NAMES[code.toUpperCase()];
+  if (known) {
+    return code.toUpperCase() === known.toUpperCase() ? known : `${known} (${code})`;
+  }
+  return code || 'Ngân hàng';
 }
 
 export interface SepayReconciliation {

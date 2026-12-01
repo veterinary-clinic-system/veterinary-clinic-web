@@ -2,7 +2,9 @@ import { FormEvent, useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { branchesApi } from '@/api/branches.api';
 import { Alert, Button, Checkbox, Input, Modal, Textarea, useToast } from '@/components/basic';
+import { ImageUpload } from '@/components/ImageUpload';
 import { Branch } from '@/types/models';
+import { getBranchFallbackImage } from '@/utils/branch-image';
 import { getErrorMessage } from '@/utils/errors';
 
 interface FormState {
@@ -10,6 +12,7 @@ interface FormState {
   phone: string;
   address: string;
   description: string;
+  imageUrl: string;
   active: boolean;
 }
 
@@ -18,6 +21,7 @@ const EMPTY_FORM: FormState = {
   phone: '',
   address: '',
   description: '',
+  imageUrl: '',
   active: true,
 };
 
@@ -64,6 +68,7 @@ export function BranchModal({ open, onClose, editing }: BranchModalProps) {
             phone: editing.phone,
             address: editing.address,
             description: editing.description ?? '',
+            imageUrl: editing.imageUrl ?? '',
             active: editing.active,
           }
         : EMPTY_FORM,
@@ -77,15 +82,20 @@ export function BranchModal({ open, onClose, editing }: BranchModalProps) {
         phone: form.phone.trim(),
         address: form.address.trim(),
       };
+      const imageUrl = form.imageUrl.trim();
       if (editing) {
         return branchesApi.update(editing.id, {
           ...payload,
-          
           description: form.description.trim() || null,
+          imageUrl: imageUrl || null,
           active: form.active,
         });
       }
-      return branchesApi.create({ ...payload, description: form.description.trim() || undefined });
+      return branchesApi.create({
+        ...payload,
+        description: form.description.trim() || undefined,
+        imageUrl: imageUrl || undefined,
+      });
     },
     onSuccess: () => {
       toast.show(editing ? 'Đã cập nhật chi nhánh.' : 'Đã thêm chi nhánh mới.', 'success');
@@ -154,6 +164,27 @@ export function BranchModal({ open, onClose, editing }: BranchModalProps) {
           value={form.description}
           onChange={(event) => setForm({ ...form, description: event.target.value })}
         />
+
+        <div className="flex flex-col gap-2 rounded-lg border border-border bg-surface-muted/40 p-3">
+          <ImageUpload
+            label="Ảnh chi nhánh"
+            category="branch-images"
+            value={
+              form.imageUrl ||
+              getBranchFallbackImage({ branchName: form.branchName, address: form.address })
+            }
+            onChange={(url) => setForm({ ...form, imageUrl: url })}
+          />
+          {form.imageUrl && (
+            <button
+              type="button"
+              onClick={() => setForm({ ...form, imageUrl: '' })}
+              className="self-start text-xs text-muted hover:text-destructive"
+            >
+              Dùng lại ảnh minh họa mặc định
+            </button>
+          )}
+        </div>
 
         {}
         {editing && (

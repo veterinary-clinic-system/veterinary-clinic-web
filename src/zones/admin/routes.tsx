@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import { Route } from 'react-router-dom';
 import { RequireAuth } from '@/routes/RequireAuth';
+import { Permission } from '@/types/enums';
 import {
   COUNTER_ROLES,
   MANAGEMENT_ROLES,
@@ -67,41 +68,101 @@ const AuditLogsPage = lazy(() =>
 export function adminRoutes() {
   return [
     
-    <Route key="counter" element={<RequireAuth allow={COUNTER_ROLES} />}>
+    <Route
+      key="pos"
+      element={<RequireAuth allow={COUNTER_ROLES} permissions={[Permission.POS_SELL]} />}
+    >
       <Route path="/staff/pos" element={<PosPage />} />
-      {}
+    </Route>,
+
+    <Route
+      key="billing"
+      element={<RequireAuth allow={COUNTER_ROLES} permissions={[Permission.INVOICE_VIEW]} />}
+    >
       <Route path="/staff/billing" element={<BillingListPage />} />
       <Route path="/staff/billing/:id" element={<InvoiceDetailPage />} />
     </Route>,
 
-    <Route key="inventory" path="/staff/inventory" element={<InventoryPage />} />,
-    <Route key="alerts" path="/staff/inventory/alerts" element={<InventoryAlertsPage />} />,
-
-    <Route key="manage" element={<RequireAuth allow={MANAGEMENT_ROLES} />}>
-      <Route path="/staff/catalog" element={<CatalogAdminPage />} />
-      {}
-      <Route path="/staff/reports" element={<ReportsPage />} />
-      <Route path="/staff/employees" element={<EmployeesPage />} />
-    </Route>,
-
-    <Route key="warehouse" element={<RequireAuth allow={WAREHOUSE_ROLES} />}>
-      <Route path="/staff/products" element={<ProductsPage />} />
-      <Route path="/staff/categories" element={<CategoriesPage />} />
+    <Route
+      key="warehouse"
+      element={<RequireAuth allow={WAREHOUSE_ROLES} permissions={[Permission.INVENTORY_VIEW]} />}
+    >
+      <Route path="/staff/inventory" element={<InventoryPage />} />
+      <Route path="/staff/inventory/alerts" element={<InventoryAlertsPage />} />
       <Route path="/staff/suppliers" element={<SuppliersPage />} />
-      {}
       <Route path="/staff/purchase-orders" element={<PurchaseOrdersPage />} />
       <Route path="/staff/goods-receipts" element={<GoodsReceiptPage />} />
       <Route path="/staff/stock-takes" element={<StockTakePage />} />
-      {}
+    </Route>,
+
+    <Route
+      key="warehouse-catalog"
+      element={<RequireAuth allow={WAREHOUSE_ROLES} permissions={[Permission.CATALOG_VIEW]} />}
+    >
+      <Route path="/staff/products" element={<ProductsPage />} />
+      <Route path="/staff/categories" element={<CategoriesPage />} />
+    </Route>,
+
+    <Route
+      key="warehouse-pharmacy"
+      element={
+        <RequireAuth
+          allow={WAREHOUSE_ROLES}
+          permissions={[Permission.PRESCRIPTION_DISPENSE, Permission.PRESCRIPTION_VIEW]}
+        />
+      }
+    >
       <Route path="/staff/pharmacy" element={<PharmacyPage />} />
     </Route>,
 
-    <Route key="admin-only" element={<RequireAuth allow={SYSTEM_ROLES} />}>
+    <Route
+      key="manage-catalog"
+      element={<RequireAuth allow={MANAGEMENT_ROLES} permissions={[Permission.CATALOG_MANAGE]} />}
+    >
+      <Route path="/staff/catalog" element={<CatalogAdminPage />} />
+    </Route>,
+
+    <Route
+      key="manage-reports"
+      element={<RequireAuth allow={MANAGEMENT_ROLES} permissions={[Permission.REPORT_VIEW]} />}
+    >
+      <Route path="/staff/reports" element={<ReportsPage />} />
+    </Route>,
+
+    <Route
+      key="manage-employees"
+      element={
+        <RequireAuth allow={MANAGEMENT_ROLES} permissions={[Permission.EMPLOYEE_MANAGE]} />
+      }
+    >
+      <Route path="/staff/employees" element={<EmployeesPage />} />
+    </Route>,
+
+    <Route
+      key="admin-branches"
+      element={<RequireAuth allow={SYSTEM_ROLES} permissions={[Permission.BRANCH_MANAGE]} />}
+    >
       <Route path="/staff/branches" element={<BranchesAdminPage />} />
+    </Route>,
+
+    <Route
+      key="admin-users"
+      element={<RequireAuth allow={SYSTEM_ROLES} permissions={[Permission.EMPLOYEE_MANAGE]} />}
+    >
       <Route path="/staff/users" element={<UsersAdminPage />} />
-      {}
+    </Route>,
+
+    <Route
+      key="admin-permissions"
+      element={<RequireAuth allow={SYSTEM_ROLES} permissions={[Permission.ROLE_MANAGE]} />}
+    >
       <Route path="/staff/permissions" element={<RolePermissionsPage />} />
-      {}
+    </Route>,
+
+    <Route
+      key="admin-audit"
+      element={<RequireAuth allow={SYSTEM_ROLES} permissions={[Permission.AUDIT_VIEW]} />}
+    >
       <Route path="/staff/audit-logs" element={<AuditLogsPage />} />
     </Route>,
   ];

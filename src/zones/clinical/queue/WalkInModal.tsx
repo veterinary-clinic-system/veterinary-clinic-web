@@ -1,13 +1,17 @@
 import { ChangeEvent, FormEvent, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { catalogApi } from '@/api/catalog.api';
+import { customersApi } from '@/api/customers.api';
 import { doctorsApi } from '@/api/doctors.api';
 import { filesApi } from '@/api/files.api';
-import { petsApi, speciesApi } from '@/api/pets.api';
+import { speciesApi } from '@/api/pets.api';
 import { queueApi, WalkInPayload } from '@/api/queue.api';
 import {
+  Alert,
+  Badge,
   Button,
   CheckboxGroup,
+  Icon,
   Input,
   Modal,
   Select,
@@ -25,10 +29,18 @@ import {
 import { getErrorMessage } from '@/utils/errors';
 import { GENDER_LABEL_VI } from '@/utils/display';
 import { formatTime } from '@/utils/format';
+import {
+  displayPetName,
+  normalizePetName,
+  PET_NAME_MAX_LENGTH,
+  validatePetName,
+} from '@/utils/pet-name';
 
 interface WalkInFormState {
   phone: string;
   ownerFullName: string;
+  ownerEmail: string;
+  ownerAddress: string;
   petId: string;
   petName: string;
   speciesId: string;
@@ -47,6 +59,8 @@ function createEmptyWalkIn(): WalkInFormState {
   return {
     phone: '',
     ownerFullName: '',
+    ownerEmail: '',
+    ownerAddress: '',
     petId: '',
     petName: '',
     speciesId: '',
@@ -76,7 +90,10 @@ export function WalkInModal({
   const toast = useToast();
   const [form, setForm] = useState<WalkInFormState>(createEmptyWalkIn);
   const [uploading, setUploading] = useState(false);
-  const debouncedPhone = useDebouncedValue(form.phone, 400);
+  const [submitted, setSubmitted] = useState(false);
+  const debouncedPhone = useDebouncedValue(form.phone.trim(), 400);
+  const normalizedPhoneDigits = debouncedPhone.replace(/\D/g, '');
+  const canLookupPhone = open && normalizedPhoneDigits.length >= 9;
 
   const servicesQuery = useQuery({
     queryKey: ['services', 'walk-in'],
@@ -99,12 +116,31 @@ export function WalkInModal({
     enabled: open && Boolean(form.speciesId),
   });
 
-  const existingPetsQuery = useQuery({
-    queryKey: ['walk-in-pets', debouncedPhone],
-    queryFn: () => petsApi.search({ search: debouncedPhone, limit: 20 }),
-    enabled: open && debouncedPhone.length >= 8,
+  const customerLookupQuery = useQuery({
+    queryKey: ['walk-in-customer-lookup', debouncedPhone],
+    queryFn: () => customersApi.lookupByPhone(debouncedPhone),
+    enabled: canLookupPhone,
+    retry: false,
   });
-  const existingPets = existingPetsQuery.data?.data ?? [];
+
+  const foundCustomer =
+    canLookupPhone && customerLookupQuery.data?.found ? customerLookupQuery.data.customer : null;
+  const existingPets =
+    canLookupPhone && customerLookupQuery.data?.found ? (customerLookupQuery.data.pets ?? []) : [];
+  const isNewCustomer =
+    canLookupPhone &&
+    customerLookupQuery.isSuccess &&
+    Boolean(customerLookupQuery.data) &&
+    !customerLookupQuery.data.found;
+  const isInactiveCustomer = Boolean(
+    foundCustomer &&
+      (foundCustomer.isActive === false ||
+        (foundCustomer as { active?: boolean }).active === false),
+  );
+
+  const petNameValidationError = !form.petId ? validatePetName(form.petName) : null;
+  const shownPetNameError =
+    !form.petId && (submitted || form.petName.length > 0) ? (petNameValidationError ?? undefined) : undefined;
 
   const walkInMutation = useMutation({
     mutationFn: () => {
@@ -112,19 +148,23 @@ export function WalkInModal({
         branchId,
         serviceId: form.serviceId,
         doctorId: form.doctorId || undefined,
-        phone: form.phone,
+        phone: form.phone.trim(),
         priorityColor: (form.priorityColor || undefined) as PriorityColor | undefined,
         commonSymptoms: form.commonSymptoms.length > 0 ? form.commonSymptoms : undefined,
-        reason: form.reason || undefined,
+        reason: form.reason.trim() || undefined,
         photoUrls: form.photoUrls.length > 0 ? form.photoUrls : undefined,
         videoUrls: form.videoUrls.length > 0 ? form.videoUrls : undefined,
       };
       if (form.petId) {
         payload.petId = form.petId;
       } else {
-        payload.ownerFullName = form.ownerFullName;
+        payload.ownerFullName = (foundCustomer?.fullName ?? form.ownerFullName).trim();
+        if (!foundCustomer) {
+          if (form.ownerEmail.trim()) payload.ownerEmail = form.ownerEmail.trim();
+          if (form.ownerAddress.trim()) payload.ownerAddress = form.ownerAddress.trim();
+        }
         payload.newPet = {
-          name: form.petName,
+          name: normalizePetName(form.petName),
           speciesId: form.speciesId || undefined,
           breedId: form.breedId,
           gender: form.gender,
@@ -143,6 +183,7 @@ export function WalkInModal({
         scheduled ? 'success' : 'info',
       );
       setForm(createEmptyWalkIn());
+      setSubmitted(false);
       onDone();
       onClose();
     },
@@ -151,6 +192,11 @@ export function WalkInModal({
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    setSubmitted(true);
+    if (!form.petId && petNameValidationError) {
+      toast.show(petNameValidationError, 'error');
+      return;
+    }
     walkInMutation.mutate();
   }
 
@@ -223,43 +269,122 @@ export function WalkInModal({
       }
     >
       <form id="walk-in-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Input
-          label="Số điện thoại chủ nuôi"
-          type="tel"
-          required
-          value={form.phone}
-          onChange={(e) => setForm({ ...form, phone: e.target.value, petId: '' })}
-          hint="Nhập số để tra hồ sơ thú cưng đã có."
-        />
+        <div>
+          <Input
+            label="Số điện thoại chủ nuôi"
+            type="tel"
+            required
+            value={form.phone}
+            onChange={(e) => setForm({ ...form, phone: e.target.value, petId: '' })}
+            hint="Nhập số điện thoại để tự động tra cứu hồ sơ khách hàng và thú cưng."
+          />
+          {canLookupPhone && customerLookupQuery.isFetching && (
+            <p className="mt-1.5 text-xs text-muted" aria-live="polite">
+              Đang tra cứu hồ sơ khách hàng...
+            </p>
+          )}
+          {canLookupPhone && customerLookupQuery.isError && (
+            <p className="mt-1.5 text-xs text-warning" aria-live="polite">
+              Chưa tra cứu được hồ sơ — bạn vẫn có thể nhập thông tin khách hàng bên dưới.
+            </p>
+          )}
+        </div>
 
-        {existingPets.length > 0 && (
+        {foundCustomer && (
+          <div className="rounded-lg border border-primary/30 bg-primary/5 p-3.5 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Icon name="user" className="h-4 w-4 shrink-0 text-primary" />
+                <span className="font-semibold text-foreground">{foundCustomer.fullName}</span>
+                <Badge variant="success">Khách hàng cũ</Badge>
+              </div>
+              <span className="text-xs text-muted">{existingPets.length} thú cưng</span>
+            </div>
+            <dl className="mt-2 grid gap-1 text-xs text-muted sm:grid-cols-2">
+              <div>
+                <dt className="inline font-medium text-foreground">SĐT: </dt>
+                <dd className="inline tabular-nums">{foundCustomer.phone}</dd>
+              </div>
+              {foundCustomer.email && (
+                <div>
+                  <dt className="inline font-medium text-foreground">Email: </dt>
+                  <dd className="inline break-all">{foundCustomer.email}</dd>
+                </div>
+              )}
+              {foundCustomer.address && (
+                <div className="sm:col-span-2">
+                  <dt className="inline font-medium text-foreground">Địa chỉ: </dt>
+                  <dd className="inline">{foundCustomer.address}</dd>
+                </div>
+              )}
+            </dl>
+            {isInactiveCustomer && (
+              <Alert tone="warning" className="mt-2.5">
+                Tài khoản khách hàng này đang ở trạng thái tạm ngưng hoạt động. Vui lòng xác nhận lại
+                với quản lý nếu cần kích hoạt lại.
+              </Alert>
+            )}
+          </div>
+        )}
+
+        {isNewCustomer && (
+          <div className="flex items-center gap-2 rounded-lg border border-border bg-surface-muted/60 px-3 py-2 text-xs text-muted">
+            <Badge variant="info">Khách hàng mới</Badge>
+            <span>Số điện thoại chưa có hồ sơ — hệ thống sẽ tạo mới khách hàng khi tiếp nhận.</span>
+          </div>
+        )}
+
+        {foundCustomer && existingPets.length > 0 && (
           <Select
-            label="Thú cưng đã có hồ sơ"
+            label="Chọn thú cưng đã có hồ sơ"
             value={form.petId}
             onChange={(value) => setForm({ ...form, petId: value })}
             options={[
-              { value: '', label: '— Thú cưng mới, chưa có hồ sơ —' },
+              { value: '', label: '— Thêm thú cưng mới cho khách hàng này —' },
               ...existingPets.map((pet) => ({
                 value: pet.id,
-                label: `${pet.name}${pet.breed ? ` (${pet.breed.breedName})` : ''} — ${pet.owner?.fullName ?? ''}`,
+                label: `${displayPetName(pet.name)}${pet.breed ? ` (${pet.breed.breedName})` : ''}`,
               })),
             ]}
           />
         )}
 
         {!form.petId && (
-          <div className="flex flex-col gap-4 rounded border border-border p-3">
-            <p className="text-sm font-medium">Hồ sơ mới</p>
+          <div className="flex flex-col gap-4 rounded-lg border border-border p-3.5">
+            <p className="text-sm font-medium text-foreground">
+              {foundCustomer ? 'Thêm thú cưng mới cho khách hàng' : 'Thông tin khách hàng & thú cưng mới'}
+            </p>
+            {!foundCustomer && (
+              <>
+                <Input
+                  label="Họ tên chủ nuôi *"
+                  required
+                  value={form.ownerFullName}
+                  onChange={(e) => setForm({ ...form, ownerFullName: e.target.value })}
+                />
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <Input
+                    label="Email (tùy chọn)"
+                    type="email"
+                    value={form.ownerEmail}
+                    onChange={(e) => setForm({ ...form, ownerEmail: e.target.value })}
+                    placeholder="khachhang@example.com"
+                  />
+                  <Input
+                    label="Địa chỉ (tùy chọn)"
+                    value={form.ownerAddress}
+                    onChange={(e) => setForm({ ...form, ownerAddress: e.target.value })}
+                    placeholder="Số nhà, đường, quận/huyện..."
+                  />
+                </div>
+              </>
+            )}
             <Input
-              label="Họ tên chủ nuôi"
+              label="Tên thú cưng *"
               required
-              value={form.ownerFullName}
-              onChange={(e) => setForm({ ...form, ownerFullName: e.target.value })}
-            />
-            <Input
-              label="Tên thú cưng"
-              required
+              maxLength={PET_NAME_MAX_LENGTH}
               value={form.petName}
+              error={shownPetNameError}
               onChange={(e) => setForm({ ...form, petName: e.target.value })}
             />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

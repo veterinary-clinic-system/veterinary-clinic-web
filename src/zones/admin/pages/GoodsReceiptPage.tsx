@@ -11,11 +11,14 @@ import {
   Input,
   Modal,
   Select,
+  Skeleton,
+  SkeletonText,
   Table,
   Textarea,
   useToast,
 } from '@/components/basic';
 import type { Column, SortOrder } from '@/components/basic';
+import { QueryErrorState } from '@/components/QueryErrorState';
 import { GoodsReceipt, PurchaseOrderStatus } from '@/types/models';
 import { getErrorMessage } from '@/utils/errors';
 import { formatCurrency, formatDate, todayLocalIso } from '@/utils/format';
@@ -100,7 +103,7 @@ export function GoodsReceiptPage() {
         .map((line) => ({
           purchaseOrderItemId: line.id,
           itemId: line.itemId,
-          itemLabel: `${line.item.code} — ${line.item.itemName}`,
+          itemLabel: `${line.item?.code ?? '—'} — ${line.item?.itemName ?? '(Mặt hàng đã xóa)'}`,
           ordered: line.quantity,
           alreadyReceived: line.receivedQuantity,
           unitCost: line.unitCost,
@@ -217,7 +220,10 @@ export function GoodsReceiptPage() {
       render: (row) => (
         <button
           type="button"
-          onClick={() => setDetailId(row.id)}
+          onClick={(e) => {
+            e.stopPropagation();
+            setDetailId(row.id);
+          }}
           className="font-mono font-semibold text-primary hover:underline"
         >
           {row.receiptCode}
@@ -259,6 +265,26 @@ export function GoodsReceiptPage() {
       className: 'whitespace-nowrap tabular-nums font-semibold',
       render: (row) => formatCurrency(row.totalAmount),
     },
+    {
+      key: 'actions',
+      header: 'Thao tác',
+      width: '140px',
+      minWidth: '120px',
+      align: 'right',
+      className: 'whitespace-nowrap',
+      render: (row) => (
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={(e) => {
+            e.stopPropagation();
+            setDetailId(row.id);
+          }}
+        >
+          Xem chi tiết
+        </Button>
+      ),
+    },
   ];
 
   const data = listQuery.data;
@@ -290,13 +316,14 @@ export function GoodsReceiptPage() {
       </div>
 
       <Table
-        minWidth="850px"
+        minWidth="920px"
         columns={columns}
         data={data?.data ?? []}
         getRowId={(row) => row.id}
         loading={listQuery.isLoading}
         error={listQuery.isError}
         onRetry={() => void listQuery.refetch()}
+        onRowClick={(row) => setDetailId(row.id)}
         emptyMessage="Chưa có phiếu nhập nào."
         sortBy={sortBy}
         sortOrder={sortOrder}
@@ -435,36 +462,60 @@ export function GoodsReceiptPage() {
       <Modal
         open={detailId !== null}
         onClose={() => setDetailId(null)}
-        title={detail ? `Phiếu nhập ${detail.receiptCode}` : 'Phiếu nhập'}
+        title={detail ? `Phiếu nhập ${detail.receiptCode}` : 'Chi tiết phiếu nhập kho'}
+        className="max-w-5xl"
         footer={
           <Button variant="secondary" onClick={() => setDetailId(null)}>
             Đóng
           </Button>
         }
       >
-        {detail && (
+        {detailQuery.isLoading ? (
+          <div className="space-y-4 py-2" aria-busy="true" aria-label="Đang tải chi tiết phiếu nhập">
+            <Skeleton className="h-6 w-56" />
+            <SkeletonText lines={5} />
+          </div>
+        ) : detailQuery.isError ? (
+          <QueryErrorState
+            error={detailQuery.error}
+            title="Không tải được chi tiết phiếu nhập"
+            onRetry={() => void detailQuery.refetch()}
+          />
+        ) : detail ? (
           <div className="flex flex-col gap-4">
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
               <dt className="text-muted">Đơn đặt</dt>
-              <dd>{detail.purchaseOrder?.poCode ?? 'Nhập lẻ (không theo đơn)'}</dd>
+              <dd className="font-mono">
+                {detail.purchaseOrder?.poCode ?? 'Nhập lẻ (không theo đơn)'}
+              </dd>
               <dt className="text-muted">Nhà cung cấp</dt>
               <dd>{detail.supplier?.name ?? '—'}</dd>
+              <dt className="text-muted">Chi nhánh</dt>
+              <dd>{detail.branch?.branchName ?? '—'}</dd>
               <dt className="text-muted">Ngày nhận</dt>
-              <dd>{formatDate(detail.receivedDate)}</dd>
+              <dd className="tabular-nums">{formatDate(detail.receivedDate)}</dd>
               <dt className="text-muted">Ghi chú</dt>
               <dd>{detail.note ?? '—'}</dd>
             </dl>
 
             <Table
-              minWidth="750px"
+              minWidth="860px"
               columns={[
+                {
+                  key: 'code',
+                  header: 'Mã',
+                  width: '120px',
+                  minWidth: '100px',
+                  className: 'whitespace-nowrap font-mono text-xs text-muted',
+                  render: (row) => row.item?.code ?? '—',
+                },
                 {
                   key: 'itemName',
                   header: 'Mặt hàng',
                   width: '240px',
                   minWidth: '200px',
                   className: 'font-medium text-foreground',
-                  render: (row) => row.item.itemName,
+                  render: (row) => row.item?.itemName ?? '(Mặt hàng đã xóa)',
                 },
                 {
                   key: 'batchNo',
@@ -494,8 +545,8 @@ export function GoodsReceiptPage() {
                 {
                   key: 'quantity',
                   header: 'Số lượng',
-                  width: '110px',
-                  minWidth: '90px',
+                  width: '100px',
+                  minWidth: '85px',
                   align: 'right',
                   className: 'whitespace-nowrap tabular-nums',
                   render: (row) => row.quantity,
@@ -503,11 +554,20 @@ export function GoodsReceiptPage() {
                 {
                   key: 'unitCost',
                   header: 'Giá nhập',
+                  width: '130px',
+                  minWidth: '115px',
+                  align: 'right',
+                  className: 'whitespace-nowrap tabular-nums text-muted',
+                  render: (row) => formatCurrency(row.unitCost),
+                },
+                {
+                  key: 'lineTotal',
+                  header: 'Thành tiền',
                   width: '140px',
                   minWidth: '120px',
                   align: 'right',
-                  className: 'whitespace-nowrap tabular-nums font-medium',
-                  render: (row) => formatCurrency(row.unitCost),
+                  className: 'whitespace-nowrap tabular-nums font-semibold',
+                  render: (row) => formatCurrency(row.quantity * row.unitCost),
                 },
               ]}
               data={detail.items ?? []}
@@ -518,7 +578,7 @@ export function GoodsReceiptPage() {
               Giá trị phiếu: {formatCurrency(detail.totalAmount)}
             </p>
           </div>
-        )}
+        ) : null}
       </Modal>
     </div>
   );

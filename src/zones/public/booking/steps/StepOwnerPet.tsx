@@ -2,6 +2,7 @@ import { Input, Select } from '@/components/basic';
 import { Gender } from '@/types/enums';
 import { GENDER_LABEL_VI } from '@/utils/display';
 import { todayLocalIso } from '@/utils/format';
+import { displayPetName, PET_NAME_MAX_LENGTH } from '@/utils/pet-name';
 import { BookingForm } from '../use-booking-form';
 
 type Step5Errors = BookingForm['step5Errors'];
@@ -127,7 +128,7 @@ function ExistingPetPicker({ pet, error }: { pet: BookingForm['pet']; error?: st
         <label
           key={item.id}
           className={
-            'flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm ' +
+            'flex cursor-pointer items-center gap-2.5 rounded-lg border p-3 text-sm ' +
             (pet.id === item.id ? 'border-primary bg-primary/5' : 'border-border')
           }
         >
@@ -136,9 +137,12 @@ function ExistingPetPicker({ pet, error }: { pet: BookingForm['pet']; error?: st
             name="petId"
             checked={pet.id === item.id}
             onChange={() => pet.setId(item.id)}
+            className="h-4 w-4 shrink-0 accent-primary"
           />
-          <span className="text-foreground">{item.name}</span>
-          {item.breed?.breedName && <span className="text-muted">· {item.breed.breedName}</span>}
+          <span className="min-w-0 break-words text-foreground">{displayPetName(item.name)}</span>
+          {item.breed?.breedName && (
+            <span className="shrink-0 text-muted">· {item.breed.breedName}</span>
+          )}
         </label>
       ))}
     </fieldset>
@@ -153,7 +157,8 @@ function NewPetFields({ pet, errors }: { pet: BookingForm['pet']; errors: Step5E
       <Input
         label="Tên thú cưng *"
         value={newPet.name}
-        error={errors.petName}
+        maxLength={PET_NAME_MAX_LENGTH}
+        error={errors.petName ?? newPetErrors.name}
         onChange={(e) => updateNewPet({ name: e.target.value })}
         className="w-full"
       />

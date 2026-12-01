@@ -153,10 +153,10 @@ export function triageColorClasses(color: string | null | undefined): string {
       return 'bg-triage-orange/10 text-triage-orange border border-triage-orange/30';
     case 'YELLOW':
       return 'bg-triage-yellow/10 text-triage-yellow border border-triage-yellow/30';
-    case 'GREEN':
-      return 'bg-triage-green/10 text-triage-green border border-triage-green/30';
     case 'BLUE':
       return 'bg-triage-blue/10 text-triage-blue border border-triage-blue/30';
+    case 'GREEN':
+      return 'bg-triage-green/10 text-triage-green border border-triage-green/30';
     default:
       return 'bg-surface-muted text-muted border border-border';
   }
@@ -170,10 +170,10 @@ export function triagePriorityBar(color: string | null | undefined): string {
       return 'bg-triage-orange';
     case 'YELLOW':
       return 'bg-triage-yellow';
-    case 'GREEN':
-      return 'bg-triage-green';
     case 'BLUE':
       return 'bg-triage-blue';
+    case 'GREEN':
+      return 'bg-triage-green';
     default:
       return 'bg-border';
   }

@@ -13,11 +13,14 @@ import {
   Input,
   Modal,
   Select,
+  Skeleton,
+  SkeletonText,
   Table,
   Textarea,
   useToast,
 } from '@/components/basic';
 import type { BadgeVariant, Column, SortOrder } from '@/components/basic';
+import { QueryErrorState } from '@/components/QueryErrorState';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { PURCHASE_ORDER_STATUS_LABEL_VI, PurchaseOrder, PurchaseOrderStatus } from '@/types/models';
 import { getErrorMessage } from '@/utils/errors';
@@ -178,7 +181,10 @@ export function PurchaseOrdersPage() {
       render: (row) => (
         <button
           type="button"
-          onClick={() => setDetailId(row.id)}
+          onClick={(e) => {
+            e.stopPropagation();
+            setDetailId(row.id);
+          }}
           className="font-mono font-semibold text-primary hover:underline"
         >
           {row.poCode}
@@ -235,26 +241,43 @@ export function PurchaseOrdersPage() {
     },
     {
       key: 'actions',
-      header: '',
-      width: '190px',
-      minWidth: '170px',
+      header: 'Thao tác',
+      width: '280px',
+      minWidth: '250px',
       align: 'right',
       className: 'whitespace-nowrap',
       render: (row) => (
         <div className="flex flex-nowrap items-center justify-end gap-2 whitespace-nowrap">
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={(e) => {
+              e.stopPropagation();
+              setDetailId(row.id);
+            }}
+          >
+            Xem chi tiết
+          </Button>
           {row.status === PurchaseOrderStatus.DRAFT && (
             <Button
               size="sm"
-              onClick={() =>
-                statusMutation.mutate({ id: row.id, status: PurchaseOrderStatus.ORDERED })
-              }
+              onClick={(e) => {
+                e.stopPropagation();
+                statusMutation.mutate({ id: row.id, status: PurchaseOrderStatus.ORDERED });
+              }}
             >
               Gửi NCC
             </Button>
           )}
           {(row.status === PurchaseOrderStatus.ORDERED ||
             row.status === PurchaseOrderStatus.PARTIALLY_RECEIVED) && (
-            <Button size="sm" onClick={() => navigate(`/staff/goods-receipts?po=${row.id}`)}>
+            <Button
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/staff/goods-receipts?po=${row.id}`);
+              }}
+            >
               Nhận hàng
             </Button>
           )}
@@ -263,9 +286,10 @@ export function PurchaseOrdersPage() {
               <Button
                 size="sm"
                 variant="destructive"
-                onClick={() =>
-                  statusMutation.mutate({ id: row.id, status: PurchaseOrderStatus.CANCELLED })
-                }
+                onClick={(e) => {
+                  e.stopPropagation();
+                  statusMutation.mutate({ id: row.id, status: PurchaseOrderStatus.CANCELLED });
+                }}
               >
                 Hủy
               </Button>
@@ -325,13 +349,14 @@ export function PurchaseOrdersPage() {
       </div>
 
       <Table
-        minWidth="1100px"
+        minWidth="1160px"
         columns={columns}
         data={data?.data ?? []}
         getRowId={(row) => row.id}
         loading={listQuery.isLoading}
         error={listQuery.isError}
         onRetry={() => void listQuery.refetch()}
+        onRowClick={(row) => setDetailId(row.id)}
         emptyMessage="Chưa có đơn đặt hàng nào."
         sortBy={sortBy}
         sortOrder={sortOrder}
@@ -473,14 +498,26 @@ export function PurchaseOrdersPage() {
       <Modal
         open={detailId !== null}
         onClose={() => setDetailId(null)}
-        title={detail ? `Đơn ${detail.poCode}` : 'Đơn đặt hàng'}
+        title={detail ? `Đơn đặt hàng ${detail.poCode}` : 'Chi tiết đơn đặt hàng'}
+        className="max-w-5xl"
         footer={
           <Button variant="secondary" onClick={() => setDetailId(null)}>
             Đóng
           </Button>
         }
       >
-        {detail && (
+        {detailQuery.isLoading ? (
+          <div className="space-y-4 py-2" aria-busy="true" aria-label="Đang tải chi tiết đơn hàng">
+            <Skeleton className="h-6 w-56" />
+            <SkeletonText lines={5} />
+          </div>
+        ) : detailQuery.isError ? (
+          <QueryErrorState
+            error={detailQuery.error}
+            title="Không tải được chi tiết đơn đặt hàng"
+            onRetry={() => void detailQuery.refetch()}
+          />
+        ) : detail ? (
           <div className="flex flex-col gap-4">
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
               <dt className="text-muted">Nhà cung cấp</dt>
@@ -510,7 +547,7 @@ export function PurchaseOrdersPage() {
                   width: '120px',
                   minWidth: '100px',
                   className: 'whitespace-nowrap font-mono text-xs text-muted',
-                  render: (row) => row.item.code,
+                  render: (row) => row.item?.code ?? '—',
                 },
                 {
                   key: 'itemName',
@@ -518,7 +555,7 @@ export function PurchaseOrdersPage() {
                   width: '240px',
                   minWidth: '200px',
                   className: 'font-medium text-foreground',
-                  render: (row) => row.item.itemName,
+                  render: (row) => row.item?.itemName ?? '(Mặt hàng đã xóa)',
                 },
                 {
                   key: 'quantity',
@@ -573,7 +610,7 @@ export function PurchaseOrdersPage() {
               Tổng tiền đặt: {formatCurrency(detail.totalAmount)}
             </p>
           </div>
-        )}
+        ) : null}
       </Modal>
     </div>
   );

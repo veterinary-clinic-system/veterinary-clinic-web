@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { billingApi, sepayApi, SepayQrTicket } from '@/api/billing.api';
 import { Badge, Button, Icon, Skeleton, SkeletonText } from '@/components/basic';
 import { QueryErrorState } from '@/components/QueryErrorState';
+import { SepayTransferInfo } from '@/components/SepayTransferInfo';
 import { InvoiceStatus, PaymentMethod, PaymentStatus } from '@/types/enums';
 import { formatCurrency, formatDateTime } from '@/utils/format';
 import { getErrorMessage } from '@/utils/errors';
@@ -440,37 +441,13 @@ function SepayPanel({ invoiceId, outstanding }: { invoiceId: string; outstanding
             alt="Mã QR chuyển khoản SePay"
             className="h-52 w-52 rounded-lg border border-border bg-white object-contain p-2"
           />
-          <dl className="flex-1 space-y-1.5 text-sm">
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">Số tài khoản</dt>
-              <dd className="font-mono text-foreground">{ticket.accountNumber}</dd>
-            </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">Ngân hàng</dt>
-              <dd className="text-foreground">{ticket.bankCode}</dd>
-            </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">Số tiền</dt>
-              <dd className="font-medium tabular-nums text-foreground">
-                {formatCurrency(ticket.amount)}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">Nội dung</dt>
-              <dd className="font-mono text-foreground">{ticket.transferContent}</dd>
-            </div>
-            <button
-              type="button"
-              className="sepay-copy"
-              onClick={() => void navigator.clipboard.writeText(ticket.transferContent)}
-            >
-              Sao chép nội dung chuyển khoản
-            </button>
-            <p className="pt-2 text-xs text-muted">
+          <div className="min-w-64 flex-1 space-y-2 text-sm">
+            <SepayTransferInfo ticket={ticket} />
+            <p className="pt-1 text-xs text-muted">
               Giữ nguyên nội dung chuyển khoản — hệ thống đối chiếu hóa đơn bằng đúng chuỗi này.
             </p>
 
-            <div className="pt-3">
+            <div className="pt-2">
               {settled ? (
                 <div className="sepay-success">
                   <span className="sepay-success-icon">✓</span>
@@ -509,7 +486,7 @@ function SepayPanel({ invoiceId, outstanding }: { invoiceId: string; outstanding
                 Hủy mã QR này
               </Button>
             )}
-          </dl>
+          </div>
         </div>
       )}
     </div>

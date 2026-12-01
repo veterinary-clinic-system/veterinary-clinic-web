@@ -36,6 +36,7 @@ export interface TableProps<T> {
   emptyMessage?: string;
   className?: string;
   minWidth?: string;
+  onRowClick?: (row: T) => void;
 }
 
 export function Table<T>({
@@ -56,6 +57,7 @@ export function Table<T>({
   emptyMessage = 'Không có dữ liệu',
   className,
   minWidth,
+  onRowClick,
 }: TableProps<T>) {
   const sortingEnabled = Boolean(onSortChange);
   const paginationEnabled = Boolean(onPageChange);
@@ -168,7 +170,11 @@ export function Table<T>({
               data.map((row) => (
                 <tr
                   key={getRowId(row)}
-                  className="border-b border-border last:border-b-0 transition-colors hover:bg-surface-muted/60"
+                  onClick={onRowClick ? () => onRowClick(row) : undefined}
+                  className={cn(
+                    'border-b border-border last:border-b-0 transition-colors hover:bg-surface-muted/60',
+                    onRowClick && 'cursor-pointer',
+                  )}
                 >
                   {columns.map((column) => {
                     const alignClass =

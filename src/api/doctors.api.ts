@@ -1,13 +1,25 @@
 import { apiClient } from './client';
 import { PaginatedResult, StaffUser } from '@/types/models';
 
+export interface DoctorPublicShift {
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+}
+
 export interface DoctorPublic {
   id: string;
   fullName: string;
   avatarUrl: string;
   yearOfStart: number | null;
   specialization: string[];
-  branch: { id: string; branchName: string };
+  branch: {
+    id: string;
+    branchName: string;
+    address?: string | null;
+    phone?: string | null;
+  } | null;
+  shifts?: DoctorPublicShift[];
 }
 
 export interface DoctorShift {
