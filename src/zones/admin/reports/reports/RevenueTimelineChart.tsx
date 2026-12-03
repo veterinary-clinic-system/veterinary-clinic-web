@@ -74,8 +74,8 @@ export function RevenueTimelineChart({ data, loading, groupBy }: RevenueTimeline
 
   // SVG dimensions
   const SVG_WIDTH = 760;
-  const SVG_HEIGHT = 260;
-  const PADDING = { top: 28, right: 32, bottom: 40, left: 75 };
+  const SVG_HEIGHT = 276;
+  const PADDING = { top: 32, right: 36, bottom: 44, left: 96 };
   const PLOT_WIDTH = SVG_WIDTH - PADDING.left - PADDING.right;
   const PLOT_HEIGHT = SVG_HEIGHT - PADDING.top - PADDING.bottom;
 
@@ -93,7 +93,20 @@ export function RevenueTimelineChart({ data, loading, groupBy }: RevenueTimeline
       ? `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(PADDING.top + PLOT_HEIGHT).toFixed(1)} L ${points[0].x.toFixed(1)} ${(PADDING.top + PLOT_HEIGHT).toFixed(1)} Z`
       : '';
 
-  const labelFrequency = Math.max(1, Math.ceil(data.length / 8));
+  const labelFrequency = Math.max(1, Math.ceil(data.length / 6));
+  const MIN_X_LABEL_GAP = 72;
+  const lastPeriodicIndex =
+    points.length > 1
+      ? Math.floor((points.length - 1) / labelFrequency) * labelFrequency
+      : 0;
+  const shouldShowXLabel = (index: number) => {
+    if (index === 0) return true;
+    if (index === points.length - 1) {
+      if (index % labelFrequency === 0) return true;
+      return points[index].x - points[lastPeriodicIndex].x >= MIN_X_LABEL_GAP;
+    }
+    return index % labelFrequency === 0;
+  };
 
   return (
     <Card className="overflow-hidden border-border/80 shadow-sm">
@@ -171,29 +184,29 @@ export function RevenueTimelineChart({ data, loading, groupBy }: RevenueTimeline
         {/* Quick summary metrics */}
         <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-xl border border-border/70 bg-surface-muted/40 p-3 transition-colors hover:bg-surface-muted/80">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-muted">Tổng kỳ này</span>
+            <span className="text-base font-medium uppercase tracking-wider text-muted">Tổng kỳ này</span>
             <p className="mt-1 text-base font-bold text-foreground sm:text-lg [font-variant-numeric:tabular-nums]">
               {formatCurrency(totalRevenue)}
             </p>
           </div>
 
           <div className="rounded-xl border border-border/70 bg-surface-muted/40 p-3 transition-colors hover:bg-surface-muted/80">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-muted">Trung bình/{groupBy === 'day' ? 'ngày' : 'tháng'}</span>
+            <span className="text-base font-medium uppercase tracking-wider text-muted">Trung bình/{groupBy === 'day' ? 'ngày' : 'tháng'}</span>
             <p className="mt-1 text-base font-bold text-foreground sm:text-lg [font-variant-numeric:tabular-nums]">
               {formatCurrency(avgRevenue)}
             </p>
           </div>
 
           <div className="rounded-xl border border-border/70 bg-surface-muted/40 p-3 transition-colors hover:bg-surface-muted/80">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-muted">Đỉnh doanh thu</span>
+            <span className="text-base font-medium uppercase tracking-wider text-muted">Đỉnh doanh thu</span>
             <p className="mt-1 text-base font-bold text-success sm:text-lg [font-variant-numeric:tabular-nums]">
               {peakPoint ? formatCurrency(peakPoint.totalRevenue) : '0 ₫'}
             </p>
-            {peakPoint && <span className="text-[11px] text-muted">({peakPoint.period})</span>}
+            {peakPoint && <span className="text-base text-muted">({peakPoint.period})</span>}
           </div>
 
           <div className="rounded-xl border border-border/70 bg-surface-muted/40 p-3 transition-colors hover:bg-surface-muted/80">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-muted">Tổng hóa đơn</span>
+            <span className="text-base font-medium uppercase tracking-wider text-muted">Tổng hóa đơn</span>
             <p className="mt-1 text-base font-bold text-foreground sm:text-lg [font-variant-numeric:tabular-nums]">
               {totalInvoices.toLocaleString('vi-VN')} <span className="text-xs font-normal text-muted">hóa đơn</span>
             </p>
@@ -232,7 +245,7 @@ export function RevenueTimelineChart({ data, loading, groupBy }: RevenueTimeline
             <div className="overflow-x-auto">
               <svg
                 viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-                className="w-full min-w-[620px]"
+                className="w-full min-w-[760px]"
                 role="img"
                 aria-labelledby={titleId}
                 onMouseLeave={() => setHoverIndex(null)}
@@ -262,7 +275,7 @@ export function RevenueTimelineChart({ data, loading, groupBy }: RevenueTimeline
                         x={PADDING.left - 10}
                         y={y + 3.5}
                         textAnchor="end"
-                        className="fill-muted text-[10px] [font-variant-numeric:tabular-nums]"
+                        className="fill-muted text-base [font-variant-numeric:tabular-nums]"
                       >
                         {compactNumber(tick)}
                       </text>
@@ -324,14 +337,14 @@ export function RevenueTimelineChart({ data, loading, groupBy }: RevenueTimeline
 
                 {/* X-axis labels */}
                 {points.map((p, index) => {
-                  if (index % labelFrequency !== 0 && index !== points.length - 1) return null;
+                  if (!shouldShowXLabel(index)) return null;
                   return (
                     <text
                       key={`lbl-${p.period}`}
                       x={p.x}
                       y={SVG_HEIGHT - 12}
                       textAnchor="middle"
-                      className="fill-muted text-[10px] [font-variant-numeric:tabular-nums]"
+                      className="fill-muted text-base [font-variant-numeric:tabular-nums]"
                     >
                       {p.period.length > 5 ? p.period.slice(5) : p.period}
                     </text>
@@ -380,7 +393,7 @@ export function RevenueTimelineChart({ data, loading, groupBy }: RevenueTimeline
             <div className="overflow-x-auto">
               <svg
                 viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-                className="w-full min-w-[620px]"
+                className="w-full min-w-[760px]"
                 role="img"
                 onMouseLeave={() => setHoverIndex(null)}
               >
@@ -402,7 +415,7 @@ export function RevenueTimelineChart({ data, loading, groupBy }: RevenueTimeline
                         x={PADDING.left - 10}
                         y={y + 3.5}
                         textAnchor="end"
-                        className="fill-muted text-[10px] [font-variant-numeric:tabular-nums]"
+                        className="fill-muted text-base [font-variant-numeric:tabular-nums]"
                       >
                         {compactNumber(tick)}
                       </text>
@@ -435,12 +448,12 @@ export function RevenueTimelineChart({ data, loading, groupBy }: RevenueTimeline
                         )}
                         onMouseEnter={() => setHoverIndex(index)}
                       />
-                      {(index % labelFrequency === 0 || index === points.length - 1) && (
+                      {shouldShowXLabel(index) && (
                         <text
                           x={p.x}
                           y={SVG_HEIGHT - 12}
                           textAnchor="middle"
-                          className="fill-muted text-[10px] [font-variant-numeric:tabular-nums]"
+                          className="fill-muted text-base [font-variant-numeric:tabular-nums]"
                         >
                           {p.period.length > 5 ? p.period.slice(5) : p.period}
                         </text>

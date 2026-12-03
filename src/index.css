@@ -33,8 +33,13 @@
   --radius: 0.625rem;
 }
 
+html {
+  font-size: 16px;
+}
+
 body {
   @apply bg-surface text-foreground antialiased;
+  font-size: 1rem;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   /* Do PwaPrompts đặt: chiều cao các thẻ cố định ở đáy màn hình (cài app, mất mạng...). */
   padding-bottom: var(--pwa-prompts-space, 0px);
@@ -48,6 +53,10 @@ body {
 }
 
 @layer base {
+  small {
+    font-size: 1rem;
+  }
+
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {
     @apply outline-none ring-2 ring-primary/40 ring-offset-2 ring-offset-surface;
   }
@@ -71,14 +80,14 @@ body {
 :root {
   --row-height: 3rem;
   --card-padding: 1.25rem;
-  --data-font-size: 0.875rem;
+  --data-font-size: 1rem;
   --stack-gap: 1.5rem;
 }
 
 [data-density='compact'] {
-  --row-height: 2.25rem;
+  --row-height: 2.5rem;
   --card-padding: 1rem;
-  --data-font-size: 0.8125rem;
+  --data-font-size: 1rem;
   --stack-gap: 1rem;
 }
 
@@ -94,11 +103,11 @@ body {
   background: #faf9f4;
 }
 .pet-header {
-  background: rgb(250 249 244 / 0.92);
-  box-shadow: 0 4px 24px #25443205;
+  background: rgb(250 249 244 / 0.94);
+  box-shadow: 0 2px 14px #2544320a;
 }
 .pet-header nav {
-  height: 82px;
+  height: 64px;
 }
 .pet-public a,
 .pet-public button {
@@ -225,7 +234,7 @@ body {
 }
 .pet-trust-strip p:last-child {
   line-height: 1.7;
-  font-size: 13px;
+  font-size: 1rem;
 }
 .pet-scene {
   position: relative;
@@ -380,13 +389,13 @@ body {
 }
 .pet-note strong {
   display: block;
-  font-size: 12px;
+  font-size: 1rem;
   font-weight: 650;
 }
 .pet-note small {
   display: block;
   margin-top: 4px;
-  font-size: 10px;
+  font-size: 1rem;
   color: #77816e;
 }
 .pet-note-top {
@@ -417,8 +426,8 @@ body {
   position: absolute;
   bottom: 2%;
   left: 20%;
-  font-size: 10px;
-  letter-spacing: 0.2em;
+  font-size: 1rem;
+  letter-spacing: 0.12em;
   color: #77816e;
 }
 .pet-motion-toggle {
@@ -429,7 +438,7 @@ body {
   min-height: 44px;
   padding: 8px;
   color: #667367;
-  font-size: 11px;
+  font-size: 1rem;
   border-radius: 12px;
 }
 .pet-motion-toggle:hover {
@@ -596,7 +605,7 @@ body {
 }
 @media (max-width: 767px) {
   .pet-header nav {
-    height: 70px;
+    height: 58px;
   }
   .pet-hero-grid {
     grid-template-columns: 1fr;

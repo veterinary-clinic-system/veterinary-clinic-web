@@ -150,7 +150,7 @@ export function DoctorRevenueChart({ data, loading }: DoctorRevenueChartProps) {
                       <Avatar name={doc.doctorName} size="sm" />
                       <div className="min-w-0">
                         <p className="truncate font-medium text-foreground">{doc.doctorName}</p>
-                        <p className="text-[11px] text-muted">
+                        <p className="text-base text-muted">
                           {doc.appointmentCount} ca khám · TB {formatCurrency(Math.round(avgTicket))}/ca
                         </p>
                       </div>
@@ -160,7 +160,7 @@ export function DoctorRevenueChart({ data, loading }: DoctorRevenueChartProps) {
                       <p className="font-bold text-foreground [font-variant-numeric:tabular-nums]">
                         {formatCurrency(doc.totalRevenue)}
                       </p>
-                      <p className="text-[11px] text-muted">Chiếm {shareOfTotal.toFixed(1)}%</p>
+                      <p className="text-base text-muted">Chiếm {shareOfTotal.toFixed(1)}%</p>
                     </div>
                   </div>
 

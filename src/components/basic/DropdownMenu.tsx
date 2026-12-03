@@ -27,12 +27,32 @@ export interface DropdownMenuProps {
   
   align?: 'left' | 'right';
   className?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function DropdownMenu({ trigger, items, align = 'right', className }: DropdownMenuProps) {
-  const [open, setOpen] = useState(false);
+export function DropdownMenu({
+  trigger,
+  items,
+  align = 'right',
+  className,
+  open: controlledOpen,
+  onOpenChange,
+}: DropdownMenuProps) {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+
+  const isControlled = controlledOpen !== undefined;
+  const open = isControlled ? controlledOpen : uncontrolledOpen;
+
+  function setOpen(next: boolean | ((current: boolean) => boolean)) {
+    const resolved = typeof next === 'function' ? next(open) : next;
+    if (!isControlled) {
+      setUncontrolledOpen(resolved);
+    }
+    onOpenChange?.(resolved);
+  }
 
   useDismissableLayer(containerRef, {
     open,
@@ -55,7 +75,7 @@ export function DropdownMenu({ trigger, items, align = 'right', className }: Dro
 
   const itemClass = (item: MenuAction) =>
     cn(
-      'flex min-h-touch w-full items-center gap-2.5 px-3 text-left text-sm transition-colors',
+      'flex min-h-touch w-full items-center gap-2.5 px-3 text-left text-base transition-colors',
       item.disabled
         ? 'cursor-not-allowed text-muted/60'
         : item.destructive
@@ -77,7 +97,7 @@ export function DropdownMenu({ trigger, items, align = 'right', className }: Dro
           role="menu"
           onKeyDown={handleMenuKeyDown}
           className={cn(
-            'absolute z-40 mt-1 min-w-[13rem] overflow-hidden rounded-lg border border-border bg-surface-raised py-1 shadow-pop',
+            'absolute z-40 mt-1 min-w-[15rem] overflow-hidden rounded-lg border border-border bg-surface-raised py-1 shadow-pop',
             align === 'right' ? 'right-0' : 'left-0',
           )}
         >

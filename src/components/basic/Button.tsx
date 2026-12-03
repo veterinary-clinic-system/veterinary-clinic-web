@@ -23,9 +23,9 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'h-8 gap-1.5 px-3 text-sm',
-  md: 'h-10 gap-2 px-4 text-sm',
-  lg: 'h-12 gap-2 px-6 text-base',
+  sm: 'min-h-9 gap-1.5 px-3 py-1.5 text-base',
+  md: 'min-h-10 gap-2 px-4 py-2 text-base',
+  lg: 'min-h-12 gap-2 px-6 py-2.5 text-base',
 };
 
 const SPINNER_SIZE_CLASSES: Record<ButtonSize, string> = {

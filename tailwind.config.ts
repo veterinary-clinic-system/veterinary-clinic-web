@@ -93,7 +93,10 @@ export default {
         stack: 'var(--stack-gap)',
       },
       fontSize: {
-        data: ['var(--data-font-size)', { lineHeight: '1.25rem' }],
+        xs: ['1rem', { lineHeight: '1.45rem' }],
+        sm: ['1rem', { lineHeight: '1.5rem' }],
+        base: ['1rem', { lineHeight: '1.6rem' }],
+        data: ['var(--data-font-size)', { lineHeight: '1.5rem' }],
       },
     },
   },

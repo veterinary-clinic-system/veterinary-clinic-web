@@ -487,7 +487,7 @@ export function MessageThread({ conversation, myUserId, viewer, basePath }: Mess
                             <p className="whitespace-pre-wrap break-words">{message.body}</p>
                             <p
                               className={cn(
-                                'mt-1 text-right text-[11px]',
+                                'mt-1 text-right text-base',
                                 mine ? 'text-primary-foreground/80' : 'text-muted',
                               )}
                             >
@@ -497,7 +497,7 @@ export function MessageThread({ conversation, myUserId, viewer, basePath }: Mess
                         ) : (
                           <p
                             className={cn(
-                              'px-1 text-[11px] text-muted',
+                              'px-1 text-base text-muted',
                               mine ? 'text-right' : 'text-left',
                             )}
                           >
@@ -508,7 +508,7 @@ export function MessageThread({ conversation, myUserId, viewer, basePath }: Mess
                     </div>
                   )}
                   {mine && message.id === lastMine?.id && seenLastMine && (
-                    <p className="mt-0.5 text-right text-[11px] text-muted">Đã xem</p>
+                    <p className="mt-0.5 text-right text-base text-muted">Đã xem</p>
                   )}
                 </li>
               );
@@ -526,7 +526,7 @@ export function MessageThread({ conversation, myUserId, viewer, basePath }: Mess
             {pendingImages.map((item) => (
               <div
                 key={item.id}
-                className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-border bg-surface-muted"
+                className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-border bg-surface-muted"
               >
                 <img
                   src={item.previewUrl}
@@ -537,12 +537,12 @@ export function MessageThread({ conversation, myUserId, viewer, basePath }: Mess
                   )}
                 />
                 {item.status === 'uploading' && (
-                  <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-[10px] font-medium text-white">
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/25 px-1 text-center text-base font-medium leading-tight text-white">
                     Đang tải…
                   </span>
                 )}
                 {item.status === 'error' && (
-                  <span className="absolute inset-0 flex items-center justify-center bg-danger/70 text-[10px] font-medium text-white">
+                  <span className="absolute inset-0 flex items-center justify-center bg-danger/70 px-1 text-center text-base font-medium leading-tight text-white">
                     Lỗi
                   </span>
                 )}
@@ -550,7 +550,7 @@ export function MessageThread({ conversation, myUserId, viewer, basePath }: Mess
                   type="button"
                   onClick={() => removePendingImage(item.id)}
                   aria-label={`Bỏ ảnh ${item.name}`}
-                  className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-xs text-white hover:bg-black"
+                  className="absolute right-0.5 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-base leading-none text-white hover:bg-black"
                 >
                   ×
                 </button>

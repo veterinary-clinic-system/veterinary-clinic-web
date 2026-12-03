@@ -17,11 +17,11 @@
 .pet-public :where(input:not([type='radio']):not([type='checkbox']), select) { min-height: 46px; }
 .pet-public :where(button, a):focus-visible { outline: 3px solid #ab7856; outline-offset: 4px; }
 .pet-header { background: #f8f7f2f5; box-shadow: none; }
-.pet-header > nav { height: 88px; gap: 28px; }
-.pet-header > nav > a:first-child { margin-right: 18px; }
-.pet-header > nav > a:first-child > span:first-child { border-radius: 50%; width: 42px; height: 42px; }
+.pet-header > nav { height: 64px; gap: 16px; }
+.pet-header > nav > a:first-child { margin-right: 4px; }
+.pet-header > nav > a:first-child > span:first-child { border-radius: 50%; width: 38px; height: 38px; }
 .pet-header nav a { white-space: nowrap; }
-.pet-header nav a[href='/booking'] { border-radius: 100px; padding-inline: 22px; }
+.pet-header nav a[href='/booking'] { border-radius: 100px; padding-inline: 18px; }
 .pet-hero { background: #f8f7f2; }
 .pet-hero > div { padding-top: 48px; }
 .pet-hero-grid { grid-template-columns: 1fr 1fr; gap: 64px; }
@@ -42,8 +42,8 @@
 .pet-film-caption strong { display: block; font-size: clamp(20px, 2.5vw, 29px); font-weight: 500; letter-spacing: -.03em; margin-top: 5px; }
 .pet-film-caption button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 1rem; margin-top: 12px; border: 1px solid #ffffff60; padding: 0 15px; border-radius: 30px; background: #20362b55; }
 .pet-film-caption button:hover { background: #20362bcc; }
-.pet-film-stamp { position: absolute; top: 42%; left: -32px; z-index: 2; display: grid; place-content: center; text-align: center; width: 86px; height: 86px; border-radius: 50%; background: #e9edda; border: 5px solid #f8f7f2; font-size: 1rem; letter-spacing: .13em; line-height: 1.25; color: #325440; transform: rotate(-12deg); }
-.pet-film-stamp b { font-family: Georgia, serif; font-size: 32px; line-height: 1; font-weight: 400; }
+.pet-film-stamp { position: absolute; top: 38%; left: -32px; z-index: 2; display: grid; place-content: center; text-align: center; width: 144px; height: 144px; padding: 14px; border-radius: 50%; background: #e9edda; border: 5px solid #f8f7f2; font-size: 1rem; letter-spacing: .04em; line-height: 1.15; color: #325440; transform: rotate(-12deg); }
+.pet-film-stamp b { font-family: Georgia, serif; font-size: 30px; line-height: 1; font-weight: 400; }
 .pet-trust-strip { margin-top: 24px; padding: 32px 0; gap: 30px; }
 .pet-trust-strip > li { position: relative; padding-left: 0; }
 .pet-trust-strip > li:not(:last-child) { border-right: 1px solid #dce2d6; }
@@ -112,7 +112,7 @@
 .pet-footer > div:first-child { padding-top: 60px; padding-bottom: 48px; gap: 40px; }
 .pet-footer h2 { font-size: 1rem; font-weight: 650; letter-spacing: 0; }
 .pet-footer a { display: inline-block; padding-block: 4px; }
-@media(min-width: 1024px) and (max-width: 1199px) {
+@media(min-width: 1024px) and (max-width: 1279px) {
   .pet-header > nav { gap: 12px; }
   .pet-header > nav > a:first-child { margin-right: 0; }
   .pet-header > nav > div:nth-child(2) { gap: 12px; }
@@ -120,11 +120,12 @@
 }
 @media(max-width: 1023px) {
   .pet-hero-grid { gap: 30px; }
-  .pet-header > nav { height: 74px; }
+  .pet-header > nav { height: 64px; }
   .pet-hero-title { font-size: clamp(36px, 5vw, 52px); }
   .pet-film { aspect-ratio: 1 / 1.3; border-radius: 110px 110px 20px 20px; }
 }
 @media(max-width: 767px) {
+  .pet-header > nav { height: 58px; }
   .pet-hero > div { padding-top: 28px; }
   .pet-hero-grid { grid-template-columns: 1fr; gap: 18px; }
   .pet-hero-copy { padding: 0; }
@@ -132,7 +133,7 @@
   .pet-hero-copy > p:nth-of-type(2) { font-size: 1rem; }
   .pet-film { aspect-ratio: 1.1; max-width: 560px; width: 100%; margin-top: 20px; border-radius: 110px 110px 20px 20px; }
   .pet-film-top { top: 45px; font-size: 1rem; }
-  .pet-film-stamp { left: auto; right: 16px; top: 24%; width: 72px; height: 72px; }
+  .pet-film-stamp { left: auto; right: 12px; top: 18%; width: 132px; height: 132px; padding: 10px; border-width: 4px; }
   .pet-film-caption { left: 24px; bottom: 22px; }
   .pet-trust-strip { grid-template-columns: 1fr 1fr; gap: 24px 18px; }
   .pet-trust-strip > li:not(:last-child) { border-right: 0; }

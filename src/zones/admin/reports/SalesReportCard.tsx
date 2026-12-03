@@ -122,21 +122,21 @@ export function SalesReportCard({ data, loading, exporting, onExport }: SalesRep
         {/* Quick metrics */}
         <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-border/70 bg-surface-muted/40 p-3">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-muted">Tổng số lượng bán</span>
+            <span className="text-base font-medium uppercase tracking-wider text-muted">Tổng số lượng bán</span>
             <p className="mt-1 text-base font-bold text-foreground sm:text-lg [font-variant-numeric:tabular-nums]">
               {totalQuantitySold.toLocaleString('vi-VN')} <span className="text-xs font-normal text-muted">sản phẩm</span>
             </p>
           </div>
 
           <div className="rounded-xl border border-border/70 bg-surface-muted/40 p-3">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-muted">Tổng doanh thu bán hàng</span>
+            <span className="text-base font-medium uppercase tracking-wider text-muted">Tổng doanh thu bán hàng</span>
             <p className="mt-1 text-base font-bold text-amber-600 dark:text-amber-400 sm:text-lg [font-variant-numeric:tabular-nums]">
               {formatCurrency(totalRevenue)}
             </p>
           </div>
 
           <div className="col-span-2 rounded-xl border border-border/70 bg-surface-muted/40 p-3 sm:col-span-1">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-muted">Mặt hàng phát sinh</span>
+            <span className="text-base font-medium uppercase tracking-wider text-muted">Mặt hàng phát sinh</span>
             <p className="mt-1 text-base font-bold text-foreground sm:text-lg [font-variant-numeric:tabular-nums]">
               {(data ?? []).length} <span className="text-xs font-normal text-muted">mã hàng</span>
             </p>

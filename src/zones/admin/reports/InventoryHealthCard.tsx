@@ -131,7 +131,7 @@ export function InventoryHealthCard({ data, loading }: InventoryHealthCardProps)
               )}>
                 {data.lowStock}
               </p>
-              <p className="mt-1 text-[11px] text-muted">Dưới định mức tối thiểu</p>
+              <p className="mt-1 text-base text-muted">Dưới định mức tối thiểu</p>
             </div>
 
             {/* Out of stock */}
@@ -149,7 +149,7 @@ export function InventoryHealthCard({ data, loading }: InventoryHealthCardProps)
               )}>
                 {data.outOfStock}
               </p>
-              <p className="mt-1 text-[11px] text-muted">Tồn khả dụng = 0</p>
+              <p className="mt-1 text-base text-muted">Tồn khả dụng = 0</p>
             </div>
 
             {/* Expiring soon */}
@@ -167,7 +167,7 @@ export function InventoryHealthCard({ data, loading }: InventoryHealthCardProps)
               )}>
                 {data.expiringSoon}
               </p>
-              <p className="mt-1 text-[11px] text-muted">Trong {data.expiringSoonDays} ngày tới</p>
+              <p className="mt-1 text-base text-muted">Trong {data.expiringSoonDays} ngày tới</p>
             </div>
 
             {/* Expired */}
@@ -185,7 +185,7 @@ export function InventoryHealthCard({ data, loading }: InventoryHealthCardProps)
               )}>
                 {data.expired}
               </p>
-              <p className="mt-1 text-[11px] text-muted">Cần tiêu hủy/xuất trả</p>
+              <p className="mt-1 text-base text-muted">Cần tiêu hủy/xuất trả</p>
             </div>
           </div>
         </div>

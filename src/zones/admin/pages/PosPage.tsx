@@ -418,7 +418,7 @@ function ProductGrid({
             <span className="line-clamp-2 min-h-[2.5rem] text-sm font-medium">
               {product.itemName}
             </span>
-            <span className="font-mono text-[11px] text-muted">{product.sku ?? product.code}</span>
+            <span className="font-mono text-base text-muted">{product.sku ?? product.code}</span>
             <span className="text-sm font-semibold">{formatCurrency(product.unitPrice)}</span>
             {outOfStock ? (
               <Badge variant="destructive">Hết hàng</Badge>

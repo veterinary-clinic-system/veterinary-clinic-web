@@ -8,7 +8,7 @@ export function UnreadMessagesBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'inline-flex min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[11px] font-semibold leading-5 text-primary-foreground',
+        'inline-flex min-w-6 items-center justify-center rounded-full bg-destructive px-1.5 text-base font-semibold leading-6 text-primary-foreground',
         className,
       )}
     >

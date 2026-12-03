@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useRegisterSW } from 'virtual:pwa-register/react';
 import { Button } from '@/components/basic/Button';
 import { Icon } from '@/components/basic/Icon';
 import { useAuth } from '@/context/AuthContext';
@@ -10,9 +9,12 @@ import { STAFF_ROLES } from '@/types/enums';
 
 // An installed app can stay open for days without a reload.
 const UPDATE_CHECK_MS = 60 * 60 * 1000;
+const VISIBILITY_UPDATE_THROTTLE_MS = 60 * 1000;
+const PRELOAD_RELOAD_KEY = 'vetcare:preload-error-reloaded';
+const PRELOAD_RELOAD_TTL_MS = 60 * 1000;
 
 const CARD =
-  'pointer-events-auto flex items-start gap-3 rounded-xl border border-border bg-surface p-3 text-sm text-foreground shadow-lg';
+  'pointer-events-auto flex items-start gap-3 rounded-xl border border-border bg-surface p-3 text-base text-foreground shadow-lg';
 
 function OfflineBanner() {
   return (
@@ -77,7 +79,14 @@ function InstallBanner() {
   const engaged = useEngaged();
   const { pathname } = useLocation();
   if (!mode || !engaged) return null;
-  if (NO_INSTALL_PROMPT_PATHS.some((path) => pathname.startsWith(path))) return null;
+  const normalizedPath = pathname.replace(/\/+$/, '').toLowerCase() || '/';
+  if (
+    NO_INSTALL_PROMPT_PATHS.some(
+      (path) => normalizedPath === path || normalizedPath.startsWith(`${path}/`),
+    )
+  ) {
+    return null;
+  }
   return (
     <div role="region" aria-label="Cài ứng dụng" className={CARD}>
       <img src="/pwa-192x192.png" alt="" className="h-10 w-10 shrink-0 rounded-lg" />
@@ -115,22 +124,113 @@ export function PwaPrompts() {
   const online = useOnlineStatus();
   const { user, isLoading } = useAuth();
   const [updateDeferred, setUpdateDeferred] = useState(false);
-  const {
-    needRefresh: [needRefresh],
-    updateServiceWorker,
-  } = useRegisterSW({
-    onRegisteredSW(_url, registration) {
-      if (!registration) return;
-      setInterval(() => {
-        if (navigator.onLine) void registration.update();
-      }, UPDATE_CHECK_MS);
-    },
-  });
+  const [swUpdated, setSwUpdated] = useState(false);
+  const hadControllerRef = useRef(
+    typeof navigator !== 'undefined' && Boolean(navigator.serviceWorker?.controller),
+  );
+  const registrationRef = useRef<ServiceWorkerRegistration | null>(null);
+  const lastUpdateCheckRef = useRef(0);
+  const updateTimerRef = useRef<number | null>(null);
 
-  // A later release should ask again even after "Để sau".
+  const checkForUpdate = useCallback(() => {
+    const registration = registrationRef.current;
+    if (!registration || typeof registration.update !== 'function' || !navigator.onLine) return;
+    lastUpdateCheckRef.current = Date.now();
+    try {
+      void Promise.resolve(registration.update()).catch(() => {});
+    } catch {
+      // Bỏ qua lỗi mạng tạm thời khi kiểm tra cập nhật Service Worker.
+    }
+  }, []);
+
   useEffect(() => {
-    if (needRefresh) setUpdateDeferred(false);
-  }, [needRefresh]);
+    if (import.meta.env.MODE === 'development') return;
+    const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined;
+    if (!sw || typeof sw.register !== 'function') return;
+
+    let cancelled = false;
+    try {
+      void Promise.resolve(sw.register('/sw.js', { scope: '/' }))
+        .then((registration) => {
+          if (cancelled || !registration) return;
+          registrationRef.current = registration;
+          lastUpdateCheckRef.current = Date.now();
+          if (updateTimerRef.current !== null) {
+            window.clearInterval(updateTimerRef.current);
+          }
+          updateTimerRef.current = window.setInterval(checkForUpdate, UPDATE_CHECK_MS);
+        })
+        .catch(() => {
+          // Bỏ qua khi trình duyệt chặn hoặc không đăng ký được Service Worker.
+        });
+    } catch {
+      // Bỏ qua lỗi đồng bộ khi đăng ký Service Worker.
+    }
+
+    return () => {
+      cancelled = true;
+      registrationRef.current = null;
+      if (updateTimerRef.current !== null) {
+        window.clearInterval(updateTimerRef.current);
+        updateTimerRef.current = null;
+      }
+    };
+  }, [checkForUpdate]);
+
+  useEffect(() => {
+    const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined;
+    if (!sw || typeof sw.addEventListener !== 'function') return;
+
+    function onControllerChange() {
+      if (!hadControllerRef.current) {
+        hadControllerRef.current = true;
+        return;
+      }
+      setSwUpdated(true);
+      setUpdateDeferred(false);
+    }
+
+    sw.addEventListener('controllerchange', onControllerChange);
+    return () => {
+      sw.removeEventListener('controllerchange', onControllerChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    function onPreloadError(event: Event) {
+      const now = Date.now();
+      try {
+        const lastRaw = window.sessionStorage.getItem(PRELOAD_RELOAD_KEY);
+        const lastAt = lastRaw ? Number(lastRaw) : Number.NaN;
+        if (Number.isFinite(lastAt) && now >= lastAt && now - lastAt < PRELOAD_RELOAD_TTL_MS) {
+          return;
+        }
+        window.sessionStorage.setItem(PRELOAD_RELOAD_KEY, String(now));
+      } catch {
+        return;
+      }
+      event.preventDefault();
+      window.location.reload();
+    }
+
+    window.addEventListener('vite:preloadError', onPreloadError);
+    return () => {
+      window.removeEventListener('vite:preloadError', onPreloadError);
+    };
+  }, []);
+
+  useEffect(() => {
+    function onVisibilityChange() {
+      if (document.visibilityState !== 'visible') return;
+      if (Date.now() - lastUpdateCheckRef.current < VISIBILITY_UPDATE_THROTTLE_MS) return;
+      checkForUpdate();
+    }
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [checkForUpdate]);
 
   const isStaff = !!user && STAFF_ROLES.includes(user.role);
 
@@ -141,10 +241,17 @@ export function PwaPrompts() {
     const element = stack.current;
     if (!element) return;
     const root = document.documentElement;
-    const observer = new ResizeObserver(() => {
+    const syncSpace = () => {
       const height = element.offsetHeight;
       root.style.setProperty('--pwa-prompts-space', height ? `${height + 12}px` : '0px');
-    });
+    };
+    syncSpace();
+    if (typeof ResizeObserver === 'undefined') {
+      return () => {
+        root.style.removeProperty('--pwa-prompts-space');
+      };
+    }
+    const observer = new ResizeObserver(syncSpace);
     observer.observe(element);
     return () => {
       observer.disconnect();
@@ -160,9 +267,9 @@ export function PwaPrompts() {
       style={{ bottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
     >
       {!online && <OfflineBanner />}
-      {needRefresh && !updateDeferred && (
+      {swUpdated && !updateDeferred && (
         <UpdateBanner
-          onReload={() => void updateServiceWorker(true)}
+          onReload={() => window.location.reload()}
           onLater={() => setUpdateDeferred(true)}
         />
       )}

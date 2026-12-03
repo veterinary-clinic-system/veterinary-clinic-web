@@ -2,9 +2,9 @@ import { useMemo } from 'react';
 import { LabResultFlag, LabTrendPoint } from '@/types/models';
 import { formatDate } from '@/utils/format';
 
-const WIDTH = 640;
-const HEIGHT = 220;
-const PADDING = { top: 24, right: 56, bottom: 40, left: 76 };
+const WIDTH = 680;
+const HEIGHT = 240;
+const PADDING = { top: 28, right: 60, bottom: 46, left: 92 };
 
 const PLOT_WIDTH = WIDTH - PADDING.left - PADDING.right;
 const PLOT_HEIGHT = HEIGHT - PADDING.top - PADDING.bottom;
@@ -29,7 +29,7 @@ export function LabTrendChart({
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         preserveAspectRatio="xMidYMid meet"
-        className="h-auto w-full min-w-[640px]"
+        className="h-auto w-full min-w-[680px]"
         role="img"
         aria-label={`Biểu đồ xu hướng, ${points.length} lần đo`}
       >
@@ -55,10 +55,10 @@ export function LabTrendChart({
               strokeWidth={1}
             />
             <text
-              x={PADDING.left - 8}
-              y={tick.y + 4}
+              x={PADDING.left - 10}
+              y={tick.y + 5}
               textAnchor="end"
-              className="fill-muted text-[10px]"
+              className="fill-muted text-base"
             >
               {formatTick(tick.value)}
             </text>
@@ -91,14 +91,14 @@ export function LabTrendChart({
         {}
         {points
           .map((point, index) => ({ point, index }))
-          .filter(({ index }) => labelVisible(index, points.length))
+          .filter(({ index }) => labelVisible(index, points.length, xOf))
           .map(({ point, index }) => (
             <text
               key={`label-${point.labTestOrderId}-${index}`}
               x={xOf(index)}
-              y={HEIGHT - PADDING.bottom + 16}
+              y={HEIGHT - PADDING.bottom + 22}
               textAnchor="middle"
-              className="fill-muted text-[10px]"
+              className="fill-muted text-base"
             >
               {formatDate(point.measuredAt)}
             </text>
@@ -167,12 +167,20 @@ function pointClasses(flag: LabResultFlag): string {
   }
 }
 
-function labelVisible(index: number, total: number): boolean {
-  if (total <= 6) {
+const MIN_X_LABEL_GAP = 104;
+
+function labelVisible(index: number, total: number, xOf: (i: number) => number): boolean {
+  if (total <= 5) {
     return true;
   }
-  const step = Math.ceil(total / 6);
-  return index === 0 || index === total - 1 || index % step === 0;
+  const step = Math.ceil((total - 1) / 4);
+  if (index === 0) return true;
+  if (index === total - 1) {
+    if (index % step === 0) return true;
+    const prevPeriodic = Math.floor((total - 1) / step) * step;
+    return xOf(index) - xOf(prevPeriodic) >= MIN_X_LABEL_GAP;
+  }
+  return index % step === 0;
 }
 
 function formatTick(value: number): string {

@@ -18,8 +18,6 @@ function chunkFor(id: string): string | undefined {
 
   if (normalized.includes('/node_modules/')) {
     if (normalized.includes('/node_modules/three/')) return 'three-garden';
-    // Keep dynamically imported workbox-window in its own lazy chunk.
-    if (normalized.includes('/node_modules/workbox-window/')) return undefined;
     if (
       /\/node_modules\/(react|react-dom|react-router|react-router-dom|@remix-run\/router|scheduler)\//.test(
         normalized,
@@ -51,6 +49,9 @@ function chunkFor(id: string): string | undefined {
 const THEME_COLOR = '#0d9488';
 
 const pwa = VitePWA({
+  // PwaPrompts.tsx tự đăng ký /sw.js trực tiếp (không dùng workbox-window) để tuyệt đối
+  // không ép window.location.reload() giữa phiên; bật workbox.skipWaiting + clientsClaim
+  // để lần tải mới/tab mới nhận ngay bản build mới nhất.
   registerType: 'prompt',
   injectRegister: false,
   manifest: {
@@ -78,6 +79,8 @@ const pwa = VitePWA({
     globIgnores: ['videos/**'],
     navigateFallback: 'index.html',
     navigateFallbackDenylist: [/^\/(api|uploads|socket\.io|docs)(\/|$)/],
+    skipWaiting: true,
+    clientsClaim: true,
     cleanupOutdatedCaches: true,
     runtimeCaching: [
       // Medical and customer data on shared clinic devices: never cached.

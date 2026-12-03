@@ -155,7 +155,7 @@ export function ServiceRevenueChart({ data, loading }: ServiceRevenueChartProps)
                         <p className="truncate font-medium text-foreground" title={service.serviceName}>
                           {service.serviceName}
                         </p>
-                        <p className="text-[11px] text-muted">
+                        <p className="text-base text-muted">
                           {service.count.toLocaleString('vi-VN')} lượt · TB {formatCurrency(Math.round(avgPerSession))}/lượt
                         </p>
                       </div>
@@ -165,7 +165,7 @@ export function ServiceRevenueChart({ data, loading }: ServiceRevenueChartProps)
                       <p className="font-bold text-foreground [font-variant-numeric:tabular-nums]">
                         {formatCurrency(service.totalRevenue)}
                       </p>
-                      <p className="text-[11px] text-muted">
+                      <p className="text-base text-muted">
                         Chiếm {shareOfTotal.toFixed(1)}%
                       </p>
                     </div>

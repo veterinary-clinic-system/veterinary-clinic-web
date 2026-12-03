@@ -107,31 +107,30 @@
   line-height: 1.8;
 }
 .garden-experience .pet-header {
-  margin: 16px 24px 0;
-  top: 12px;
-  border: 1px solid #ffffffaa;
-  border-radius: 22px;
-  background: #f8fff1d9;
-  box-shadow:
-    0 8px 36px #31522b06,
-    inset 0 1px white;
-  backdrop-filter: blur(20px);
-  animation: garden-fade-in 0.7s both;
+  margin: 0;
+  top: 0;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #d9e2d4;
+  border-radius: 0;
+  background: rgb(248 255 241 / 0.94);
+  box-shadow: 0 2px 14px #31522b0a;
+  backdrop-filter: blur(18px);
 }
 .garden-experience .pet-header > nav {
   max-width: 1500px;
-  height: 74px;
+  height: 64px;
   padding-inline: 24px;
-  gap: 24px;
+  gap: 16px;
 }
 .garden-experience .pet-header > nav > a:first-child {
-  margin-right: auto;
+  margin-right: 0;
 }
 .garden-experience .pet-header > nav > a:first-child > span:first-child {
   background: #23452b;
-  width: 42px;
-  height: 42px;
-  border-radius: 16px 16px 16px 5px;
+  width: 38px;
+  height: 38px;
+  border-radius: 14px 14px 14px 5px;
 }
 .garden-experience .pet-header > nav > a:first-child > span:last-child {
   font-size: 19px;
@@ -142,7 +141,7 @@
 }
 .garden-experience .pet-header nav a[href='/booking'] {
   background: var(--garden-orange);
-  padding-inline: 22px;
+  padding-inline: 18px;
   color: white;
   border: none;
   box-shadow: 0 5px 15px #c45d1720;
@@ -464,10 +463,11 @@
 .garden-love-seal {
   position: absolute;
   z-index: 2;
-  right: 26%;
-  top: 37%;
-  width: 94px;
-  height: 94px;
+  right: 21%;
+  top: 24%;
+  width: 180px;
+  height: 180px;
+  padding: 18px;
   background: #f6e3af;
   color: #46602b;
   border-radius: 50%;
@@ -476,14 +476,22 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 7px;
+  text-align: center;
+  gap: 4px;
   box-shadow: 0 5px 24px #314a261a;
   transform: rotate(14deg);
   animation: garden-scale-in 0.8s 1.2s both;
 }
+.garden-love-seal > svg {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+}
 .garden-love-seal span {
   font-size: 1rem;
-  letter-spacing: 0.11em;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
 }
 .garden-hero-bottom {
   max-width: 1140px;
@@ -555,7 +563,7 @@
   padding-block: 65px;
 }
 .garden-discover {
-  scroll-margin-top: 110px;
+  scroll-margin-top: 76px;
 }
 .garden-discover-intro {
   text-align: center;
@@ -1080,7 +1088,7 @@
   transform: none;
 }
 .garden-experience [id] {
-  scroll-margin-top: 115px;
+  scroll-margin-top: 76px;
 }
 .garden-experience[data-motion='paused'] *,
 .garden-experience[data-motion='paused'] *::before,
@@ -1092,9 +1100,12 @@
 .garden-experience[data-motion='paused'] .garden-hero-actions,
 .garden-experience[data-motion='paused'] .garden-floating-card,
 .garden-experience[data-motion='paused'] .garden-photo,
-.garden-experience[data-motion='paused'] .garden-love-seal,
+.garden-experience[data-motion='paused'] .garden-love-seal {
+  animation: none !important;
+}
 .garden-experience[data-motion='paused'] .pet-header {
   animation: none !important;
+  transition: none !important;
 }
 .garden-experience[data-motion='paused'] .pet-reveal {
   opacity: 1;
@@ -1207,13 +1218,8 @@
   }
 }
 @media (max-width: 1023px) {
-  .garden-experience .pet-header {
-    margin: 12px 16px 0;
-    border-radius: 19px;
-    top: 8px;
-  }
   .garden-experience .pet-header > nav {
-    height: 66px;
+    height: 64px;
     padding-inline: 16px;
   }
   .garden-hero {
@@ -1289,27 +1295,29 @@
 }
 @media (max-width: 767px) {
   .garden-experience .pet-header > nav {
-    height: 62px;
+    height: 58px;
     gap: 10px;
     padding-inline: 12px;
   }
   .garden-experience .pet-header > nav > a:first-child > span:first-child {
-    width: 35px;
-    height: 35px;
+    width: 34px;
+    height: 34px;
     border-radius: 12px 12px 12px 4px;
   }
   .garden-experience .pet-header nav a[href='/booking'] {
     font-size: 1rem;
-    padding-inline: 15px;
+    padding-inline: 14px;
   }
   .garden-hero {
     padding: 33px 16px 0;
   }
   .garden-eyebrow {
-    font-size: 0.78rem;
+    font-size: 1rem;
     gap: 8px;
-    letter-spacing: 0.08em;
-    white-space: nowrap;
+    letter-spacing: 0.06em;
+    flex-wrap: wrap;
+    white-space: normal;
+    text-align: center;
   }
   /* Chấm cam không được co/trôi khi dòng chữ dài trên màn hẹp. */
   .garden-eyebrow > span {
@@ -1401,20 +1409,22 @@
     display: none;
   }
   .garden-love-seal {
-    width: 60px;
-    height: 60px;
+    width: 160px;
+    height: 160px;
+    padding: 14px;
     border-width: 3px;
-    right: 24%;
-    top: 35%;
-    gap: 3px;
+    right: 12%;
+    top: 14%;
+    gap: 2px;
   }
   .garden-love-seal > svg {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
   }
   .garden-love-seal span {
     font-size: 1rem;
-    letter-spacing: 0.03em;
+    line-height: 1.12;
+    letter-spacing: 0.01em;
   }
   .garden-hero-bottom {
     justify-content: center;

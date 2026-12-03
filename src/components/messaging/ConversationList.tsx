@@ -106,7 +106,7 @@ export function ConversationList({
                     {conversation.lastMessagePreview ?? 'Chưa có tin nhắn'}
                   </span>
                   {unread && (
-                    <span className="inline-flex min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-5 text-primary-foreground">
+                    <span className="inline-flex min-w-6 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-base font-semibold leading-6 text-primary-foreground">
                       {conversation.unreadCount}
                       <span className="sr-only"> tin chưa đọc</span>
                     </span>

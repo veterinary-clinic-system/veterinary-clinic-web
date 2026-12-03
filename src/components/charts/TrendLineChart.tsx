@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import { buildScale, ChartPoint, compactNumber, formatValue, ValueFormat } from './chart-utils';
 
 const WIDTH = 640;
-const HEIGHT = 200;
-const PADDING = { top: 32, right: 48, bottom: 32, left: 76 };
+const HEIGHT = 220;
+const PADDING = { top: 38, right: 56, bottom: 40, left: 92 };
 const PLOT_WIDTH = WIDTH - PADDING.left - PADDING.right;
 const PLOT_HEIGHT = HEIGHT - PADDING.top - PADDING.bottom;
 
@@ -43,7 +43,7 @@ export function TrendLineChart({
   const last = coords[coords.length - 1];
   const active = hover ?? points.length - 1;
 
-  const labelEvery = Math.max(1, Math.ceil(points.length / 6));
+  const labelEvery = Math.max(1, Math.ceil(points.length / 5));
 
   return (
     <div className="relative overflow-x-auto">
@@ -68,10 +68,10 @@ export function TrendLineChart({
                 strokeWidth={1}
               />
               <text
-                x={PADDING.left - 8}
-                y={y + 4}
+                x={PADDING.left - 10}
+                y={y + 5}
                 textAnchor="end"
-                className="fill-muted text-[10px] [font-variant-numeric:tabular-nums]"
+                className="fill-muted text-base [font-variant-numeric:tabular-nums]"
               >
                 {compactNumber(tick)}
               </text>
@@ -93,9 +93,9 @@ export function TrendLineChart({
           <text
             key={point.label}
             x={coords[index].x}
-            y={HEIGHT - 8}
+            y={HEIGHT - 10}
             textAnchor="middle"
-            className="fill-muted text-[10px]"
+            className="fill-muted text-base"
           >
             {index % labelEvery === 0 ? point.label : ''}
           </text>
@@ -105,9 +105,9 @@ export function TrendLineChart({
         {peakIndex >= 0 && peakIndex !== points.length - 1 && (
           <text
             x={coords[peakIndex].x}
-            y={coords[peakIndex].y - 8}
+            y={coords[peakIndex].y - 10}
             textAnchor="middle"
-            className="fill-foreground text-[10px] font-medium"
+            className="fill-foreground text-base font-medium"
           >
             {compactNumber(points[peakIndex].value)}
           </text>
@@ -116,9 +116,9 @@ export function TrendLineChart({
         <circle cx={last.x} cy={last.y} r={5} className="fill-primary stroke-surface" strokeWidth={2} />
         <text
           x={last.x}
-          y={last.y - 10}
+          y={last.y - 12}
           textAnchor="end"
-          className="fill-foreground text-[10px] font-medium"
+          className="fill-foreground text-base font-medium"
         >
           {compactNumber(points[points.length - 1].value)}
         </text>

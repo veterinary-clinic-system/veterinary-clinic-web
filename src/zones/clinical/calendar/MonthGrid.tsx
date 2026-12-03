@@ -48,28 +48,28 @@ export function MonthGrid({
                 day.isBranchOpen ? 'bg-surface' : 'bg-surface-muted/60'
               }`}
             >
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-1">
                 <span
-                  className={`text-sm ${isToday ? 'rounded-full bg-primary px-2 py-0.5 font-semibold text-primary-foreground' : ''}`}
+                  className={`text-base ${isToday ? 'rounded-full bg-primary px-2 py-0.5 font-semibold text-primary-foreground' : ''}`}
                 >
                   {formatDayNumber(day.date)}
                 </span>
-                {!day.isBranchOpen && <span className="text-[10px] text-muted">Đóng cửa</span>}
+                {!day.isBranchOpen && <span className="text-base text-muted">Đóng cửa</span>}
               </div>
 
               {day.appointmentCount > 0 ? (
-                <p className="mt-2 text-sm font-medium">{day.appointmentCount} ca</p>
+                <p className="mt-2 text-base font-medium">{day.appointmentCount} ca</p>
               ) : (
-                day.isBranchOpen && <p className="mt-2 text-xs text-muted">—</p>
+                day.isBranchOpen && <p className="mt-2 text-base text-muted">—</p>
               )}
 
               {day.closedCount > 0 && (
-                <p className="text-xs text-muted">{day.closedCount} hủy/vắng</p>
+                <p className="text-base text-muted">{day.closedCount} hủy/vắng</p>
               )}
 
               {day.topPriorityColor && (
                 <span
-                  className={`mt-1 inline-block rounded-full px-1.5 py-0.5 text-[10px] ${triageColorClasses(day.topPriorityColor)}`}
+                  className={`mt-1 inline-block rounded-full px-2 py-0.5 text-base ${triageColorClasses(day.topPriorityColor)}`}
                 >
                   {PRIORITY_COLOR_LABEL_VI[day.topPriorityColor]}
                 </span>

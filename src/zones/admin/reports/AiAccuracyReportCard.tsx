@@ -90,42 +90,42 @@ export function AiAccuracyReportCard({ data, loading }: AiAccuracyReportCardProp
         {/* Metric summary */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-xl border border-border/70 bg-surface-muted/40 p-3">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-muted">Tổng ca đánh giá</span>
+            <span className="text-base font-medium uppercase tracking-wider text-muted">Tổng ca đánh giá</span>
             <p className="mt-1 text-xl font-bold text-foreground sm:text-2xl [font-variant-numeric:tabular-nums]">
               {data.totalEvaluated.toLocaleString('vi-VN')}
             </p>
           </div>
 
           <div className="rounded-xl border border-border/70 bg-emerald-500/5 p-3">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+            <span className="text-base font-medium uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
               Chấp nhận gợi ý AI
             </span>
             <p className="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400 sm:text-2xl [font-variant-numeric:tabular-nums]">
               {data.accepted.toLocaleString('vi-VN')}
             </p>
-            <span className="text-[11px] text-muted">
+            <span className="text-base text-muted">
               {data.totalEvaluated > 0 ? Math.round((data.accepted / data.totalEvaluated) * 100) : 0}% tổng ca
             </span>
           </div>
 
           <div className="rounded-xl border border-border/70 bg-amber-500/5 p-3">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-amber-700 dark:text-amber-400">
+            <span className="text-base font-medium uppercase tracking-wider text-amber-700 dark:text-amber-400">
               Nhân viên ghi đè
             </span>
             <p className="mt-1 text-xl font-bold text-amber-600 dark:text-amber-400 sm:text-2xl [font-variant-numeric:tabular-nums]">
               {data.overridden.toLocaleString('vi-VN')}
             </p>
-            <span className="text-[11px] text-muted">
+            <span className="text-base text-muted">
               {data.totalEvaluated > 0 ? Math.round((data.overridden / data.totalEvaluated) * 100) : 0}% tổng ca
             </span>
           </div>
 
           <div className="rounded-xl border border-border/70 bg-surface-muted/40 p-3">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-muted">Hiệu quả phân loại</span>
+            <span className="text-base font-medium uppercase tracking-wider text-muted">Hiệu quả phân loại</span>
             <p className="mt-1 text-xl font-bold text-foreground sm:text-2xl [font-variant-numeric:tabular-nums]">
               {acceptancePercentage}%
             </p>
-            <span className="text-[11px] text-muted">
+            <span className="text-base text-muted">
               {acceptancePercentage >= 80 ? 'Hoạt động rất tốt' : 'Cần theo dõi thêm'}
             </span>
           </div>

@@ -194,21 +194,21 @@ function BookingCard({ booking, notifications }: { booking: AiChatBooking; notif
             <li
               key={delivery.channel}
               className={cn(
-                'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium',
+                'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-base font-medium',
                 sent ? 'bg-surface text-success' : 'bg-warning-soft text-warning',
               )}
             >
-              <Icon name={delivery.channel === 'EMAIL' ? 'mail' : 'phone'} className="h-3 w-3" />
+              <Icon name={delivery.channel === 'EMAIL' ? 'mail' : 'phone'} className="h-3.5 w-3.5" />
               {CHANNEL_LABEL[delivery.channel] ?? delivery.channel}: {sent ? 'đã gửi' : 'chưa gửi được, sẽ thử lại'}
             </li>
           );
         })}
         {!notifications?.deliveries.length && (
-          <li className="text-[11px] text-warning">Chưa gửi được tin xác nhận - lễ tân sẽ liên hệ lại.</li>
+          <li className="text-base text-warning">Chưa gửi được tin xác nhận - lễ tân sẽ liên hệ lại.</li>
         )}
       </ul>
       {notifications?.simulated && (
-        <p className="mt-2 text-[11px] text-muted">Môi trường thử nghiệm: tin nhắn chỉ được ghi log, chưa gửi thật.</p>
+        <p className="mt-2 text-base text-muted">Môi trường thử nghiệm: tin nhắn chỉ được ghi log, chưa gửi thật.</p>
       )}
     </div>
   );
@@ -660,9 +660,9 @@ export function ChatPage() {
                 ) : (
                   <video src={att.previewUrl} muted className="h-10 w-10 rounded-lg bg-foreground object-cover" />
                 )}
-                <span className="flex max-w-[140px] flex-col">
+                <span className="flex max-w-[160px] flex-col">
                   <span className="truncate font-medium text-foreground">{att.file.name}</span>
-                  <span className="text-[10px] text-muted">
+                  <span className="text-base text-muted">
                     {formatFileSize(att.file.size)} · {att.type === 'image' ? 'Ảnh' : 'Video'}
                   </span>
                 </span>
@@ -718,7 +718,7 @@ export function ChatPage() {
                 ? 'Mô tả thêm về ảnh/video (hoặc bấm Gửi)...'
                 : 'Mô tả triệu chứng của bé, hoặc nhắn để đặt lịch khám...'
             }
-            className="min-w-0 flex-1 bg-transparent px-2 text-sm text-foreground placeholder:text-muted focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent px-2 text-base text-foreground placeholder:text-muted focus:outline-none"
           />
           <Button
             type="submit"
@@ -733,7 +733,7 @@ export function ChatPage() {
         {input.length > MAX_MESSAGE_LENGTH * 0.8 && (
           <p
             className={cn(
-              'mt-1 px-2 text-right text-[11px]',
+              'mt-1 px-2 text-right text-base',
               input.length >= MAX_MESSAGE_LENGTH ? 'text-danger' : 'text-muted',
             )}
             aria-live="polite"
@@ -744,14 +744,14 @@ export function ChatPage() {
       </form>
 
       {!hasStartedChat && (
-        <div className="mt-2 flex shrink-0 flex-wrap items-center gap-1.5 px-1 text-xs">
+        <div className="mt-2 flex shrink-0 flex-wrap items-center gap-1.5 px-1 text-base">
           {QUICK_ACTIONS.map((action) => (
             <button
               key={action.label}
               type="button"
               disabled={busy}
               onClick={() => void send(action.message)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-foreground transition hover:border-primary/40 hover:text-primary disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-foreground transition hover:border-primary/40 hover:text-primary disabled:opacity-50"
             >
               <Icon name={action.icon} className="h-3.5 w-3.5" />
               {action.label}

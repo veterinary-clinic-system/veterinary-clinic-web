@@ -65,7 +65,7 @@ export function AppointmentsAnalyticsCard({ data, loading }: AppointmentsAnalyti
           >
             {Math.round(data.noShowRate * 100)}%
           </span>
-          <span className="text-[11px] text-muted">
+          <span className="text-base text-muted">
             {data.noShowRate > 0.15 ? '(Cần nhắc lịch)' : data.noShowRate > 0.08 ? '(Trung bình)' : '(Tốt)'}
           </span>
         </div>
@@ -75,7 +75,7 @@ export function AppointmentsAnalyticsCard({ data, loading }: AppointmentsAnalyti
         {/* Metric tiles */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-xl border border-border/70 bg-surface-muted/30 p-3">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-muted">Tổng lịch hẹn</span>
+            <span className="text-base font-medium uppercase tracking-wider text-muted">Tổng lịch hẹn</span>
             <p className="mt-1 text-xl font-bold text-foreground sm:text-2xl [font-variant-numeric:tabular-nums]">
               {total.toLocaleString('vi-VN')}
             </p>
@@ -83,7 +83,7 @@ export function AppointmentsAnalyticsCard({ data, loading }: AppointmentsAnalyti
 
           <div className="rounded-xl border border-border/70 bg-emerald-500/5 p-3">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+              <span className="text-base font-medium uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                 Đã khám xong
               </span>
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
@@ -91,12 +91,12 @@ export function AppointmentsAnalyticsCard({ data, loading }: AppointmentsAnalyti
             <p className="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400 sm:text-2xl [font-variant-numeric:tabular-nums]">
               {data.completed.toLocaleString('vi-VN')}
             </p>
-            <span className="text-[11px] text-muted">{completedRate.toFixed(1)}% tổng lịch</span>
+            <span className="text-base text-muted">{completedRate.toFixed(1)}% tổng lịch</span>
           </div>
 
           <div className="rounded-xl border border-border/70 bg-amber-500/5 p-3">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-amber-700 dark:text-amber-400">
+              <span className="text-base font-medium uppercase tracking-wider text-amber-700 dark:text-amber-400">
                 Khách vắng mặt
               </span>
               <span className="h-2 w-2 rounded-full bg-amber-500" />
@@ -104,12 +104,12 @@ export function AppointmentsAnalyticsCard({ data, loading }: AppointmentsAnalyti
             <p className="mt-1 text-xl font-bold text-amber-600 dark:text-amber-400 sm:text-2xl [font-variant-numeric:tabular-nums]">
               {data.noShow.toLocaleString('vi-VN')}
             </p>
-            <span className="text-[11px] text-muted">{noShowRate.toFixed(1)}% tổng lịch</span>
+            <span className="text-base text-muted">{noShowRate.toFixed(1)}% tổng lịch</span>
           </div>
 
           <div className="rounded-xl border border-border/70 bg-rose-500/5 p-3">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-rose-700 dark:text-rose-400">
+              <span className="text-base font-medium uppercase tracking-wider text-rose-700 dark:text-rose-400">
                 Đã hủy
               </span>
               <span className="h-2 w-2 rounded-full bg-rose-500" />
@@ -117,7 +117,7 @@ export function AppointmentsAnalyticsCard({ data, loading }: AppointmentsAnalyti
             <p className="mt-1 text-xl font-bold text-rose-600 dark:text-rose-400 sm:text-2xl [font-variant-numeric:tabular-nums]">
               {data.cancelled.toLocaleString('vi-VN')}
             </p>
-            <span className="text-[11px] text-muted">{cancelledRate.toFixed(1)}% tổng lịch</span>
+            <span className="text-base text-muted">{cancelledRate.toFixed(1)}% tổng lịch</span>
           </div>
         </div>
 
@@ -187,7 +187,7 @@ export function AppointmentsAnalyticsCard({ data, loading }: AppointmentsAnalyti
                   >
                     <div className="flex items-center justify-between gap-3 text-sm">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-surface-muted text-[11px] font-bold text-muted">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-surface-muted text-base font-bold text-muted">
                           {idx + 1}
                         </span>
                         <Avatar name={vet.doctorName} size="sm" />

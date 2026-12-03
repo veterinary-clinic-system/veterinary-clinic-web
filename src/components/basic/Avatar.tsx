@@ -4,9 +4,9 @@ import { Icon } from './Icon';
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 const SIZE_CLASSES: Record<AvatarSize, string> = {
-  xs: 'h-6 w-6 text-[10px]',
-  sm: 'h-8 w-8 text-xs',
-  md: 'h-10 w-10 text-sm',
+  xs: 'h-7 w-7 text-base',
+  sm: 'h-9 w-9 text-base',
+  md: 'h-10 w-10 text-base',
   lg: 'h-14 w-14 text-lg',
   xl: 'h-20 w-20 text-2xl',
 };

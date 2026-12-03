@@ -7,10 +7,11 @@ import { GardenBackdrop } from './public/GardenBackdrop';
 import { useGardenMotion } from './public/useGardenMotion';
 
 function isFullscreenChatPath(pathname: string): boolean {
+  const normalized = pathname.replace(/\/+$/, '').toLowerCase() || '/';
   return (
-    pathname === '/chat' ||
-    pathname === '/my/messages' ||
-    pathname.startsWith('/my/messages/')
+    normalized === '/chat' ||
+    normalized === '/my/messages' ||
+    normalized.startsWith('/my/messages/')
   );
 }
 
@@ -25,9 +26,12 @@ export function PublicLayout() {
 
   return (
     <div
+      data-fullscreen={fullscreen ? 'true' : 'false'}
       className={cn(
         'pet-public garden-experience flex flex-col',
-        fullscreen ? 'h-dvh overflow-hidden' : 'min-h-screen',
+        fullscreen
+          ? 'h-[calc(100dvh-var(--pwa-prompts-space,0px))] overflow-hidden'
+          : 'min-h-screen',
       )}
       data-motion={paused ? 'paused' : 'playing'}
     >
@@ -39,7 +43,7 @@ export function PublicLayout() {
         Bỏ qua điều hướng, tới nội dung chính
       </a>
 
-      <PublicHeader />
+      <PublicHeader fullscreen={fullscreen} />
 
       <main
         id="noi-dung-chinh"
