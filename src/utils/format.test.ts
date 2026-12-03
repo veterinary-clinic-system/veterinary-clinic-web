@@ -27,6 +27,8 @@ import {
   formatWeekdayDayMonthLong,
   getVnDayOfWeek,
   getVnYear,
+  isDeletedPhone,
+  maskDeletedPhone,
   parseVnDateKey,
   startOfVnDay,
   startOfVnMonth,
@@ -124,5 +126,15 @@ describe('format utilities (Asia/Ho_Chi_Minh timezone invariant)', () => {
     expect(daysUntilExpiry('2026-11-28', now)).toBe(0);
     expect(daysUntilExpiry('2026-11-27', now)).toBe(-1);
     expect(petAgeLabel('2025-11-28', now)).toBe('1 tuổi');
+  });
+
+  it('ẩn số điện thoại soft-delete del-* thành Tài khoản đã xóa', () => {
+    expect(isDeletedPhone('del-3a9f10c2')).toBe(true);
+    expect(isDeletedPhone('0901234567')).toBe(false);
+    expect(isDeletedPhone(null)).toBe(false);
+    expect(maskDeletedPhone('del-3a9f10c2')).toBe('Tài khoản đã xóa');
+    expect(maskDeletedPhone('0901234567')).toBe('0901234567');
+    expect(maskDeletedPhone('')).toBe('—');
+    expect(maskDeletedPhone(null)).toBe('—');
   });
 });

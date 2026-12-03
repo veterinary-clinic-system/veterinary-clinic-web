@@ -39,7 +39,7 @@ export function PrivacyPage() {
         <Link to="/branches" className="font-medium text-primary hover:underline">
           trang Chi nhánh
         </Link>
-        . Muốn xoá tài khoản, đăng nhập rồi vào{' '}
+        . Muốn xóa tài khoản, đăng nhập rồi vào{' '}
         <Link to="/my/account" className="font-medium text-primary hover:underline">
           Tài khoản của tôi
         </Link>

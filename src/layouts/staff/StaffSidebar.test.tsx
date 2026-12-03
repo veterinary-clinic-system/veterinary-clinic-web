@@ -33,14 +33,14 @@ describe('Grouped staff navigation', () => {
     expect(screen.getByRole('link', { name: 'Nhắc lịch tiêm' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Xét nghiệm' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Khách hàng' })).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Hoá đơn' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Hóa đơn' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Bán hàng' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Tồn kho' })).toBeNull();
     cleanup();
 
     sidebar(Role.RECEPTIONIST);
     expect(screen.getByRole('link', { name: 'Khách hàng' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Hoá đơn' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Hóa đơn' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Bán hàng' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Nhắc lịch tiêm' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Xét nghiệm' })).toBeNull();
@@ -57,7 +57,7 @@ describe('Grouped staff navigation', () => {
     sidebar(Role.STAFF);
     expect(screen.getByRole('link', { name: 'Khách hàng' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Bán hàng' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Hoá đơn' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Hóa đơn' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Tồn kho' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Hàng chờ' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Nhắc lịch tiêm' })).toBeNull();
@@ -67,7 +67,7 @@ describe('Grouped staff navigation', () => {
     sidebar();
     const search = screen.getByRole('searchbox', { name: 'Tìm chức năng' });
     fireEvent.change(search, { target: { value: 'hoa don' } });
-    expect(screen.getByRole('link', { name: 'Hoá đơn' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Hóa đơn' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Kho & cung ứng' })).toBeNull();
     fireEvent.change(search, { target: { value: 'khong-co-chuc-nang-nay' } });
     expect(screen.getByText('Không tìm thấy chức năng. Thử từ khóa khác.')).toBeTruthy();

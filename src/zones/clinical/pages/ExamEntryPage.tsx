@@ -40,7 +40,7 @@ export function ExamEntryPage() {
       <QueryErrorState
         error={apptQuery.error}
         title="Không tìm thấy lịch hẹn"
-        description="Lịch hẹn có thể đã bị huỷ, hoặc mã trong đường dẫn không đúng."
+        description="Lịch hẹn có thể đã bị hủy, hoặc mã trong đường dẫn không đúng."
         onRetry={() => void apptQuery.refetch()}
       />
     );

@@ -99,7 +99,16 @@ export function clinicalRoutes() {
     </Route>,
 
     // Nhắn tin/gọi điện chỉ giữa bác sĩ và chủ nuôi - lễ tân không có cuộc trò chuyện nào.
-    <Route key="messages" element={<RequireAuth allow={[Role.DOCTOR]} />}>
+    <Route
+      key="messages"
+      element={
+        <RequireAuth
+          allow={[Role.DOCTOR]}
+          forbiddenTitle="Chỉ dành cho tài khoản Bác sĩ"
+          forbiddenDescription="Mục Tin nhắn chỉ dành cho tài khoản Bác sĩ để trao đổi trực tiếp với chủ nuôi."
+        />
+      }
+    >
       <Route path="/staff/messages" element={<StaffMessagesPage />} />
       <Route path="/staff/messages/:conversationId" element={<StaffMessagesPage />} />
     </Route>,

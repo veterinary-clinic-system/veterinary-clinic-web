@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { medicalRecordsApi } from '@/api/medical-records.api';
-import { Badge, Button, Input, Textarea, useToast } from '@/components/basic';
+import { Badge, Button, DatePicker, Input, Textarea, useToast } from '@/components/basic';
 import { MedicalRecord, Treatment } from '@/types/models';
 import { formatDate, todayLocalIso } from '@/utils/format';
 import { extractApiMessage } from '../api-utils';
@@ -49,7 +49,7 @@ export function TreatmentsSection({
   const removeMutation = useMutation({
     mutationFn: (id: string) => medicalRecordsApi.removeTreatment(id),
     onSuccess: () => void invalidate(),
-    onError: (error) => toast.show(extractApiMessage(error) ?? 'Xoá thất bại', 'error'),
+    onError: (error) => toast.show(extractApiMessage(error) ?? 'Xóa thất bại', 'error'),
   });
 
   return (
@@ -84,17 +84,16 @@ export function TreatmentsSection({
             placeholder="Ví dụ: Truyền dịch, Tiêm kháng sinh, Bôi thuốc ngoài da"
           />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Input
+            <DatePicker
               label="Ngày bắt đầu"
-              type="date"
               value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
+              onChange={(value) => setStartDate(value ?? '')}
             />
-            <Input
+            <DatePicker
               label="Ngày kết thúc"
-              type="date"
               value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
+              onChange={(value) => setEndDate(value ?? '')}
+              min={startDate || undefined}
               hint="Bỏ trống nếu điều trị còn tiếp diễn."
             />
           </div>
@@ -148,7 +147,7 @@ function TreatmentRow({
       </div>
       {!readOnly && (
         <Button type="button" variant="ghost" size="sm" onClick={onRemove}>
-          Xoá
+          Xóa
         </Button>
       )}
     </li>

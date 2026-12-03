@@ -74,7 +74,7 @@ export function CategoriesPage() {
   const removeMutation = useMutation({
     mutationFn: (id: string) => categoriesApi.remove(id),
     onSuccess: () => {
-      toast.show('Đã xoá danh mục.', 'success');
+      toast.show('Đã xóa danh mục.', 'success');
       invalidate();
     },
     
@@ -125,7 +125,7 @@ export function CategoriesPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Danh mục hàng hoá</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Danh mục hàng hóa</h1>
         <Button onClick={() => openCreate()}>Thêm danh mục gốc</Button>
       </div>
 
@@ -151,7 +151,7 @@ export function CategoriesPage() {
         {!treeQuery.isLoading && !treeQuery.isError && tree.length === 0 && (
           <EmptyState
             title="Chưa có danh mục nào cho loại này"
-            description="Thêm danh mục gốc ở biểu mẫu bên trên để bắt đầu phân nhóm hàng hoá."
+            description="Thêm danh mục gốc ở biểu mẫu bên trên để bắt đầu phân nhóm hàng hóa."
           />
         )}
         <ul className="flex flex-col gap-1">
@@ -252,7 +252,7 @@ function CategoryNode({
             {node.active ? 'Ẩn' : 'Hiện'}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => onRemove(node.id)}>
-            Xoá
+            Xóa
           </Button>
         </div>
       </div>

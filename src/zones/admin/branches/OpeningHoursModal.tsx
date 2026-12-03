@@ -66,7 +66,7 @@ export function OpeningHoursModal({ open, onClose, branch }: OpeningHoursModalPr
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Huỷ
+            Hủy
           </Button>
           <Button type="submit" form="opening-hours-form" loading={mutation.isPending}>
             Lưu giờ mở cửa
@@ -153,7 +153,7 @@ export function OpeningHoursModal({ open, onClose, branch }: OpeningHoursModalPr
                             >
                               <Icon name="trash" className="h-4 w-4" />
                               <span className="sr-only">
-                                Xoá ca {index + 1} {WEEKDAY_LABELS_VI[day]}
+                                Xóa ca {index + 1} {WEEKDAY_LABELS_VI[day]}
                               </span>
                             </Button>
                           </div>

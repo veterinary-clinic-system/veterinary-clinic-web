@@ -77,7 +77,7 @@ export function Tabs<T extends string = string>({
     <div
       role="tablist"
       className={cn(
-        'flex items-center gap-1 overflow-x-auto',
+        'flex items-center gap-1 overflow-x-auto overflow-y-hidden',
         isLine ? 'border-b border-border' : 'rounded-lg bg-surface-muted p-1',
         className,
       )}
@@ -101,7 +101,7 @@ export function Tabs<T extends string = string>({
               'disabled:cursor-not-allowed disabled:opacity-50',
               isLine
                 ? cn(
-                    '-mb-px border-b-2 pb-2.5 pt-2',
+                    'border-b-2 pb-2.5 pt-2',
                     active
                       ? 'border-primary text-primary'
                       : 'border-transparent text-muted hover:text-foreground',

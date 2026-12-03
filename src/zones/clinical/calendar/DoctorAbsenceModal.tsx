@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { appointmentsApi } from '@/api/appointments.api';
 import { Button, Input, Modal, useToast } from '@/components/basic';
 import { getErrorMessage } from '@/utils/errors';
-import { formatDate, formatTime } from '@/utils/format';
+import { formatDate, formatTime, maskDeletedPhone } from '@/utils/format';
 
 export function DoctorAbsenceModal({
   open,
@@ -90,7 +90,7 @@ export function DoctorAbsenceModal({
               <ul className="mt-2 space-y-1">
                 {result.unresolved.map((item) => (
                   <li key={item.appointmentId}>
-                    {formatTime(item.startAt)} · {item.petName} · {item.ownerPhone}
+                    {formatTime(item.startAt)} · {item.petName} · {maskDeletedPhone(item.ownerPhone)}
                   </li>
                 ))}
               </ul>
@@ -100,7 +100,7 @@ export function DoctorAbsenceModal({
       ) : (
         <div className="flex flex-col gap-4">
           <p className="text-sm text-muted">
-            Lịch của {doctorName} trong ngày {date} sẽ được đóng lại. Các ca chưa tiếp nhận được
+            Lịch của {doctorName} trong ngày {formatDate(date)} sẽ được đóng lại. Các ca chưa tiếp nhận được
             chuyển sang bác sĩ khác đang trống cùng khung giờ; ca không có người thay vẫn giữ
             nguyên và được liệt kê để bạn liên hệ khách.
           </p>

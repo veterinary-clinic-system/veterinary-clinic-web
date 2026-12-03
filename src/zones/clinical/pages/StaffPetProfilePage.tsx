@@ -30,7 +30,7 @@ const TABS: TabItem<Tab>[] = [
   { id: 'vaccination', label: 'Tiêm chủng' },
   { id: 'prescriptions', label: 'Đơn thuốc' },
   { id: 'laboratory', label: 'Xét nghiệm' },
-  { id: 'invoices', label: 'Hoá đơn' },
+  { id: 'invoices', label: 'Hóa đơn' },
   { id: 'basic', label: 'Thông tin cơ bản' },
   { id: 'owner', label: 'Chủ nuôi' },
 ];
@@ -60,7 +60,7 @@ export function StaffPetProfilePage() {
       <QueryErrorState
         error={petQuery.error}
         title="Không tìm thấy hồ sơ thú cưng"
-        description="Hồ sơ có thể đã bị xoá, hoặc mã trong đường dẫn không đúng."
+        description="Hồ sơ có thể đã bị xóa, hoặc mã trong đường dẫn không đúng."
         onRetry={() => void petQuery.refetch()}
       />
     );

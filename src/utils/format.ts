@@ -244,7 +244,8 @@ export function isDeletedPhone(phone?: string | null): boolean {
   return !!phone && phone.startsWith('del-');
 }
 
-export function maskDeletedPhone(phone?: string | null): string {
-  if (!phone || isDeletedPhone(phone)) return '—';
+export function maskDeletedPhone(phone?: string | null, deletedLabel = 'Tài khoản đã xóa'): string {
+  if (!phone) return '—';
+  if (isDeletedPhone(phone)) return deletedLabel;
   return phone;
 }

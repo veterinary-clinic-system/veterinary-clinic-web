@@ -16,6 +16,7 @@ import { DEFAULT_STAFF_IMAGE } from '@/utils/media-assets';
 import { Role, Specialization } from '@/types/enums';
 import { StaffUser } from '@/types/models';
 import { getErrorMessage } from '@/utils/errors';
+import { maskDeletedPhone } from '@/utils/format';
 import { ROLE_LABEL_VI, SPECIALIZATION_LABEL_VI } from '@/utils/labels';
 import { ImageUpload } from '@/components/ImageUpload';
 
@@ -142,7 +143,7 @@ export function StaffAccountModal({ open, onClose, editing }: StaffAccountModalP
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Huỷ
+            Hủy
           </Button>
           <Button type="submit" form="staff-account-form" disabled={mutation.isPending}>
             {mutation.isPending ? 'Đang lưu…' : editing ? 'Lưu thay đổi' : 'Tạo tài khoản'}
@@ -160,7 +161,7 @@ export function StaffAccountModal({ open, onClose, editing }: StaffAccountModalP
         />
         {editing ? (
           <p className="text-sm text-muted">
-            {editing.phone} · {ROLE_LABEL_VI[editing.role]} · đổi được chi nhánh và trạng thái hoạt
+            {maskDeletedPhone(editing.phone)} · {ROLE_LABEL_VI[editing.role]} · đổi được chi nhánh và trạng thái hoạt
             động.
           </p>
         ) : (

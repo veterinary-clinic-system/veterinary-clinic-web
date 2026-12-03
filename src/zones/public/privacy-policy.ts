@@ -22,7 +22,7 @@ export const PRIVACY_POLICY_SECTIONS: PrivacySection[] = [
     bullets: [
       'Thông tin tài khoản: họ tên, số điện thoại (dùng để đăng nhập), email, ngày sinh, địa chỉ và ảnh đại diện nếu bạn cung cấp.',
       'Thông tin thú cưng: tên, loài, giống, cân nặng, ảnh, hồ sơ khám, chẩn đoán, đơn thuốc, kết quả xét nghiệm, lịch tiêm.',
-      'Lịch hẹn và thanh toán: thời gian, chi nhánh, dịch vụ, bác sĩ, hoá đơn và trạng thái thanh toán. Chúng tôi không lưu số thẻ ngân hàng.',
+      'Lịch hẹn và thanh toán: thời gian, chi nhánh, dịch vụ, bác sĩ, hóa đơn và trạng thái thanh toán. Chúng tôi không lưu số thẻ ngân hàng.',
       'Tin nhắn và cuộc gọi với bác sĩ: nội dung tin nhắn, ảnh bạn gửi, thời điểm và thời lượng cuộc gọi. Nội dung cuộc gọi thoại/video không được ghi âm hay ghi hình.',
       'Trò chuyện với trợ lý AI: nội dung bạn nhập và ảnh bạn gửi để được đánh giá sơ bộ hoặc đặt lịch.',
       'Thiết bị: mã nhận thông báo đẩy của app (push token) và hệ điều hành, để gửi nhắc lịch và báo tin nhắn mới.',
@@ -40,8 +40,8 @@ export const PRIVACY_POLICY_SECTIONS: PrivacySection[] = [
   {
     title: '3. Chúng tôi dùng dữ liệu để làm gì',
     bullets: [
-      'Khám chữa bệnh, theo dõi sức khoẻ và lịch tiêm của thú cưng.',
-      'Đặt lịch, xác nhận và nhắc lịch hẹn; lập hoá đơn và nhận thanh toán.',
+      'Khám chữa bệnh, theo dõi sức khỏe và lịch tiêm của thú cưng.',
+      'Đặt lịch, xác nhận và nhắc lịch hẹn; lập hóa đơn và nhận thanh toán.',
       'Cho bạn trao đổi với bác sĩ qua tin nhắn và cuộc gọi.',
       'Gửi thông báo về lịch hẹn, lịch tiêm và mã khôi phục mật khẩu.',
       'Bảo vệ tài khoản (phát hiện đăng nhập bất thường) và lưu nhật ký thao tác theo quy định.',
@@ -62,25 +62,25 @@ export const PRIVACY_POLICY_SECTIONS: PrivacySection[] = [
     ],
   },
   {
-    title: '5. Lưu trữ và xoá dữ liệu',
+    title: '5. Lưu trữ và xóa dữ liệu',
     paragraphs: [
-      'Dữ liệu được lưu trong suốt thời gian bạn dùng tài khoản. Hồ sơ khám, đơn thuốc và hoá đơn của thú cưng được giữ lại theo quy định về lưu trữ hồ sơ thú y và sổ sách kế toán, kể cả sau khi bạn xoá tài khoản.',
-      'Khi bạn xoá tài khoản, chúng tôi xoá ngay họ tên, số điện thoại, email, ngày sinh, địa chỉ, mật khẩu, các thiết bị nhận thông báo và hộp thông báo của bạn; mọi phiên đăng nhập bị thu hồi. Hồ sơ khám còn lại không còn gắn với thông tin nhận dạng của bạn. Số điện thoại có thể được dùng để đăng ký lại từ đầu.',
+      'Dữ liệu được lưu trong suốt thời gian bạn dùng tài khoản. Hồ sơ khám, đơn thuốc và hóa đơn của thú cưng được giữ lại theo quy định về lưu trữ hồ sơ thú y và sổ sách kế toán, kể cả sau khi bạn xóa tài khoản.',
+      'Khi bạn xóa tài khoản, chúng tôi xóa ngay họ tên, số điện thoại, email, ngày sinh, địa chỉ, mật khẩu, các thiết bị nhận thông báo và hộp thông báo của bạn; mọi phiên đăng nhập bị thu hồi. Hồ sơ khám còn lại không còn gắn với thông tin nhận dạng của bạn. Số điện thoại có thể được dùng để đăng ký lại từ đầu.',
     ],
   },
   {
     title: '6. Quyền của bạn',
     bullets: [
-      'Xem dữ liệu: toàn bộ hồ sơ thú cưng, lịch hẹn, tin nhắn và hoá đơn hiển thị trong app và trang web.',
+      'Xem dữ liệu: toàn bộ hồ sơ thú cưng, lịch hẹn, tin nhắn và hóa đơn hiển thị trong app và trang web.',
       'Sửa thông tin: vào Tài khoản → Thông tin cá nhân.',
-      'Xoá tài khoản: vào Tài khoản → Xoá tài khoản (trên app hoặc trang web, mục "Tài khoản của tôi"). Nếu không đăng nhập được, hãy liên hệ lễ tân bất kỳ chi nhánh nào để được hỗ trợ xoá.',
+      'Xóa tài khoản: vào Tài khoản → Xóa tài khoản (trên app hoặc trang web, mục "Tài khoản của tôi"). Nếu không đăng nhập được, hãy liên hệ lễ tân bất kỳ chi nhánh nào để được hỗ trợ xóa.',
       'Rút lại sự đồng ý nhận thông báo: tắt thông báo của app trong Cài đặt điện thoại.',
     ],
   },
   {
     title: '7. Bảo mật',
     paragraphs: [
-      'Mật khẩu được mã hoá một chiều; mọi kết nối giữa app, trang web và máy chủ được mã hoá (HTTPS). Chỉ nhân viên có vai trò phù hợp mới xem được hồ sơ khám, và mọi thao tác trên dữ liệu đều được ghi nhật ký.',
+      'Mật khẩu được mã hóa một chiều; mọi kết nối giữa app, trang web và máy chủ được mã hóa (HTTPS). Chỉ nhân viên có vai trò phù hợp mới xem được hồ sơ khám, và mọi thao tác trên dữ liệu đều được ghi nhật ký.',
     ],
   },
   {

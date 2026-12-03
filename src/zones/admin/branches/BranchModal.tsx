@@ -122,7 +122,7 @@ export function BranchModal({ open, onClose, editing }: BranchModalProps) {
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Huỷ
+            Hủy
           </Button>
           <Button type="submit" form="branch-form" loading={mutation.isPending}>
             {editing ? 'Lưu thay đổi' : 'Thêm chi nhánh'}

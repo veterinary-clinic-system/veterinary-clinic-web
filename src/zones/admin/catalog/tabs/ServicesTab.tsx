@@ -116,17 +116,17 @@ export function ServicesTab() {
       </form>
 
       <div className="overflow-x-auto rounded border border-border">
-        <table className="w-full min-w-[1050px] border-collapse text-sm">
+        <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="bg-surface-muted text-left">
-              <th className="px-3 py-2 whitespace-nowrap font-medium">Mã</th>
-              <th className="px-3 py-2 whitespace-nowrap font-medium">Tên</th>
-              <th className="px-3 py-2 whitespace-nowrap font-medium">Danh mục</th>
-              <th className="px-3 py-2 whitespace-nowrap font-medium">Mô tả</th>
-              <th className="px-3 py-2 text-right whitespace-nowrap font-medium">Giá</th>
-              <th className="px-3 py-2 text-right whitespace-nowrap font-medium">Thời lượng</th>
-              <th className="px-3 py-2 whitespace-nowrap font-medium">Chuyên khoa</th>
-              <th className="px-3 py-2 whitespace-nowrap" />
+              <th className="px-2.5 py-2 whitespace-nowrap font-medium">Mã</th>
+              <th className="px-2.5 py-2 whitespace-nowrap font-medium">Tên</th>
+              <th className="px-2.5 py-2 whitespace-nowrap font-medium">Danh mục</th>
+              <th className="px-2.5 py-2 whitespace-nowrap font-medium">Mô tả</th>
+              <th className="px-2.5 py-2 text-right whitespace-nowrap font-medium">Giá</th>
+              <th className="px-2.5 py-2 text-right whitespace-nowrap font-medium">Thời lượng</th>
+              <th className="px-2.5 py-2 whitespace-nowrap font-medium">Chuyên khoa</th>
+              <th className="px-2.5 py-2 whitespace-nowrap" />
             </tr>
           </thead>
           <tbody>
@@ -141,12 +141,12 @@ export function ServicesTab() {
             {(listQuery.data?.data ?? []).map((s) =>
               editingId === s.id ? (
                 <tr key={s.id} className="border-t border-border bg-surface-muted">
-                  <td className="px-3 py-2 font-mono text-xs text-muted whitespace-nowrap">{s.item.code}</td>
-                  <td className="px-3 py-2">
+                  <td className="px-2.5 py-2 font-mono text-xs text-muted whitespace-nowrap">{s.item.code}</td>
+                  <td className="px-2.5 py-2">
                     <ImageUpload label="Ảnh" category="catalog-images" value={editForm.imageUrl} onChange={(imageUrl) => setEditForm({ ...editForm, imageUrl })} required />
                     <input value={editForm.itemName} onChange={(e) => setEditForm({ ...editForm, itemName: e.target.value })} className="w-full rounded border border-border bg-surface px-2 py-1" />
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-2.5 py-2">
                     <CategorySelect
                       itemType={ItemType.SERVICE}
                       label=""
@@ -154,19 +154,19 @@ export function ServicesTab() {
                       onChange={(value) => setEditForm({ ...editForm, categoryId: value })}
                     />
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-2.5 py-2">
                     <input value={editForm.describe} onChange={(e) => setEditForm({ ...editForm, describe: e.target.value })} className="w-full rounded border border-border bg-surface px-2 py-1" />
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-2.5 py-2">
                     <input type="number" value={editForm.unitPrice} onChange={(e) => setEditForm({ ...editForm, unitPrice: e.target.value })} className="w-24 rounded border border-border bg-surface px-2 py-1 text-right tabular-nums" />
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-2.5 py-2">
                     <input type="number" value={editForm.durationMinutes} onChange={(e) => setEditForm({ ...editForm, durationMinutes: e.target.value })} className="w-20 rounded border border-border bg-surface px-2 py-1 text-right tabular-nums" />
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-2.5 py-2">
                     <input value={editForm.requiresSpecialization} onChange={(e) => setEditForm({ ...editForm, requiresSpecialization: e.target.value })} className="w-full rounded border border-border bg-surface px-2 py-1" />
                   </td>
-                  <td className="flex gap-2 px-3 py-2 whitespace-nowrap">
+                  <td className="flex gap-1.5 px-2.5 py-2 whitespace-nowrap">
                     <button type="button" disabled={updateMutation.isPending} onClick={() => updateMutation.mutate(s.id)} className="rounded bg-primary px-2 py-1 text-xs text-primary-foreground">
                       Lưu
                     </button>
@@ -177,15 +177,51 @@ export function ServicesTab() {
                 </tr>
               ) : (
                 <tr key={s.id} className="border-t border-border hover:bg-surface-muted">
-                  <td className="px-3 py-2 font-mono text-xs text-muted whitespace-nowrap">{s.item.code}</td>
-                  <td className="px-3 py-2 whitespace-nowrap font-medium text-foreground"><span className="flex items-center gap-2"><img src={s.item.imageUrl} alt="" className="h-10 w-10 shrink-0 rounded object-cover" />{s.item.itemName}</span></td>
-                  <td className="px-3 py-2 text-muted whitespace-nowrap">{s.item.category?.categoryName ?? '—'}</td>
-                  <td className="px-3 py-2 text-muted max-w-xs truncate" title={s.item.describe ?? undefined}>{s.item.describe ?? '—'}</td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums font-semibold">{formatCurrency(s.item.unitPrice)}</td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums text-muted">{s.durationMinutes} phút</td>
-                  <td className="px-3 py-2 whitespace-nowrap text-muted">{s.requiresSpecialization ?? '—'}</td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap">
-                    <button type="button" onClick={() => startEdit(s)} className="rounded border border-border px-2.5 py-1 text-xs hover:bg-surface-muted">
+                  <td className="px-2.5 py-2 font-mono text-xs text-muted whitespace-nowrap">{s.item.code}</td>
+                  <td className="px-2.5 py-2 font-medium text-foreground">
+                    <span className="flex max-w-[215px] items-center gap-2">
+                      <img src={s.item.imageUrl} alt="" className="h-9 w-9 shrink-0 rounded object-cover" />
+                      <span title={s.item.itemName} className="min-w-0 break-words line-clamp-2">
+                        {s.item.itemName}
+                      </span>
+                    </span>
+                  </td>
+                  <td className="px-2.5 py-2 text-muted">
+                    <span
+                      className="block max-w-[125px] truncate"
+                      title={s.item.category?.categoryName ?? undefined}
+                    >
+                      {s.item.category?.categoryName ?? '—'}
+                    </span>
+                  </td>
+                  <td className="px-2.5 py-2 text-muted">
+                    <span
+                      className="block max-w-[165px] truncate"
+                      title={s.item.describe ?? undefined}
+                    >
+                      {s.item.describe ?? '—'}
+                    </span>
+                  </td>
+                  <td className="px-2.5 py-2 text-right whitespace-nowrap tabular-nums font-semibold">
+                    {formatCurrency(s.item.unitPrice)}
+                  </td>
+                  <td className="px-2.5 py-2 text-right whitespace-nowrap tabular-nums text-muted">
+                    {s.durationMinutes} phút
+                  </td>
+                  <td className="px-2.5 py-2 text-muted">
+                    <span
+                      className="block max-w-[125px] truncate"
+                      title={s.requiresSpecialization ?? undefined}
+                    >
+                      {s.requiresSpecialization ?? '—'}
+                    </span>
+                  </td>
+                  <td className="px-2.5 py-2 text-right whitespace-nowrap">
+                    <button
+                      type="button"
+                      onClick={() => startEdit(s)}
+                      className="rounded border border-border px-2.5 py-1 text-xs hover:bg-surface-muted"
+                    >
                       Sửa
                     </button>
                   </td>

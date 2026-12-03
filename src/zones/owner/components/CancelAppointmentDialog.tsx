@@ -50,7 +50,7 @@ export function CancelAppointmentDialog({
     <Modal
       open={open}
       onClose={handleClose}
-      title="Huỷ lịch hẹn"
+      title="Hủy lịch hẹn"
       className="max-w-md"
       footer={
         <>
@@ -65,31 +65,31 @@ export function CancelAppointmentDialog({
               if (!tooShort) mutation.mutate(reason.trim());
             }}
           >
-            Huỷ lịch hẹn
+            Hủy lịch hẹn
           </Button>
         </>
       }
     >
       <p className="text-sm text-muted">
-        Bạn sắp huỷ lịch hẹn <span className="font-medium text-foreground">{summary}</span>. Khung
+        Bạn sắp hủy lịch hẹn <span className="font-medium text-foreground">{summary}</span>. Khung
         giờ này sẽ được trả lại cho khách khác, và bạn cần đặt lại nếu đổi ý.
       </p>
 
       <Textarea
-        label="Lý do huỷ"
+        label="Lý do hủy"
         className="mt-4"
         rows={3}
         value={reason}
         onChange={(event) => setReason(event.target.value)}
         onBlur={() => setTouched(true)}
-        placeholder="Ví dụ: bận đột xuất, bé đã khoẻ lại, muốn đổi sang chi nhánh khác..."
+        placeholder="Ví dụ: bận đột xuất, bé đã khỏe lại, muốn đổi sang chi nhánh khác..."
         error={touched && tooShort ? `Vui lòng nhập ít nhất ${MIN_REASON_LENGTH} ký tự.` : undefined}
         hint="Phòng khám cần lý do để sắp xếp lại lịch bác sĩ."
       />
 
       {mutation.isError && (
         <Alert tone="danger" className="mt-4">
-          {getErrorMessage(mutation.error, 'Không huỷ được lịch hẹn. Vui lòng thử lại.')}
+          {getErrorMessage(mutation.error, 'Không hủy được lịch hẹn. Vui lòng thử lại.')}
         </Alert>
       )}
     </Modal>

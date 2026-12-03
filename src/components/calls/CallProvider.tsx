@@ -277,7 +277,7 @@ export function CallProvider({ socket, children }: { socket: Socket | null; chil
         return;
       }
       if (phaseNow() !== 'outgoing') {
-        // Người dùng đã bấm huỷ trong lúc chờ máy chủ: huỷ luôn cuộc gọi vừa tạo.
+        // Người dùng đã bấm hủy trong lúc chờ máy chủ: hủy luôn cuộc gọi vừa tạo.
         void emitWithAck('call:end', { callId: ack.callId });
         return;
       }
@@ -296,7 +296,7 @@ export function CallProvider({ socket, children }: { socket: Socket | null; chil
 
     const local = await acquireMedia(current.media);
     if (phaseNow() !== 'connecting' || stateRef.current.callId !== current.callId) {
-      // Người gọi đã huỷ trong lúc trình duyệt hỏi quyền micro/camera.
+      // Người gọi đã hủy trong lúc trình duyệt hỏi quyền micro/camera.
       local?.getTracks().forEach((track) => track.stop());
       return;
     }
@@ -329,7 +329,7 @@ export function CallProvider({ socket, children }: { socket: Socket | null; chil
       // Máy chủ sẽ gửi call:ended; nếu mất mạng thì tự đóng sau thời gian chờ ack.
       showEnded('Cuộc gọi đã kết thúc.');
     } else {
-      showEnded('Cuộc gọi đã huỷ.');
+      showEnded('Cuộc gọi đã hủy.');
     }
   }, [showEnded]);
 

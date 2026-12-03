@@ -29,8 +29,8 @@ export function CurrentVisitPanel({
         <div className="rounded border border-border bg-surface-muted p-4">
           <p className="text-sm font-medium">Hồ sơ đã hoàn tất — chỉ xem</p>
           <p className="mt-1 text-sm text-muted">
-            Hoàn tất lúc {record.completedAt ? formatDateTime(record.completedAt) : '—'}. Theo BR-08,
-            hồ sơ bệnh án đã chốt không được sửa; mọi thay đổi sau đó phải đi qua đường sửa có ghi
+            Hoàn tất lúc {record.completedAt ? formatDateTime(record.completedAt) : '—'}. Hồ sơ bệnh
+            án đã chốt không được chỉnh sửa trực tiếp; mọi điều chỉnh sau đó đều được ghi nhận trong
             nhật ký kiểm toán.
           </p>
         </div>

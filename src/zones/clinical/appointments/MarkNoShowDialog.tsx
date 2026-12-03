@@ -39,7 +39,7 @@ export function MarkNoShowDialog({ appointment, onClose }: MarkNoShowDialogProps
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={mutation.isPending}>
-            Huỷ
+            Hủy
           </Button>
           <Button
             loading={mutation.isPending}

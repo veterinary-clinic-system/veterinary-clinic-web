@@ -28,6 +28,9 @@ const ForgotPasswordPage = lazy(() =>
 const PrivacyPage = lazy(() =>
   import('./pages/PrivacyPage').then((m) => ({ default: m.PrivacyPage })),
 );
+const PublicPaymentPage = lazy(() =>
+  import('./pages/PublicPaymentPage').then((m) => ({ default: m.PublicPaymentPage })),
+);
 
 export function publicRoutes() {
   return [
@@ -42,5 +45,6 @@ export function publicRoutes() {
     <Route key="register" path="/register" element={<RegisterPage />} />,
     <Route key="forgot-password" path="/forgot-password" element={<ForgotPasswordPage />} />,
     <Route key="privacy" path="/privacy" element={<PrivacyPage />} />,
+    <Route key="public-payment" path="/pay/:code" element={<PublicPaymentPage />} />,
   ];
 }

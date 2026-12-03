@@ -111,7 +111,7 @@ export function getNavGroups(): NavGroup[] {
         },
         {
           to: '/staff/categories',
-          label: 'Danh mục hàng hoá',
+          label: 'Danh mục hàng hóa',
           icon: 'tag',
           roles: WAREHOUSE_ROLES,
           permissions: [Permission.CATALOG_VIEW],
@@ -183,7 +183,7 @@ export function getNavGroups(): NavGroup[] {
         },
         {
           to: '/staff/billing',
-          label: 'Hoá đơn',
+          label: 'Hóa đơn',
           icon: 'receipt',
           roles: COUNTER_ROLES,
           permissions: [Permission.INVOICE_VIEW],

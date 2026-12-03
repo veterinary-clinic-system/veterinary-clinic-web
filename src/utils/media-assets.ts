@@ -17,7 +17,13 @@ function mediaBaseUrl(): string | undefined {
 
 const mediaBase = mediaBaseUrl();
 
-/** Ảnh tĩnh dùng chung: khoá `media/web/<path>` trên S3, hoặc `public/<path>` khi chạy local. */
+/** Tài sản tĩnh đi kèm build Web (`public/<path>`), luôn phục vụ trực tiếp từ origin Web (không đi qua CloudFront). */
+export function publicAsset(relativePath: string): string {
+  const path = relativePath.replace(/^\/+/, '');
+  return `/${path}`;
+}
+
+/** Ảnh tĩnh dùng chung: khóa `media/web/<path>` trên S3, hoặc `public/<path>` khi chạy local. */
 export function mediaImage(relativePath: string): string {
   const path = relativePath.replace(/^\/+/, '');
   if (mediaBase) return `${mediaBase}/media/web/${path}`;

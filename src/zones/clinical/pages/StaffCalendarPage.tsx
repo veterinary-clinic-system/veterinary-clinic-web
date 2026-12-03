@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { branchesApi } from '@/api/branches.api';
 import { doctorsApi, usersApi } from '@/api/doctors.api';
 import { appointmentsApi } from '@/api/appointments.api';
-import { Button, EmptyState, ErrorState, Modal, Skeleton } from '@/components/basic';
+import { Button, DatePicker, EmptyState, ErrorState, Modal, Skeleton } from '@/components/basic';
 import { Role, SlotStatus } from '@/types/enums';
 import {
   addVnDays,
@@ -14,6 +14,7 @@ import {
   formatDate,
   formatMonthYear,
   formatWeekdayDate,
+  startOfVnWeek,
   todayLocalIso,
 } from '@/utils/format';
 import { SLOT_STATUS_LABEL_VI } from '@/utils/labels';
@@ -109,12 +110,18 @@ export function StaffCalendarPage() {
     setView('day');
   }
 
+  const weekStartStr = weekQuery.data?.[0]?.date ?? startOfVnWeek(anchorStr);
+  const weekEndStr =
+    weekQuery.data && weekQuery.data.length > 0
+      ? weekQuery.data[weekQuery.data.length - 1].date
+      : addVnDays(weekStartStr, 6);
+
   const periodLabel =
     view === 'month'
       ? formatMonthYear(anchorStr)
       : view === 'day'
         ? formatWeekdayDate(anchorStr)
-        : `Tuần từ ${formatDate(anchorStr)}`;
+        : `Tuần ${formatDate(weekStartStr)} – ${formatDate(weekEndStr)}`;
 
   const needsDoctor = view !== 'month';
   const cannotManageDoctorLeave =
@@ -185,7 +192,7 @@ export function StaffCalendarPage() {
           >
             ←
           </button>
-          <span className="min-w-[190px] text-center text-sm font-medium capitalize">
+          <span className="min-w-[230px] text-center text-sm font-medium">
             {periodLabel}
           </span>
           <button
@@ -204,15 +211,15 @@ export function StaffCalendarPage() {
           </button>
         </div>
 
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="text-muted">Đến ngày</span>
-          <input
-            type="date"
-            value={anchorStr}
-            onChange={(e) => e.target.value && setAnchorStr(e.target.value)}
-            className="rounded border border-border bg-surface px-3 py-2 text-sm"
-          />
-        </label>
+        <DatePicker
+          label="Đến ngày"
+          value={anchorStr}
+          required
+          onChange={(next) => {
+            if (next) setAnchorStr(next);
+          }}
+          className="w-44"
+        />
 
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <button

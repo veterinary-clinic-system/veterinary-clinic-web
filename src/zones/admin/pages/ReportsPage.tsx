@@ -31,7 +31,7 @@ type Preset = 'last30' | 'week' | 'month' | 'quarter' | 'year' | 'custom';
 type ReportTab = 'all' | 'revenue' | 'clinical' | 'sales_inventory' | 'ai';
 
 const PRESET_START: Record<Exclude<Preset, 'custom'>, (today: string) => string> = {
-  last30: (today) => addVnDays(today, -30),
+  last30: (today) => addVnDays(today, -29),
   week: (today) => startOfVnWeek(today),
   month: (today) => startOfVnMonth(today),
   quarter: (today) => startOfVnQuarter(today),
@@ -63,7 +63,7 @@ export function ReportsPage() {
 
   const [activeTab, setActiveTab] = useState<ReportTab>('all');
   const [preset, setPreset] = useState<Preset>('last30');
-  const [from, setFrom] = useState<string | null>(() => addVnDays(today, -30));
+  const [from, setFrom] = useState<string | null>(() => addVnDays(today, -29));
   const [to, setTo] = useState<string | null>(() => today);
   const [branchId, setBranchId] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('');
@@ -98,7 +98,7 @@ export function ReportsPage() {
     setGroupBy('day');
   }
 
-  const range = { from: from ?? addVnDays(today, -30), to: to ?? today };
+  const range = { from: from ?? addVnDays(today, -29), to: to ?? today };
   const filters = {
     ...range,
     branchId: branchId || undefined,
@@ -346,14 +346,12 @@ export function ReportsPage() {
       />
 
       {/* Categorized Navigation Tabs */}
-      <div className="border-b border-border">
-        <Tabs
-          items={TABS}
-          value={activeTab}
-          onChange={(tab) => setActiveTab(tab)}
-          variant="line"
-        />
-      </div>
+      <Tabs
+        items={TABS}
+        value={activeTab}
+        onChange={(tab) => setActiveTab(tab)}
+        variant="line"
+      />
 
       {/* Tab Panels */}
       {activeTab === 'all' && (
@@ -363,6 +361,8 @@ export function ReportsPage() {
             data={revenueQuery.data ?? []}
             loading={revenueQuery.isLoading}
             groupBy={groupBy}
+            from={range.from}
+            to={range.to}
           />
 
           {/* 2-Column: Revenue by Service & Appointment Analytics */}
@@ -417,6 +417,8 @@ export function ReportsPage() {
             data={revenueQuery.data ?? []}
             loading={revenueQuery.isLoading}
             groupBy={groupBy}
+            from={range.from}
+            to={range.to}
           />
 
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">

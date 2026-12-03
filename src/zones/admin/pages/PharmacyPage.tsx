@@ -95,7 +95,6 @@ export function PharmacyPage() {
     {
       key: 'createdAt',
       header: 'Kê lúc',
-      width: '160px',
       className: 'whitespace-nowrap tabular-nums',
       render: (row) => (
         <button
@@ -113,8 +112,7 @@ export function PharmacyPage() {
     },
     {
       key: 'items',
-      header: 'Số loại thuốc',
-      width: '120px',
+      header: 'Số loại',
       align: 'center',
       className: 'whitespace-nowrap text-center tabular-nums',
       render: (row) => row.items?.length ?? 0,
@@ -122,7 +120,6 @@ export function PharmacyPage() {
     {
       key: 'status',
       header: 'Trạng thái',
-      width: '140px',
       align: 'center',
       className: 'whitespace-nowrap text-center',
       render: (row) => (
@@ -227,7 +224,7 @@ export function PharmacyPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(400px,440px)_minmax(0,1fr)]">
         <section className="flex flex-col gap-2">
           <h2 className="text-lg font-medium">
             Hàng chờ{queue ? ` (${queue.total})` : ''}
@@ -301,9 +298,9 @@ export function PharmacyPage() {
 
               {!isOpen && (
                 <p className="rounded border border-border bg-surface-muted p-3 text-sm text-muted">
-                  Đơn đã {PRESCRIPTION_STATUS_LABEL_VI[prescription.status].toLowerCase()} — chỉ
-                  xem. Đơn đã cấp phát đã sinh các dòng sổ cái kho bất biến, cấp nhầm thì xử lý
-                  bằng một phiếu kiểm kê có ghi lý do.
+                  Đơn {PRESCRIPTION_STATUS_LABEL_VI[prescription.status].toLowerCase()} — chỉ xem.
+                  Đơn đã cấp phát đã sinh các dòng sổ cái kho bất biến, cấp nhầm thì xử lý bằng một
+                  phiếu kiểm kê có ghi lý do.
                 </p>
               )}
 

@@ -6,7 +6,7 @@ import { Button, Modal, Select, Table, useToast } from '@/components/basic';
 import type { Column } from '@/components/basic';
 import { Appointment, AppointmentStatus, PriorityColor, PRIORITY_COLOR_LABEL_VI } from '@/types/models';
 import { getErrorMessage } from '@/utils/errors';
-import { formatTime } from '@/utils/format';
+import { formatTime, maskDeletedPhone } from '@/utils/format';
 
 const CHECK_IN_ELIGIBLE = [AppointmentStatus.PENDING, AppointmentStatus.CONFIRMED];
 
@@ -82,7 +82,7 @@ export function CheckInModal({
       className: 'whitespace-nowrap',
       render: (row) => (
         <span className="text-muted">
-          <span className="font-medium text-foreground">{row.pet?.owner?.fullName ?? '—'}</span> · <span className="tabular-nums">{row.pet?.owner?.phone ?? '—'}</span>
+          <span className="font-medium text-foreground">{row.pet?.owner?.fullName ?? '—'}</span> · <span className="tabular-nums">{maskDeletedPhone(row.pet?.owner?.phone)}</span>
         </span>
       ),
     },

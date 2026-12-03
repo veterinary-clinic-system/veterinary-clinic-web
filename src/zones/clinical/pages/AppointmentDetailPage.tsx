@@ -18,7 +18,7 @@ import {
   Role,
 } from '@/types/enums';
 import { COUNTER_ROLES } from '@/types/permission-groups';
-import { formatDateTime } from '@/utils/format';
+import { formatDateTime, maskDeletedPhone } from '@/utils/format';
 import { APPOINTMENT_STATUS_LABEL_VI, triageColorClasses } from '@/utils/labels';
 import { hasPermission } from '@/utils/permissions';
 import { displayPetName } from '@/utils/pet-name';
@@ -121,7 +121,7 @@ export function AppointmentDetailPage() {
       <QueryErrorState
         error={apptQuery.error}
         title="Không tìm thấy lịch hẹn"
-        description="Lịch hẹn có thể đã bị huỷ, hoặc mã trong đường dẫn không đúng."
+        description="Lịch hẹn có thể đã bị hủy, hoặc mã trong đường dẫn không đúng."
         onRetry={() => void apptQuery.refetch()}
       />
     );
@@ -133,8 +133,8 @@ export function AppointmentDetailPage() {
     appt.status === AppointmentStatus.COMPLETED ||
     appt.status === AppointmentStatus.CANCELLED ||
     appt.status === AppointmentStatus.NO_SHOW;
-  // Đã huỷ / khách không đến: hồ sơ đóng - không chạy lại AI (ghi đè mức ưu tiên lịch sử),
-  // không đổi trạng thái, không tạo hoá đơn. Backend cũng chặn, đây chỉ để không mời bấm.
+  // Đã hủy / khách không đến: hồ sơ đóng - không chạy lại AI (ghi đè mức ưu tiên lịch sử),
+  // không đổi trạng thái, không tạo hóa đơn. Backend cũng chặn, đây chỉ để không mời bấm.
   const isClosed =
     appt.status === AppointmentStatus.CANCELLED || appt.status === AppointmentStatus.NO_SHOW;
   const isCheckedIn =
@@ -167,7 +167,7 @@ export function AppointmentDetailPage() {
             ) : (
               <span
                 className="rounded border border-border px-4 py-2 text-sm text-muted"
-                title="BR-06: lễ tân phải check-in thú cưng trước khi ghi phiếu khám."
+                title="Lễ tân phải check-in thú cưng trước khi ghi phiếu khám."
               >
                 Chờ lễ tân check-in
               </span>
@@ -207,7 +207,7 @@ export function AppointmentDetailPage() {
             {appt.status === AppointmentStatus.NO_SHOW ? 'Khách không đến' : 'Lịch hẹn đã bị hủy'}
           </p>
           <p className="mt-1">
-            {/* Không có người huỷ = tác vụ tự động đóng lịch quá ngày. */}
+            {/* Không có người hủy = tác vụ tự động đóng lịch quá ngày. */}
             Bởi <strong>{appt.cancelledBy?.fullName ?? 'Hệ thống (tự động)'}</strong> lúc{' '}
             {formatDateTime(appt.cancelledAt)}
           </p>
@@ -250,7 +250,7 @@ export function AppointmentDetailPage() {
             </dd>
             <dt className="text-muted">Chủ nuôi</dt>
             <dd>
-              {appt.pet?.owner?.fullName ?? '—'} · {appt.pet?.owner?.phone ?? '—'}
+              {appt.pet?.owner?.fullName ?? '—'} · {maskDeletedPhone(appt.pet?.owner?.phone)}
             </dd>
             <dt className="text-muted">Bác sĩ</dt>
             <dd>{appt.doctor?.fullName ?? '—'}</dd>
@@ -406,7 +406,7 @@ export function AppointmentDetailPage() {
                 <p className="text-sm text-muted">Độ tin cậy phân loại / Tổng thể</p>
                 <p>
                   {isKeywordFallback ? (
-                    <span className="text-muted">Không áp dụng (đánh giá dự phòng theo từ khoá)</span>
+                    <span className="text-muted">Không áp dụng (đánh giá dự phòng theo từ khóa)</span>
                   ) : (
                     <>
                       {prescreeningQuery.data.nlpConfidence != null
@@ -425,7 +425,7 @@ export function AppointmentDetailPage() {
                 <p className="text-xs text-muted" title={prescreeningQuery.data.modelVersion}>
                   Nguồn đánh giá:{' '}
                   {isKeywordFallback
-                    ? 'Đánh giá dự phòng theo từ khoá (dịch vụ AI tạm gián đoạn)'
+                    ? 'Đánh giá dự phòng theo từ khóa (dịch vụ AI tạm gián đoạn)'
                     : 'Mô hình AI sàng lọc triệu chứng'}
                 </p>
               </div>

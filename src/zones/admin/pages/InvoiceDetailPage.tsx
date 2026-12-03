@@ -3,10 +3,11 @@ import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { billingApi, sepayApi, SepayQrTicket } from '@/api/billing.api';
 import { Badge, Button, Icon, Skeleton, SkeletonText } from '@/components/basic';
+import type { IconName } from '@/components/basic';
 import { QueryErrorState } from '@/components/QueryErrorState';
 import { SepayTransferInfo } from '@/components/SepayTransferInfo';
 import { InvoiceStatus, PaymentMethod, PaymentStatus } from '@/types/enums';
-import { formatCurrency, formatDateTime } from '@/utils/format';
+import { formatCurrency, formatDate, formatDateTime } from '@/utils/format';
 import { getErrorMessage } from '@/utils/errors';
 import {
   INVOICE_SOURCE_LABEL_VI,
@@ -16,23 +17,30 @@ import {
   PAYMENT_STATUS_LABEL_VI,
 } from '@/utils/labels';
 
-const PAYMENT_OPTIONS = [
-  { value: PaymentMethod.CASH, icon: '💵', title: 'Tiền mặt', detail: 'Thu trực tiếp tại quầy' },
-  {
-    value: PaymentMethod.BANK_TRANSFER,
-    icon: '🏦',
-    title: 'Chuyển khoản',
-    detail: 'VietQR · xác nhận tự động',
-  },
-  {
-    value: PaymentMethod.QR,
-    icon: '▦',
-    title: 'Quét mã QR',
-    detail: 'Quét bằng ứng dụng ngân hàng',
-  },
-  { value: PaymentMethod.CREDIT_CARD, icon: '💳', title: 'Thẻ', detail: 'Ghi nhận tại quầy' },
-  { value: PaymentMethod.E_WALLET, icon: '📱', title: 'Ví điện tử', detail: 'Ghi nhận tại quầy' },
-] as const;
+function getPaymentOptions(): ReadonlyArray<{
+  value: PaymentMethod;
+  icon: IconName;
+  title: string;
+  detail: string;
+}> {
+  return [
+    { value: PaymentMethod.CASH, icon: 'banknote', title: 'Tiền mặt', detail: 'Thu trực tiếp tại quầy' },
+    {
+      value: PaymentMethod.BANK_TRANSFER,
+      icon: 'landmark',
+      title: 'Chuyển khoản',
+      detail: 'VietQR · xác nhận tự động',
+    },
+    {
+      value: PaymentMethod.QR,
+      icon: 'qr-code',
+      title: 'Quét mã QR',
+      detail: 'Quét bằng ứng dụng ngân hàng',
+    },
+    { value: PaymentMethod.CREDIT_CARD, icon: 'credit-card', title: 'Thẻ', detail: 'Ghi nhận tại quầy' },
+    { value: PaymentMethod.E_WALLET, icon: 'wallet', title: 'Ví điện tử', detail: 'Ghi nhận tại quầy' },
+  ];
+}
 
 export function InvoiceDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -87,8 +95,8 @@ export function InvoiceDetailPage() {
     return (
       <QueryErrorState
         error={invoiceQuery.error}
-        title="Không tìm thấy hoá đơn"
-        description="Hoá đơn có thể đã bị huỷ, hoặc mã trong đường dẫn không đúng."
+        title="Không tìm thấy hóa đơn"
+        description="Hóa đơn có thể đã bị hủy, hoặc mã trong đường dẫn không đúng."
         onRetry={() => void invoiceQuery.refetch()}
       />
     );
@@ -162,10 +170,23 @@ export function InvoiceDetailPage() {
             ) : (
               invoice.items.map((item) => (
                 <tr key={item.id} className="border-t border-border">
-                  <td className="px-3 py-2 whitespace-nowrap font-medium text-foreground">{item.item.itemName}</td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">{formatCurrency(item.price)}</td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">{item.quantity}</td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums font-semibold">
+                  <td className="px-3 py-2 align-top">
+                    <div className="font-medium text-foreground">{item.item.itemName}</div>
+                    {item.batchAllocations && item.batchAllocations.length > 0 && (
+                      <div className="mt-0.5 flex flex-wrap gap-x-2.5 gap-y-0.5 text-xs text-muted">
+                        {item.batchAllocations.map((allocation) => (
+                          <span key={allocation.batchId} className="whitespace-nowrap tabular-nums">
+                            Lô {allocation.batchNo}
+                            {allocation.expiryDate ? ` (HSD ${formatDate(allocation.expiryDate)})` : ''}{' '}
+                            ×{allocation.quantity}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </td>
+                  <td className="px-3 py-2 text-right align-top whitespace-nowrap tabular-nums">{formatCurrency(item.price)}</td>
+                  <td className="px-3 py-2 text-right align-top whitespace-nowrap tabular-nums">{item.quantity}</td>
+                  <td className="px-3 py-2 text-right align-top whitespace-nowrap tabular-nums font-semibold">
                     {formatCurrency(item.price * item.quantity)}
                   </td>
                 </tr>
@@ -263,7 +284,7 @@ export function InvoiceDetailPage() {
 
         {canPay && (
           <div className="payment-method-grid">
-            {PAYMENT_OPTIONS.map((option) => {
+            {getPaymentOptions().map((option) => {
               const disabled =
                 (option.value === PaymentMethod.BANK_TRANSFER ||
                   option.value === PaymentMethod.QR) &&
@@ -278,7 +299,7 @@ export function InvoiceDetailPage() {
                   className={paymentMethod === option.value ? 'is-selected' : ''}
                 >
                   <span className="payment-method-icon" aria-hidden="true">
-                    {option.icon}
+                    <Icon name={option.icon} className="h-5 w-5" />
                   </span>
                   <span>
                     <strong>{option.title}</strong>

@@ -176,20 +176,18 @@ export function InventoryPage() {
     {
       key: 'code',
       header: 'Mã hàng',
-      width: '120px',
       className: 'whitespace-nowrap font-mono text-xs text-muted',
       render: (row) => row.item?.code ?? '—',
     },
     {
       key: 'itemName',
       header: 'Mặt hàng',
-      minWidth: '220px',
-      className: 'whitespace-nowrap',
       render: (row) => (
         <button
           type="button"
           onClick={() => setBatchesOf(row)}
-          className="font-medium text-primary hover:underline text-left whitespace-nowrap"
+          title={row.item?.itemName ?? undefined}
+          className="block max-w-[270px] break-words line-clamp-2 text-left font-medium text-primary hover:underline"
         >
           {row.item?.itemName ?? '—'}
         </button>
@@ -199,12 +197,11 @@ export function InventoryPage() {
       key: 'inventoryQuantity',
       header: 'Tồn kho',
       sortable: true,
-      width: '120px',
       className: 'whitespace-nowrap',
       render: (row) => {
         const level = stockLevelOf(row.inventoryQuantity);
         return (
-          <span className="flex items-center gap-2">
+          <span className="flex flex-wrap items-center gap-1.5">
             <span className="font-semibold tabular-nums">{row.inventoryQuantity}</span>
             {level === 'out' && (
               <Badge variant={STOCK_LEVEL_BADGE_VARIANT[level]}>{STOCK_LEVEL_LABEL_VI[level]}</Badge>
@@ -216,7 +213,6 @@ export function InventoryPage() {
     {
       key: 'active',
       header: 'Trạng thái',
-      width: '180px',
       className: 'whitespace-nowrap',
       render: (row) => (
         <Badge variant={row.active ? 'success' : 'outline'}>
@@ -227,23 +223,22 @@ export function InventoryPage() {
     {
       key: 'actions',
       header: '',
-      minWidth: '300px',
       align: 'right',
-      className: 'whitespace-nowrap text-right',
+      className: 'text-right',
       render: (row) => (
-        <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
-          <Button size="sm" variant="secondary" onClick={() => setBatchesOf(row)}>
+        <div className="flex flex-wrap items-center justify-end gap-1">
+          <Button size="sm" variant="secondary" className="whitespace-nowrap px-2 py-1" onClick={() => setBatchesOf(row)}>
             Xem lô
           </Button>
-          <Button size="sm" variant="secondary" onClick={() => setLedgerOf(row)}>
+          <Button size="sm" variant="secondary" className="whitespace-nowrap px-2 py-1" onClick={() => setLedgerOf(row)}>
             Sổ cái
           </Button>
           {canWrite && (
             <>
-              <Button size="sm" variant="secondary" onClick={() => openAdjust(row)}>
+              <Button size="sm" variant="secondary" className="whitespace-nowrap px-2 py-1" onClick={() => openAdjust(row)}>
                 Điều chỉnh
               </Button>
-              <Button size="sm" variant="destructive" onClick={() => openIssue(row)}>
+              <Button size="sm" variant="destructive" className="whitespace-nowrap px-2 py-1" onClick={() => openIssue(row)}>
                 Xuất kho
               </Button>
             </>
@@ -393,7 +388,6 @@ export function InventoryPage() {
       </div>
 
       <Table
-        minWidth="950px"
         columns={columns}
         data={data?.data ?? []}
         getRowId={(row) => row.id}
@@ -428,7 +422,7 @@ export function InventoryPage() {
           <p className="text-sm text-muted">
             Tồn tổng <strong>{batchesOf?.inventoryQuantity ?? 0}</strong>, trong đó dùng được{' '}
             <strong>{usableQuantity}</strong>. Chênh lệch là hàng đã hết hạn — vẫn nằm trong kho
-            nhưng không bán và không cấp phát được (BR-11).
+            nhưng không bán và không cấp phát được.
           </p>
           <Table
             columns={batchColumns}

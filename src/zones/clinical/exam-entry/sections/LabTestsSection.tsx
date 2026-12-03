@@ -4,8 +4,9 @@ import { examinationsApi } from '@/api/examinations.api';
 import { laboratoriesApi } from '@/api/laboratories.api';
 import { Button, Input, Select, Textarea, useToast } from '@/components/basic';
 import { LabTestOrder, MedicalRecord } from '@/types/models';
-import { LAB_RESULT_FLAG_LABEL_VI, LabResultFlag } from '@/types/enums';
+import { LAB_RESULT_FLAG_LABEL_VI, LabResultFlag, LabTestStatus } from '@/types/enums';
 import { formatDateTime } from '@/utils/format';
+import { getMeaningfulLabResultText } from '@/utils/lab-result';
 import { LAB_TEST_STATUS_LABEL_VI, labResultFlagClasses } from '@/utils/labels';
 import { extractApiMessage } from '../api-utils';
 import { Section } from '../Section';
@@ -34,17 +35,9 @@ export function LabTestsSection({ record, readOnly }: { record: MedicalRecord; r
       ) : (
         <div className="flex flex-col gap-2">
           {labTests.map((test) => (
-            <LabTestRow key={test.id} test={test} />
+            <LabTestRow key={test.id} test={test} readOnly={readOnly} />
           ))}
         </div>
-      )}
-
-      {readOnly && labTests.length > 0 && (
-        <p className="mt-3 text-xs text-muted">
-          Hồ sơ đã hoàn tất nhưng kết quả xét nghiệm vẫn nhập được — kết quả về muộn là
-          chuyện bình thường, và ghi một con số đo được không sửa kết luận chuyên môn nào
-          (ngoại lệ có chủ đích của BR-08).
-        </p>
       )}
 
       {!readOnly &&
@@ -74,30 +67,33 @@ export function LabTestsSection({ record, readOnly }: { record: MedicalRecord; r
   );
 }
 
-function LabTestRow({ test }: { test: LabTestOrder }) {
+function LabTestRow({ test, readOnly }: { test: LabTestOrder; readOnly: boolean }) {
   const queryClient = useQueryClient();
   const toast = useToast();
   const [editing, setEditing] = useState(false);
   const [rows, setRows] = useState<LabResultLine[]>([]);
-  const [resultText, setResultText] = useState(test.resultText ?? '');
+  const [resultText, setResultText] = useState(getMeaningfulLabResultText(test.resultText) ?? '');
 
   const results = test.results ?? [];
+  const meaningfulResultText = getMeaningfulLabResultText(test.resultText);
+  const hasRecordedResult = results.length > 0 || Boolean(meaningfulResultText);
+  const isCompletedWithoutDetail = test.status === LabTestStatus.COMPLETED && !hasRecordedResult;
+  const validRows = rows.filter((row) => row.parameter.trim() && row.value.trim());
+  const canSave = validRows.length > 0 || Boolean(getMeaningfulLabResultText(resultText));
 
   const saveMutation = useMutation({
     mutationFn: () =>
       laboratoriesApi.saveResults(test.id, {
-        resultText: resultText || undefined,
-        results: rows
-          .filter((row) => row.parameter.trim() && row.value.trim())
-          .map((row) => ({
-            parameter: row.parameter.trim(),
-            value: Number(row.value),
-            unit: row.unit || undefined,
-            referenceMin: row.referenceMin === '' ? null : Number(row.referenceMin),
-            referenceMax: row.referenceMax === '' ? null : Number(row.referenceMax),
+        resultText: getMeaningfulLabResultText(resultText) ?? undefined,
+        results: validRows.map((row) => ({
+          parameter: row.parameter.trim(),
+          value: Number(row.value),
+          unit: row.unit || undefined,
+          referenceMin: row.referenceMin === '' ? null : Number(row.referenceMin),
+          referenceMax: row.referenceMax === '' ? null : Number(row.referenceMax),
 
-            flag: row.flag === '' ? undefined : (row.flag as LabResultFlag),
-          })),
+          flag: row.flag === '' ? undefined : (row.flag as LabResultFlag),
+        })),
       }),
     onSuccess: () => {
       toast.show('Đã lưu kết quả xét nghiệm', 'success');
@@ -120,7 +116,7 @@ function LabTestRow({ test }: { test: LabTestOrder }) {
           }))
         : [{ ...EMPTY_RESULT_LINE }],
     );
-    setResultText(test.resultText ?? '');
+    setResultText(meaningfulResultText ?? '');
     setEditing(true);
   }
 
@@ -131,13 +127,17 @@ function LabTestRow({ test }: { test: LabTestOrder }) {
           <p className="text-sm font-medium">{test.testName}</p>
           <p className="text-xs text-muted">
             {LAB_TEST_STATUS_LABEL_VI[test.status]}
-            {test.resultDate ? ` · Có kết quả ${formatDateTime(test.resultDate)}` : ''}
+            {hasRecordedResult && test.resultDate
+              ? ` · Có kết quả ${formatDateTime(test.resultDate)}`
+              : isCompletedWithoutDetail
+                ? ` · Chưa ghi nhận chi tiết kết quả${test.resultDate ? ` (${formatDateTime(test.resultDate)})` : ''}`
+                : ''}
             {test.technician ? ` · KTV ${test.technician.fullName}` : ''}
           </p>
         </div>
-        {!editing && (
+        {!readOnly && !editing && (
           <Button type="button" variant="secondary" size="sm" onClick={startEditing}>
-            {results.length > 0 ? 'Sửa kết quả' : 'Nhập kết quả'}
+            {hasRecordedResult ? 'Sửa kết quả' : 'Nhập kết quả'}
           </Button>
         )}
       </div>
@@ -174,16 +174,20 @@ function LabTestRow({ test }: { test: LabTestOrder }) {
         </div>
       )}
 
-      {!editing && test.resultText && <p className="mt-2 text-sm">{test.resultText}</p>}
-      {!editing && results.length === 0 && !test.resultText && (
+      {!editing && meaningfulResultText && <p className="mt-2 text-sm">{meaningfulResultText}</p>}
+      {!editing && !hasRecordedResult && !isCompletedWithoutDetail && (
         <p className="mt-2 text-sm text-muted">Chưa có kết quả.</p>
       )}
 
-      {editing && (
+      {!readOnly && editing && (
         <form
           className="mt-3 flex flex-col gap-2 border-t border-border pt-3"
           onSubmit={(e) => {
             e.preventDefault();
+            if (!canSave) {
+              toast.show('Vui lòng nhập ít nhất một chỉ số hoặc mô tả kết quả.', 'error');
+              return;
+            }
             saveMutation.mutate();
           }}
         >
@@ -240,7 +244,7 @@ function LabTestRow({ test }: { test: LabTestOrder }) {
                 size="sm"
                 onClick={() => setRows((prev) => prev.filter((_, i) => i !== index))}
               >
-                Xoá
+                Xóa
               </Button>
             </div>
           ))}
@@ -256,18 +260,18 @@ function LabTestRow({ test }: { test: LabTestOrder }) {
           </Button>
 
           <Textarea
-            label="Kết quả dạng chữ / diễn giải (tuỳ chọn)"
+            label="Kết quả dạng chữ / diễn giải (tùy chọn)"
             value={resultText}
             onChange={(e) => setResultText(e.target.value)}
             rows={2}
           />
 
           <div className="flex gap-2">
-            <Button type="submit" loading={saveMutation.isPending}>
+            <Button type="submit" loading={saveMutation.isPending} disabled={!canSave}>
               Lưu kết quả
             </Button>
             <Button type="button" variant="secondary" onClick={() => setEditing(false)}>
-              Huỷ
+              Hủy
             </Button>
           </div>
         </form>

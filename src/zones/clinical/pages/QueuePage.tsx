@@ -8,8 +8,8 @@ import { queueApi } from '@/api/queue.api';
 import {
   Badge,
   Button,
+  DatePicker,
   Icon,
-  Input,
   PageHeader,
   Select,
   StatTile,
@@ -29,7 +29,7 @@ import {
   QUEUE_STATUS_LABEL_VI,
 } from '@/types/models';
 import { getErrorMessage } from '@/utils/errors';
-import { formatTime, todayLocalIso } from '@/utils/format';
+import { formatTime, maskDeletedPhone, todayLocalIso } from '@/utils/format';
 import { hasPermission } from '@/utils/permissions';
 import { displayPetName } from '@/utils/pet-name';
 import { AssignDoctorModal } from '../queue/AssignDoctorModal';
@@ -101,8 +101,6 @@ export function QueuePage() {
     {
       key: 'ticketNumber',
       header: 'STT',
-      width: '80px',
-      minWidth: '70px',
       align: 'center',
       className: 'whitespace-nowrap',
       render: (row) => <span className="text-lg font-bold tabular-nums text-primary">{row.ticketNumber}</span>,
@@ -110,28 +108,29 @@ export function QueuePage() {
     {
       key: 'pet',
       header: 'Thú cưng / Chủ nuôi',
-      width: '220px',
-      minWidth: '180px',
-      className: 'whitespace-nowrap',
-      render: (row) => (
-        <div className="flex flex-col">
-          <Link
-            to={`/staff/patients/${row.petId}`}
-            className="font-medium text-primary hover:underline whitespace-nowrap"
-          >
-            {row.pet ? displayPetName(row.pet.name) : '—'}
-          </Link>
-          <span className="text-xs text-muted whitespace-nowrap">
-            {row.pet?.owner?.fullName ?? '—'} · <span className="tabular-nums">{row.pet?.owner?.phone ?? '—'}</span>
-          </span>
-        </div>
-      ),
+      render: (row) => {
+        const petTitle = row.pet ? displayPetName(row.pet.name) : '—';
+        const ownerLine = `${row.pet?.owner?.fullName ?? '—'} · ${maskDeletedPhone(row.pet?.owner?.phone)}`;
+        return (
+          <div className="flex max-w-[205px] flex-col">
+            <Link
+              to={`/staff/patients/${row.petId}`}
+              title={petTitle}
+              className="truncate font-medium text-primary hover:underline"
+            >
+              {petTitle}
+            </Link>
+            <span title={ownerLine} className="truncate text-xs text-muted">
+              {row.pet?.owner?.fullName ?? '—'} ·{' '}
+              <span className="tabular-nums">{maskDeletedPhone(row.pet?.owner?.phone)}</span>
+            </span>
+          </div>
+        );
+      },
     },
     {
       key: 'source',
       header: 'Nguồn',
-      width: '130px',
-      minWidth: '110px',
       className: 'whitespace-nowrap',
       render: (row) => (
         <Badge variant={row.source === QueueSource.WALK_IN ? 'warning' : 'default'}>
@@ -140,40 +139,26 @@ export function QueuePage() {
       ),
     },
     {
-      key: 'priorityColor',
-      header: 'Ưu tiên',
-      width: '120px',
-      minWidth: '100px',
-      className: 'whitespace-nowrap',
-      render: (row) =>
-        row.priorityColor ? <TriageBadge color={row.priorityColor} /> : <span className="text-muted">—</span>,
-    },
-    {
       key: 'service',
-      header: 'Dịch vụ',
-      width: '180px',
-      minWidth: '150px',
-      className: 'whitespace-nowrap text-muted',
-      render: (row) => row.service?.item?.itemName ?? '—',
-    },
-    {
-      key: 'doctor',
-      header: 'Bác sĩ',
-      width: '180px',
-      minWidth: '150px',
-      className: 'whitespace-nowrap',
-      render: (row) =>
-        row.doctor ? (
-          <span className="font-medium text-foreground">{row.doctor.fullName}</span>
-        ) : (
-          <span className="text-muted">Chưa gán</span>
-        ),
+      header: 'Dịch vụ / Bác sĩ',
+      render: (row) => {
+        const serviceName = row.service?.item?.itemName ?? '—';
+        const doctorName = row.doctor?.fullName;
+        return (
+          <div className="max-w-[195px]">
+            <span title={serviceName} className="block truncate font-medium text-foreground">
+              {serviceName}
+            </span>
+            <span title={doctorName ?? undefined} className="block truncate text-xs text-muted">
+              {doctorName ?? 'Chưa gán bác sĩ'}
+            </span>
+          </div>
+        );
+      },
     },
     {
       key: 'checkedInAt',
       header: 'Đã chờ',
-      width: '130px',
-      minWidth: '110px',
       className: 'whitespace-nowrap',
       render: (row) =>
         isFinished(row.status) ? (
@@ -187,28 +172,30 @@ export function QueuePage() {
     {
       key: 'status',
       header: 'Trạng thái',
-      width: '150px',
-      minWidth: '130px',
       className: 'whitespace-nowrap',
-      render: (row) => <Badge variant={statusVariant(row.status)}>{QUEUE_STATUS_LABEL_VI[row.status]}</Badge>,
+      render: (row) => (
+        <span className="flex flex-col items-start gap-1">
+          <Badge variant={statusVariant(row.status)}>{QUEUE_STATUS_LABEL_VI[row.status]}</Badge>
+          {row.priorityColor && <TriageBadge color={row.priorityColor} />}
+        </span>
+      ),
     },
     {
       key: 'actions',
       header: '',
-      width: '240px',
-      minWidth: '220px',
       align: 'right',
-      className: 'whitespace-nowrap',
+      className: 'text-right',
       render: (row) => (
-        <div className="flex items-center justify-end flex-nowrap gap-1.5 whitespace-nowrap">
+        <div className="flex max-w-[240px] flex-wrap items-center justify-end gap-1 ml-auto">
           {!isFinished(row.status) && canReceiveAtDesk && (
-            <Button size="sm" variant="secondary" onClick={() => setAssignTarget(row)}>
+            <Button size="sm" variant="secondary" className="whitespace-nowrap px-2 py-1" onClick={() => setAssignTarget(row)}>
               {row.doctorId ? 'Đổi bác sĩ' : 'Gán bác sĩ'}
             </Button>
           )}
           {row.status === QueueStatus.ASSIGNED && canManageQueue && (
             <Button
               size="sm"
+              className="whitespace-nowrap px-2 py-1"
               onClick={() => updateMutation.mutate({ id: row.id, status: QueueStatus.IN_ROOM })}
             >
               Gọi vào khám
@@ -219,7 +206,7 @@ export function QueuePage() {
               {row.appointmentId && canOpenExam && (
                 <Link
                   to={`/staff/appointments/${row.appointmentId}/exam`}
-                  className="inline-flex h-8 items-center rounded border border-border px-3 text-sm hover:bg-surface-muted whitespace-nowrap"
+                  className="inline-flex min-h-9 items-center rounded-lg border border-border px-2 py-1 text-sm font-semibold hover:bg-surface-muted whitespace-nowrap"
                 >
                   Phiếu khám
                 </Link>
@@ -227,6 +214,7 @@ export function QueuePage() {
               {canManageQueue && (
                 <Button
                   size="sm"
+                  className="whitespace-nowrap px-2 py-1"
                   onClick={() => updateMutation.mutate({ id: row.id, status: QueueStatus.DONE })}
                 >
                   Khám xong
@@ -235,8 +223,8 @@ export function QueuePage() {
             </>
           )}
           {!isFinished(row.status) && canReceiveAtDesk && (
-            <Button size="sm" variant="ghost" onClick={() => setCancelTarget(row)}>
-              Huỷ lượt
+            <Button size="sm" variant="ghost" className="whitespace-nowrap px-2 py-1" onClick={() => setCancelTarget(row)}>
+              Hủy lượt
             </Button>
           )}
         </div>
@@ -286,7 +274,15 @@ export function QueuePage() {
           options={(branchesQuery.data ?? []).map((b) => ({ value: b.id, label: b.branchName }))}
           placeholder="— Chọn chi nhánh —"
         />
-        <Input label="Ngày" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        <DatePicker
+          label="Ngày"
+          value={date}
+          required
+          onChange={(next) => {
+            if (next) setDate(next);
+          }}
+          className="w-44"
+        />
         <label className="flex h-10 items-center gap-2 text-sm">
           <input
             type="checkbox"
@@ -309,7 +305,6 @@ export function QueuePage() {
       </div>
 
       <Table
-        minWidth="1200px"
         columns={columns}
         data={pageItems}
         getRowId={(row) => row.id}

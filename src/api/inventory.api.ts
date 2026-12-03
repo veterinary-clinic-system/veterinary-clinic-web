@@ -40,8 +40,9 @@ export interface ReceiveInventoryPayload {
 export interface IssueInventoryPayload {
   itemId: string;
   branchId: string;
+  batchId?: string;
   quantity: number;
-  
+
   type: InventoryTransactionType;
   note: string;
 }

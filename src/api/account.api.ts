@@ -30,6 +30,6 @@ export const accountApi = {
   changePassword: (currentPassword: string, newPassword: string) =>
     apiClient.patch('/users/me/password', { currentPassword, newPassword }),
 
-  /** Ẩn danh hoá tài khoản; hồ sơ khám của các bé vẫn được phòng khám lưu giữ. */
+  /** Ẩn danh hóa tài khoản; hồ sơ khám của các bé vẫn được phòng khám lưu giữ. */
   deleteAccount: (password: string) => apiClient.post('/users/me/delete', { password }),
 };

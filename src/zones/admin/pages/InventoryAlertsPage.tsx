@@ -1,11 +1,24 @@
-import { useEffect, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { branchesApi } from '@/api/branches.api';
 import { inventoryApi } from '@/api/inventory.api';
-import { Badge, Button, ClientPagedTable, ErrorState, Select, Skeleton } from '@/components/basic';
+import {
+  Badge,
+  Button,
+  ClientPagedTable,
+  ErrorState,
+  Input,
+  Modal,
+  Select,
+  Skeleton,
+  useToast,
+} from '@/components/basic';
 import type { Column } from '@/components/basic';
+import { useAuth } from '@/context/AuthContext';
+import { InventoryTransactionType, Permission } from '@/types/enums';
 import { InventoryAlertRow } from '@/types/models';
+import { getErrorMessage } from '@/utils/errors';
 import { formatDate } from '@/utils/format';
 import {
   EXPIRING_SOON_DAYS,
@@ -13,6 +26,7 @@ import {
   expiryLabel,
   expiryLevel,
 } from '@/utils/inventory';
+import { hasPermission } from '@/utils/permissions';
 
 interface AlertGroup {
   key: string;
@@ -25,7 +39,14 @@ interface AlertGroup {
 
 export function InventoryAlertsPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  const { user, permissions } = useAuth();
+  const canExport = hasPermission(user?.role, permissions, Permission.INVENTORY_EXPORT);
   const [branchId, setBranchId] = useState('');
+  const [disposeTarget, setDisposeTarget] = useState<InventoryAlertRow | null>(null);
+  const [disposeQuantity, setDisposeQuantity] = useState('');
+  const [disposeNote, setDisposeNote] = useState('');
 
   const branchesQuery = useQuery({ queryKey: ['branches'], queryFn: () => branchesApi.list() });
 
@@ -41,6 +62,62 @@ export function InventoryAlertsPage() {
     enabled: Boolean(branchId),
   });
 
+  function openDisposeModal(row: InventoryAlertRow) {
+    setDisposeTarget(row);
+    setDisposeQuantity(String(row.quantity));
+    setDisposeNote(
+      row.batchNo
+        ? `Xuất hủy lô ${row.batchNo} đã hết hạn`
+        : 'Xuất hủy hàng đã hết hạn',
+    );
+  }
+
+  function closeDisposeModal() {
+    setDisposeTarget(null);
+    setDisposeQuantity('');
+    setDisposeNote('');
+  }
+
+  const parsedDisposeQty = Number(disposeQuantity);
+  const validDisposeQty =
+    disposeTarget !== null &&
+    Number.isInteger(parsedDisposeQty) &&
+    parsedDisposeQty >= 1 &&
+    parsedDisposeQty <= disposeTarget.quantity;
+
+  const disposeMutation = useMutation({
+    mutationFn: () =>
+      inventoryApi.issue({
+        itemId: disposeTarget!.itemId,
+        branchId: disposeTarget!.branchId,
+        batchId: disposeTarget!.batchId,
+        quantity: parsedDisposeQty,
+        type: InventoryTransactionType.EXPIRED,
+        note: disposeNote.trim(),
+      }),
+    onSuccess: () => {
+      const target = disposeTarget;
+      toast.show(
+        target
+          ? `Đã xuất hủy ${parsedDisposeQty} từ lô ${target.batchNo ?? 'hết hạn'} (${target.itemName}).`
+          : 'Đã xuất hủy lô hàng hết hạn.',
+        'success',
+      );
+      closeDisposeModal();
+      void queryClient.invalidateQueries({ queryKey: ['inventory-alerts'] });
+      void queryClient.invalidateQueries({ queryKey: ['inventory'] });
+      void queryClient.invalidateQueries({ queryKey: ['inventory-batches'] });
+      void queryClient.invalidateQueries({ queryKey: ['inventory-transactions'] });
+    },
+    onError: (error) => toast.show(getErrorMessage(error), 'error'),
+  });
+
+  function handleDisposeSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (!disposeTarget || !validDisposeQty || !disposeNote.trim()) return;
+    disposeMutation.mutate();
+  }
+
   const alerts = alertsQuery.data;
 
   const groups: AlertGroup[] = [
@@ -54,7 +131,7 @@ export function InventoryAlertsPage() {
     {
       key: 'expired',
       title: 'Đã hết hạn',
-      hint: 'Còn nằm trong kho nhưng không được bán (BR-11). Cần lập phiếu xuất hủy.',
+      hint: 'Còn nằm trong kho nhưng không được bán. Cần lập phiếu xuất hủy.',
       rows: alerts?.expired ?? [],
       showBatch: true,
     },
@@ -87,7 +164,6 @@ export function InventoryAlertsPage() {
         render: (row) => (
           <button
             type="button"
-            
             onClick={() => navigate(`/staff/inventory?item=${row.itemId}&branch=${row.branchId}`)}
             className="font-medium text-primary hover:underline"
           >
@@ -126,6 +202,26 @@ export function InventoryAlertsPage() {
         ),
       },
     );
+
+    if (group.key === 'expired' && canExport) {
+      base.push({
+        key: 'actions',
+        header: '',
+        align: 'right',
+        className: 'whitespace-nowrap text-right',
+        render: (row) =>
+          row.batchId && row.quantity > 0 ? (
+            <Button
+              size="sm"
+              variant="destructive"
+              onClick={() => openDisposeModal(row)}
+            >
+              Xuất hủy lô
+            </Button>
+          ) : null,
+      });
+    }
+
     return base;
   }
 
@@ -187,6 +283,74 @@ export function InventoryAlertsPage() {
           </section>
         ))
       )}
+
+      <Modal
+        open={disposeTarget !== null}
+        onClose={closeDisposeModal}
+        title={disposeTarget ? `Xuất hủy lô hết hạn — ${disposeTarget.itemName}` : ''}
+        footer={
+          <>
+            <Button variant="secondary" onClick={closeDisposeModal}>
+              Hủy
+            </Button>
+            <Button
+              type="submit"
+              form="dispose-expired-batch-form"
+              variant="destructive"
+              loading={disposeMutation.isPending}
+              disabled={!validDisposeQty || !disposeNote.trim()}
+            >
+              Xác nhận xuất hủy
+            </Button>
+          </>
+        }
+      >
+        {disposeTarget && (
+          <form
+            id="dispose-expired-batch-form"
+            onSubmit={handleDisposeSubmit}
+            className="flex flex-col gap-4"
+          >
+            <div className="rounded-lg border border-border bg-surface-muted p-3 text-sm">
+              <p className="font-medium text-foreground">
+                {disposeTarget.itemName}{' '}
+                <span className="font-mono text-xs text-muted">({disposeTarget.itemCode})</span>
+              </p>
+              <p className="mt-1 text-muted">
+                Lô <span className="font-mono text-foreground">{disposeTarget.batchNo ?? '—'}</span>
+                {disposeTarget.expiryDate ? ` · HSD ${formatDate(disposeTarget.expiryDate)}` : ''}
+                {' · '}Tồn lô hiện tại:{' '}
+                <strong className="tabular-nums text-foreground">{disposeTarget.quantity}</strong>
+              </p>
+            </div>
+
+            <Input
+              label="Số lượng xuất hủy"
+              type="number"
+              required
+              min={1}
+              max={disposeTarget.quantity}
+              step={1}
+              value={disposeQuantity}
+              onChange={(event) => setDisposeQuantity(event.target.value)}
+              hint={`Nhập từ 1 đến ${disposeTarget.quantity}. Mặc định xuất hủy toàn bộ lô hết hạn.`}
+              error={
+                disposeQuantity !== '' && !validDisposeQty
+                  ? `Số lượng phải là số nguyên từ 1 đến ${disposeTarget.quantity}.`
+                  : undefined
+              }
+            />
+
+            <Input
+              label="Lý do / ghi chú"
+              required
+              value={disposeNote}
+              onChange={(event) => setDisposeNote(event.target.value)}
+              placeholder="Ví dụ: Xuất hủy lô thuốc hết hạn theo biên bản kiểm kho"
+            />
+          </form>
+        )}
+      </Modal>
     </div>
   );
 }

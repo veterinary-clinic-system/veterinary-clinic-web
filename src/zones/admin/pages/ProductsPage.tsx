@@ -131,7 +131,7 @@ export function ProductsPage() {
       sku: product.sku,
       brand: product.brand ?? '',
       unit: product.unit,
-      costPrice: String(product.costPrice),
+      costPrice: product.costPrice != null ? String(product.costPrice) : '',
       minimumStock: String(product.minimumStock),
     });
     setFormOpen(true);
@@ -153,60 +153,62 @@ export function ProductsPage() {
 
   const columns: Column<Product>[] = [
     {
-      key: 'code',
-      header: 'Mã',
-      width: '90px',
-      className: 'whitespace-nowrap font-mono text-xs text-muted',
-      render: (row) => row.item.code,
-    },
-    {
       key: 'sku',
       header: 'SKU',
       sortable: true,
-      width: '110px',
-      className: 'whitespace-nowrap font-mono text-xs',
-      render: (row) => row.sku,
+      className: 'font-mono text-xs',
+      render: (row) => (
+        <span className="block max-w-[110px]">
+          <span title={row.sku} className="block truncate text-foreground">
+            {row.sku}
+          </span>
+          <span title={row.item.code} className="block truncate text-muted">
+            {row.item.code}
+          </span>
+        </span>
+      ),
     },
     {
       key: 'itemName',
       header: 'Tên sản phẩm',
       sortable: true,
-      minWidth: '220px',
-      className: 'whitespace-nowrap',
-      render: (row) => (
-        <span className="flex items-center gap-2.5 font-medium">
-          <img src={row.item.imageUrl} alt="" className="h-8 w-8 shrink-0 rounded object-cover" />
-          <span className="whitespace-nowrap">{row.item.itemName}</span>
-        </span>
-      ),
-    },
-    {
-      key: 'brand',
-      header: 'Thương hiệu',
-      width: '120px',
-      className: 'whitespace-nowrap text-muted',
-      render: (row) => row.brand ?? '—',
+      render: (row) => {
+        const subMeta = [row.brand, row.unit].filter(Boolean).join(' · ');
+        return (
+          <span className="flex max-w-[225px] items-center gap-2 font-medium">
+            <img src={row.item.imageUrl} alt="" className="h-8 w-8 shrink-0 rounded object-cover" />
+            <span className="min-w-0">
+              <span title={row.item.itemName} className="block truncate text-foreground">
+                {row.item.itemName}
+              </span>
+              {subMeta && (
+                <span title={subMeta} className="block truncate text-xs font-normal text-muted">
+                  {subMeta}
+                </span>
+              )}
+            </span>
+          </span>
+        );
+      },
     },
     {
       key: 'category',
       header: 'Danh mục',
-      width: '130px',
-      className: 'whitespace-nowrap',
       render: (row) =>
-        row.item.category ? <Badge variant="outline">{row.item.category.categoryName}</Badge> : '—',
-    },
-    {
-      key: 'unit',
-      header: 'Đơn vị',
-      width: '80px',
-      className: 'whitespace-nowrap text-muted',
-      render: (row) => row.unit,
+        row.item.category ? (
+          <Badge variant="outline" className="max-w-[140px]">
+            <span title={row.item.category.categoryName} className="truncate">
+              {row.item.category.categoryName}
+            </span>
+          </Badge>
+        ) : (
+          '—'
+        ),
     },
     {
       key: 'unitPrice',
       header: 'Giá bán',
       sortable: true,
-      width: '120px',
       align: 'right',
       className: 'whitespace-nowrap tabular-nums font-semibold text-foreground',
       render: (row) => formatCurrency(row.item.unitPrice),
@@ -215,15 +217,13 @@ export function ProductsPage() {
       key: 'costPrice',
       header: 'Giá vốn',
       sortable: true,
-      width: '120px',
       align: 'right',
       className: 'whitespace-nowrap tabular-nums text-muted',
-      render: (row) => formatCurrency(row.costPrice),
+      render: (row) => (typeof row.costPrice === 'number' ? formatCurrency(row.costPrice) : '—'),
     },
     {
       key: 'minimumStock',
-      header: 'Tồn tối thiểu',
-      width: '110px',
+      header: 'Tối thiểu',
       align: 'center',
       className: 'whitespace-nowrap text-center tabular-nums',
       render: (row) => row.minimumStock,
@@ -231,7 +231,6 @@ export function ProductsPage() {
     {
       key: 'active',
       header: 'Trạng thái',
-      width: '120px',
       align: 'center',
       className: 'whitespace-nowrap text-center',
       render: (row) => (
@@ -243,17 +242,17 @@ export function ProductsPage() {
     {
       key: 'actions',
       header: '',
-      width: '145px',
       align: 'right',
       className: 'whitespace-nowrap text-right',
       render: (row) => (
-        <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
-          <Button size="sm" variant="secondary" onClick={() => openEdit(row)}>
+        <div className="flex items-center justify-end gap-1 whitespace-nowrap">
+          <Button size="sm" variant="secondary" className="px-2 py-1" onClick={() => openEdit(row)}>
             Sửa
           </Button>
           <Button
             size="sm"
             variant={row.active ? 'destructive' : 'secondary'}
+            className="px-2 py-1"
             onClick={() => toggleActiveMutation.mutate(row)}
           >
             {row.active ? 'Ngưng' : 'Mở lại'}
@@ -319,7 +318,6 @@ export function ProductsPage() {
       </div>
 
       <Table
-        minWidth="1200px"
         columns={columns}
         data={data?.data ?? []}
         getRowId={(row) => row.id}

@@ -46,7 +46,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
         <button
           type="button"
           onClick={() => onValueChange('')}
-          aria-label="Xoá từ khoá tìm kiếm"
+          aria-label="Xóa từ khóa tìm kiếm"
           className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded text-muted hover:bg-surface-muted hover:text-foreground"
         >
           <Icon name="close" className="h-4 w-4" />

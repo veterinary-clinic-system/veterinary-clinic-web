@@ -58,7 +58,7 @@ export function endedTextFor(
     case 'REJECTED':
       return 'Cuộc gọi bị từ chối.';
     case 'CANCELLED':
-      return 'Cuộc gọi đã huỷ.';
+      return 'Cuộc gọi đã hủy.';
     case 'ENDED':
       return 'Cuộc gọi đã kết thúc.';
     default:

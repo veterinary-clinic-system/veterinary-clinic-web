@@ -2,7 +2,11 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Icon } from '@/components/basic';
 import { Branch } from '@/types/models';
-import { getBranchFallbackImage, resolveBranchImage } from '@/utils/branch-image';
+import {
+  DEFAULT_BRANCH_IMAGE,
+  getBranchFallbackImage,
+  resolveBranchImage,
+} from '@/utils/branch-image';
 import { groupOpeningHours } from '@/utils/opening-hours';
 
 export function BranchCard({ branch }: { branch: Branch }) {
@@ -10,9 +14,13 @@ export function BranchCard({ branch }: { branch: Branch }) {
   const hours = groupOpeningHours(branch.openingHours ?? []);
   const fallbackSrc = getBranchFallbackImage(branch);
   const preferredSrc = resolveBranchImage(branch);
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [failedSrcs, setFailedSrcs] = useState<string[]>([]);
 
-  const resolvedSrc = failedSrc === preferredSrc ? fallbackSrc : preferredSrc;
+  const resolvedSrc = !failedSrcs.includes(preferredSrc)
+    ? preferredSrc
+    : !failedSrcs.includes(fallbackSrc)
+      ? fallbackSrc
+      : DEFAULT_BRANCH_IMAGE;
 
   return (
     <article className="garden-branch-card flex flex-col rounded-xl border border-border bg-surface p-5">
@@ -22,7 +30,9 @@ export function BranchCard({ branch }: { branch: Branch }) {
           alt={branch.branchName}
           loading="lazy"
           onError={() => {
-            if (resolvedSrc !== fallbackSrc) setFailedSrc(preferredSrc);
+            if (resolvedSrc !== DEFAULT_BRANCH_IMAGE && !failedSrcs.includes(resolvedSrc)) {
+              setFailedSrcs((prev) => [...prev, resolvedSrc]);
+            }
           }}
           className="h-full w-full object-cover"
         />

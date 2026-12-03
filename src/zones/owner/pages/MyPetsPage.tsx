@@ -101,7 +101,7 @@ export function MyPetsPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Thú cưng của tôi
           </h1>
-          <p className="mt-1 text-muted">Hồ sơ sức khoẻ, lịch sử khám và lịch hẹn của từng bé.</p>
+          <p className="mt-1 text-muted">Hồ sơ sức khỏe, lịch sử khám và lịch hẹn của từng bé.</p>
         </div>
         <Link
           to="/booking"

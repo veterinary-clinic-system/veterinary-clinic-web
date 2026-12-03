@@ -3,8 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { laboratoriesApi } from '@/api/laboratories.api';
 import { Badge, ErrorState, Select, Skeleton, SkeletonText } from '@/components/basic';
 import { LabTrendChart } from '@/components/LabTrendChart';
-import { LAB_RESULT_FLAG_LABEL_VI } from '@/types/enums';
+import { LAB_RESULT_FLAG_LABEL_VI, LabTestStatus } from '@/types/enums';
 import { formatDate, formatDateTime } from '@/utils/format';
+import { getMeaningfulLabResultText } from '@/utils/lab-result';
 import { LAB_TEST_STATUS_LABEL_VI, labResultFlagClasses } from '@/utils/labels';
 import { EmptyState } from '../shared';
 
@@ -152,44 +153,57 @@ export function LaboratoryTab({ petId }: { petId: string }) {
 
       <section className="flex flex-col gap-3">
         <h2 className="font-medium">Các lần xét nghiệm</h2>
-        {orders.map((order) => (
-          <article key={order.id} className="rounded border border-border bg-surface p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="font-medium">{order.testName}</p>
-                <p className="text-sm text-muted">
-                  Chỉ định {formatDateTime(order.createdAt)}
-                  {order.resultDate ? ` · Có kết quả ${formatDateTime(order.resultDate)}` : ''}
-                  {order.technician ? ` · KTV ${order.technician.fullName}` : ''}
-                </p>
+        {orders.map((order) => {
+          const meaningfulResultText = getMeaningfulLabResultText(order.resultText);
+          const hasRecordedResult =
+            (order.results ?? []).length > 0 ||
+            Boolean(meaningfulResultText) ||
+            order.resultFileUrls.length > 0;
+          const isCompletedWithoutDetail =
+            order.status === LabTestStatus.COMPLETED && !hasRecordedResult;
+
+          return (
+            <article key={order.id} className="rounded border border-border bg-surface p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="font-medium">{order.testName}</p>
+                  <p className="text-sm text-muted">
+                    Chỉ định {formatDateTime(order.createdAt)}
+                    {hasRecordedResult && order.resultDate
+                      ? ` · Có kết quả ${formatDateTime(order.resultDate)}`
+                      : isCompletedWithoutDetail
+                        ? ` · Chưa ghi nhận chi tiết kết quả${order.resultDate ? ` (${formatDateTime(order.resultDate)})` : ''}`
+                        : ''}
+                    {order.technician ? ` · KTV ${order.technician.fullName}` : ''}
+                  </p>
+                </div>
+                <Badge>{LAB_TEST_STATUS_LABEL_VI[order.status]}</Badge>
               </div>
-              <Badge>{LAB_TEST_STATUS_LABEL_VI[order.status]}</Badge>
-            </div>
 
-            {}
-            {order.resultText && <p className="mt-2 text-sm">{order.resultText}</p>}
+              {meaningfulResultText && <p className="mt-2 text-sm">{meaningfulResultText}</p>}
 
-            {order.resultFileUrls.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-3">
-                {order.resultFileUrls.map((url, index) => (
-                  <a
-                    key={url}
-                    href={url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-sm text-primary hover:underline"
-                  >
-                    Tệp {index + 1}
-                  </a>
-                ))}
-              </div>
-            )}
+              {order.resultFileUrls.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-3">
+                  {order.resultFileUrls.map((url, index) => (
+                    <a
+                      key={url}
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-sm text-primary hover:underline"
+                    >
+                      Tệp {index + 1}
+                    </a>
+                  ))}
+                </div>
+              )}
 
-            {(order.results ?? []).length === 0 && !order.resultText && (
-              <p className="mt-2 text-sm text-muted">Chưa có kết quả.</p>
-            )}
-          </article>
-        ))}
+              {!hasRecordedResult && !isCompletedWithoutDetail && (
+                <p className="mt-2 text-sm text-muted">Chưa có kết quả.</p>
+              )}
+            </article>
+          );
+        })}
       </section>
     </div>
   );

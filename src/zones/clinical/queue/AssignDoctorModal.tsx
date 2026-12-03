@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { doctorsApi } from '@/api/doctors.api';
 import { queueApi } from '@/api/queue.api';
-import { Button, Input, Modal, Select, useToast } from '@/components/basic';
+import { Button, DatePicker, Input, Modal, Select, useToast } from '@/components/basic';
 import { QueueEntry } from '@/types/models';
 import { getErrorMessage } from '@/utils/errors';
 import { vnDateTimeLocalToIso } from '@/utils/format';
@@ -77,12 +77,11 @@ export function AssignDoctorModal({
           placeholder="— Chọn bác sĩ —"
           error={doctorsQuery.isError ? 'Không tải được danh sách bác sĩ.' : undefined}
         />
-        <Input
-          label="Giờ khám (tùy chọn)"
-          type="date"
+        <DatePicker
+          label="Ngày khám (tùy chọn)"
           value={startAt.slice(0, 10)}
-          onChange={(e) =>
-            setStartAt(e.target.value ? `${e.target.value}T${startAt.slice(11) || '09:00'}` : '')
+          onChange={(value) =>
+            setStartAt(value ? `${value}T${startAt.slice(11) || '09:00'}` : '')
           }
           hint="Bỏ trống để hệ thống tự chọn khung giờ trống sớm nhất còn lại hôm nay."
         />

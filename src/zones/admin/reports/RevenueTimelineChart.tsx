@@ -2,17 +2,44 @@ import { useId, useMemo, useState } from 'react';
 import { RevenuePoint } from '@/api/reports.api';
 import { Card, CardBody, CardHeader, CardTitle, Skeleton, cn } from '@/components/basic';
 import { compactNumber } from '@/components/charts/chart-utils';
-import { formatCurrency } from '@/utils/format';
+import { diffVnDays, formatCurrency } from '@/utils/format';
 
 export interface RevenueTimelineChartProps {
   data: RevenuePoint[];
   loading?: boolean;
   groupBy: 'day' | 'month';
+  from?: string;
+  to?: string;
 }
 
 type ViewMode = 'line' | 'bar' | 'table';
 
-export function RevenueTimelineChart({ data, loading, groupBy }: RevenueTimelineChartProps) {
+const ISO_YMD_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function countInclusivePeriods(
+  groupBy: 'day' | 'month',
+  from: string | undefined,
+  to: string | undefined,
+  fallbackCount: number,
+): number {
+  if (from && to && ISO_YMD_RE.test(from) && ISO_YMD_RE.test(to) && from <= to) {
+    if (groupBy === 'day') {
+      return Math.max(1, diffVnDays(from, to) + 1);
+    }
+    const [fy, fm] = from.split('-').map(Number);
+    const [ty, tm] = to.split('-').map(Number);
+    return Math.max(1, (ty - fy) * 12 + (tm - fm) + 1);
+  }
+  return Math.max(1, fallbackCount);
+}
+
+export function RevenueTimelineChart({
+  data,
+  loading,
+  groupBy,
+  from,
+  to,
+}: RevenueTimelineChartProps) {
   const [mode, setMode] = useState<ViewMode>('line');
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const titleId = useId();
@@ -24,7 +51,8 @@ export function RevenueTimelineChart({ data, loading, groupBy }: RevenueTimeline
     }
     const totalRev = data.reduce((acc, cur) => acc + (cur.totalRevenue || 0), 0);
     const totalInv = data.reduce((acc, cur) => acc + (cur.invoiceCount || 0), 0);
-    const avgRev = Math.round(totalRev / data.length);
+    const periodCount = countInclusivePeriods(groupBy, from, to, data.length);
+    const avgRev = Math.round(totalRev / periodCount);
     const peak = [...data].sort((a, b) => b.totalRevenue - a.totalRevenue)[0] ?? null;
 
     return {
@@ -33,7 +61,7 @@ export function RevenueTimelineChart({ data, loading, groupBy }: RevenueTimeline
       avgRevenue: avgRev,
       peakPoint: peak,
     };
-  }, [data]);
+  }, [data, groupBy, from, to]);
 
   // Chart coordinate calculations
   const chartMetrics = useMemo(() => {

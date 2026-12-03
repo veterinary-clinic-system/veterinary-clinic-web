@@ -171,7 +171,7 @@ export function useBookingForm() {
     enabled: !!newPet.speciesId,
   });
 
-  // Đổi loài thì giống bị xoá; chọn sẵn "giống khác / không rõ" (nếu danh mục có) để khách
+  // Đổi loài thì giống bị xóa; chọn sẵn "giống khác / không rõ" (nếu danh mục có) để khách
   // không bấm "Tiếp theo" với ô giống trống mà không biết. Chỉ chạy khi danh sách giống đổi.
   useEffect(() => {
     if (!breeds?.length) return;

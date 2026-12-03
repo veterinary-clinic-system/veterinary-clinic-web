@@ -224,8 +224,8 @@ export function CallOverlay() {
             ref={primaryRef}
             type="button"
             onClick={call.hangUp}
-            aria-label={phase === 'outgoing' ? 'Huỷ cuộc gọi' : 'Kết thúc cuộc gọi'}
-            title={phase === 'outgoing' ? 'Huỷ cuộc gọi' : 'Kết thúc cuộc gọi'}
+            aria-label={phase === 'outgoing' ? 'Hủy cuộc gọi' : 'Kết thúc cuộc gọi'}
+            title={phase === 'outgoing' ? 'Hủy cuộc gọi' : 'Kết thúc cuộc gọi'}
             className="flex h-14 w-14 items-center justify-center rounded-full bg-destructive text-primary-foreground transition-colors hover:bg-destructive/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface focus-visible:ring-offset-2 focus-visible:ring-offset-foreground"
           >
             <Icon name="phone-off" className="h-6 w-6" />

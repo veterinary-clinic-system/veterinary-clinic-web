@@ -5,6 +5,7 @@ import { petsApi } from '@/api/pets.api';
 import { Avatar, Badge, DataColumn, DataTable, PageHeader, SearchInput } from '@/components/basic';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { Pet } from '@/types/models';
+import { isDeletedPhone, maskDeletedPhone } from '@/utils/format';
 import { petAgeLabel } from '@/zones/owner/components/pet-display';
 
 const LIMIT = 20;
@@ -26,15 +27,16 @@ export function PatientsSearchPage() {
     {
       key: 'name',
       header: 'Thú cưng',
-      width: '220px',
-      minWidth: '180px',
-      className: 'whitespace-nowrap',
       render: (pet) => (
-        <span className="flex items-center gap-2.5">
+        <span className="flex max-w-[215px] items-center gap-2.5">
           <Avatar name={pet.name} src={pet.avatarUrl} size="xs" className="shrink-0" />
           <span className="min-w-0">
-            <span className="block truncate font-semibold text-primary">{pet.name}</span>
-            <span className="block font-mono text-xs text-muted font-normal">{pet.petCode}</span>
+            <span title={pet.name} className="block truncate font-semibold text-primary">
+              {pet.name}
+            </span>
+            <span className="block truncate font-mono text-xs font-normal text-muted">
+              {pet.petCode}
+            </span>
           </span>
         </span>
       ),
@@ -42,25 +44,26 @@ export function PatientsSearchPage() {
     {
       key: 'breed',
       header: 'Giống loài',
-      width: '200px',
-      minWidth: '160px',
-      className: 'whitespace-nowrap',
-      render: (pet) => (
-        <span>
-          <span className="block font-medium text-foreground">{pet.breed?.breedName ?? '—'}</span>
-          <span className="block text-xs text-muted">
-            {[pet.breed?.species?.speciesName, petAgeLabel(pet.birthDate)].filter(Boolean).join(' · ')}
+      render: (pet) => {
+        const speciesAge = [pet.breed?.species?.speciesName, petAgeLabel(pet.birthDate)]
+          .filter(Boolean)
+          .join(' · ');
+        return (
+          <span className="block max-w-[205px]">
+            <span title={pet.breed?.breedName ?? undefined} className="block truncate font-medium text-foreground">
+              {pet.breed?.breedName ?? '—'}
+            </span>
+            <span title={speciesAge || undefined} className="block truncate text-xs text-muted">
+              {speciesAge}
+            </span>
           </span>
-        </span>
-      ),
+        );
+      },
     },
     {
       key: 'alerts',
       header: 'Lưu ý',
-      width: '160px',
-      minWidth: '140px',
       hideBelow: 'md',
-      className: 'whitespace-nowrap',
       render: (pet) =>
         pet.allergies.length > 0 || pet.chronicConditions.length > 0 ? (
           <span className="flex flex-wrap gap-1">
@@ -74,35 +77,36 @@ export function PatientsSearchPage() {
     {
       key: 'microchip',
       header: 'Microchip',
-      width: '150px',
-      minWidth: '130px',
       hideBelow: 'lg',
-      className: 'whitespace-nowrap font-mono text-xs text-muted',
-      render: (pet) =>
-        pet.microchipId ? (
-          <span>{pet.microchipId}</span>
-        ) : (
-          <span>—</span>
-        ),
+      className: 'font-mono text-xs text-muted',
+      render: (pet) => (
+        <span title={pet.microchipId ?? undefined} className="block max-w-[160px] truncate">
+          {pet.microchipId ?? '—'}
+        </span>
+      ),
     },
     {
       key: 'owner',
       header: 'Chủ nuôi',
-      width: '200px',
-      minWidth: '170px',
-      className: 'whitespace-nowrap',
       render: (pet) => (
-        <span>
-          <span className="block font-medium text-foreground">{pet.owner?.fullName ?? '—'}</span>
-          {pet.owner?.phone && (
-            <a
-              href={`tel:${pet.owner.phone.replace(/\s/g, '')}`}
-              onClick={(event) => event.stopPropagation()}
-              className="block text-xs text-primary hover:underline tabular-nums"
-            >
-              {pet.owner.phone}
-            </a>
-          )}
+        <span className="block max-w-[210px]">
+          <span title={pet.owner?.fullName ?? undefined} className="block truncate font-medium text-foreground">
+            {pet.owner?.fullName ?? '—'}
+          </span>
+          {pet.owner?.phone &&
+            (isDeletedPhone(pet.owner.phone) ? (
+              <span className="block truncate text-xs italic text-muted">
+                {maskDeletedPhone(pet.owner.phone)}
+              </span>
+            ) : (
+              <a
+                href={`tel:${pet.owner.phone.replace(/\s/g, '')}`}
+                onClick={(event) => event.stopPropagation()}
+                className="block truncate text-xs text-primary hover:underline tabular-nums"
+              >
+                {pet.owner.phone}
+              </a>
+            ))}
         </span>
       ),
     },
@@ -118,7 +122,6 @@ export function PatientsSearchPage() {
       />
 
       <DataTable
-        minWidth="950px"
         columns={columns}
         data={query.data?.data ?? []}
         getRowId={(pet) => pet.id}
@@ -130,7 +133,7 @@ export function PatientsSearchPage() {
         total={query.data?.total}
         onPageChange={setPage}
         onRowClick={(pet) => navigate(`/staff/patients/${pet.id}`)}
-        emptyTitle={searching ? 'Không tìm thấy hồ sơ nào' : 'Nhập từ khoá để tìm hồ sơ'}
+        emptyTitle={searching ? 'Không tìm thấy hồ sơ nào' : 'Nhập từ khóa để tìm hồ sơ'}
         emptyDescription={
           searching
             ? 'Thử tìm bằng số điện thoại chủ nuôi - đây là cách tra cứu chắc chắn nhất khi khách gọi tới.'

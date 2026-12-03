@@ -8,7 +8,7 @@ import { getErrorMessage } from '@/utils/errors';
 import { formatCurrency } from '@/utils/format';
 
 /**
- * Chủ nuôi tự thanh toán hoá đơn "Chưa thanh toán" bằng mã VietQR. Trước đây danh sách chỉ là
+ * Chủ nuôi tự thanh toán hóa đơn "Chưa thanh toán" bằng mã VietQR. Trước đây danh sách chỉ là
  * chữ tĩnh và API tạo QR chỉ mở cho thu ngân (403).
  */
 export function InvoicePayButton({
@@ -35,7 +35,7 @@ export function InvoicePayButton({
   });
   const paid = statusQuery.data?.status === PaymentStatus.SUCCESS;
 
-  // Làm mới hồ sơ sức khoẻ và danh sách/chi tiết lịch hẹn MỘT lần khi vừa thanh toán xong.
+  // Làm mới hồ sơ sức khỏe và danh sách/chi tiết lịch hẹn MỘT lần khi vừa thanh toán xong.
   useEffect(() => {
     if (!paid) return;
     if (petId) {

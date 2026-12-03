@@ -56,7 +56,7 @@ function buildTimeline(appointment: Appointment): TimelineEntry[] {
     entries.push({
       id: 'cancelled',
       time: formatDateTime(appointment.cancelledAt),
-      title: status === AppointmentStatus.NO_SHOW ? 'Ghi nhận không đến' : 'Lịch hẹn đã huỷ',
+      title: status === AppointmentStatus.NO_SHOW ? 'Ghi nhận không đến' : 'Lịch hẹn đã hủy',
       description: (
         <>
           {appointment.cancelledBy?.fullName && (
@@ -185,7 +185,7 @@ export function MyAppointmentDetailPage() {
         {cancellable && (
           <Button variant="secondary" onClick={() => setCancelOpen(true)}>
             <Icon name="close" className="h-4 w-4" />
-            Huỷ lịch hẹn
+            Hủy lịch hẹn
           </Button>
         )}
         {MESSAGEABLE_APPOINTMENT_STATUSES.includes(status) && appointment.doctorId && (
@@ -211,7 +211,7 @@ export function MyAppointmentDetailPage() {
       {appointment.cancelledAt && (
         <Alert
           tone="danger"
-          title={status === AppointmentStatus.NO_SHOW ? 'Ghi nhận không đến' : 'Lịch hẹn đã huỷ'}
+          title={status === AppointmentStatus.NO_SHOW ? 'Ghi nhận không đến' : 'Lịch hẹn đã hủy'}
           className="mt-5"
         >
           {appointment.cancelReason ?? 'Không có lý do được ghi lại.'}

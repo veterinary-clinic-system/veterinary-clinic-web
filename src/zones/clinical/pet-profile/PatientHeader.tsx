@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Alert, Avatar, Badge, Button, Icon } from '@/components/basic';
 import { Pet } from '@/types/models';
 import { GENDER_LABEL_VI } from '@/utils/display';
+import { isDeletedPhone, maskDeletedPhone } from '@/utils/format';
 import { petAgeLabel } from '@/zones/owner/components/pet-display';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ImageUpload } from '@/components/ImageUpload';
@@ -51,13 +52,20 @@ export function PatientHeader({ pet }: { pet: Pet }) {
                   <Icon name="user" className="h-4 w-4" />
                   {pet.owner.fullName}
                 </Link>
-                <a
-                  href={`tel:${pet.owner.phone.replace(/\s/g, '')}`}
-                  className="inline-flex items-center gap-1.5 text-muted hover:text-foreground"
-                >
-                  <Icon name="phone" className="h-4 w-4" />
-                  {pet.owner.phone}
-                </a>
+                {isDeletedPhone(pet.owner.phone) ? (
+                  <span className="inline-flex items-center gap-1.5 italic text-muted">
+                    <Icon name="phone" className="h-4 w-4" />
+                    {maskDeletedPhone(pet.owner.phone)}
+                  </span>
+                ) : (
+                  <a
+                    href={`tel:${pet.owner.phone.replace(/\s/g, '')}`}
+                    className="inline-flex items-center gap-1.5 text-muted hover:text-foreground"
+                  >
+                    <Icon name="phone" className="h-4 w-4" />
+                    {pet.owner.phone}
+                  </a>
+                )}
               </p>
             )}
           </div>

@@ -22,7 +22,7 @@ import { AppointmentStatus } from '@/types/enums';
 import { Appointment } from '@/types/models';
 import { APPOINTMENT_STATUS_TONE } from '@/utils/appointment-status';
 import { getErrorMessage } from '@/utils/errors';
-import { formatDate, formatTime, isDeletedPhone } from '@/utils/format';
+import { formatDate, formatTime, isDeletedPhone, maskDeletedPhone } from '@/utils/format';
 import { APPOINTMENT_STATUS_LABEL_VI } from '@/utils/labels';
 import { displayPetName } from '@/utils/pet-name';
 import { MarkNoShowDialog } from '../appointments/MarkNoShowDialog';
@@ -107,80 +107,72 @@ export function AppointmentsListPage() {
     {
       key: 'startAt',
       header: 'Thời gian',
-      width: '160px',
-      minWidth: '140px',
       className: 'whitespace-nowrap',
       render: (appointment) => (
         <Link
           to={`/staff/appointments/${appointment.id}`}
           onClick={(event) => event.stopPropagation()}
-          className="tabular-nums hover:underline"
+          className="block tabular-nums hover:underline"
         >
-          <span className="font-medium text-foreground">{formatTime(appointment.startAt)}</span>{' '}
-          <span className="text-muted">{formatDate(appointment.startAt)}</span>
+          <span className="block font-medium text-foreground">{formatTime(appointment.startAt)}</span>
+          <span className="block text-xs text-muted">{formatDate(appointment.startAt)}</span>
         </Link>
       ),
     },
     {
       key: 'pet',
-      header: 'Thú cưng',
-      width: '200px',
-      minWidth: '160px',
-      className: 'whitespace-nowrap',
-      render: (appointment) => (
-        <span>
-          <span className="block font-medium text-foreground">
-            {appointment.pet ? displayPetName(appointment.pet.name) : 'Chưa có hồ sơ'}
-          </span>
-          <span className="block text-xs text-muted">{appointment.pet?.breed?.breedName}</span>
-        </span>
-      ),
-    },
-    {
-      key: 'phone',
-      header: 'SĐT chủ nuôi',
-      width: '140px',
-      minWidth: '120px',
-      hideBelow: 'md',
-      className: 'whitespace-nowrap',
+      header: 'Thú cưng / Chủ nuôi',
       render: (appointment) => {
         const phone = appointment.pet?.owner?.phone;
-        return phone && !isDeletedPhone(phone) ? (
-          <a
-            href={`tel:${phone.replace(/\s/g, '')}`}
-            onClick={(event) => event.stopPropagation()}
-            className="text-primary hover:underline tabular-nums"
-          >
-            {phone}
-          </a>
-        ) : (
-          <span className="text-muted">—</span>
+        const petTitle = appointment.pet ? displayPetName(appointment.pet.name) : 'Chưa có hồ sơ';
+        const breedName = appointment.pet?.breed?.breedName;
+        return (
+          <div className="max-w-[205px]">
+            <span className="block truncate font-medium text-foreground" title={breedName ? `${petTitle} (${breedName})` : petTitle}>
+              {petTitle}
+              {breedName ? <span className="font-normal text-muted"> · {breedName}</span> : null}
+            </span>
+            {phone ? (
+              isDeletedPhone(phone) ? (
+                <span className="block truncate text-xs italic text-muted">{maskDeletedPhone(phone)}</span>
+              ) : (
+                <a
+                  href={`tel:${phone.replace(/\s/g, '')}`}
+                  onClick={(event) => event.stopPropagation()}
+                  className="block truncate text-xs text-primary hover:underline tabular-nums"
+                >
+                  {phone}
+                </a>
+              )
+            ) : (
+              <span className="block text-xs text-muted">—</span>
+            )}
+          </div>
         );
       },
     },
     {
-      key: 'doctor',
-      header: 'Bác sĩ',
-      width: '180px',
-      minWidth: '150px',
-      hideBelow: 'lg',
-      className: 'whitespace-nowrap',
-      render: (appointment) => appointment.doctor?.fullName ?? <span className="text-muted">Chưa gán</span>,
-    },
-    {
       key: 'service',
-      header: 'Dịch vụ',
-      width: '180px',
-      minWidth: '150px',
-      hideBelow: 'lg',
-      className: 'whitespace-nowrap',
-      render: (appointment) => appointment.service?.item.itemName ?? '—',
+      header: 'Dịch vụ / Bác sĩ',
+      hideBelow: 'md',
+      render: (appointment) => {
+        const serviceName = appointment.service?.item.itemName ?? '—';
+        const doctorName = appointment.doctor?.fullName;
+        return (
+          <div className="max-w-[215px]">
+            <span className="block truncate font-medium text-foreground" title={serviceName}>
+              {serviceName}
+            </span>
+            <span className="block truncate text-xs text-muted" title={doctorName ?? undefined}>
+              {doctorName ?? 'Chưa gán bác sĩ'}
+            </span>
+          </div>
+        );
+      },
     },
     {
       key: 'payment',
       header: 'Thanh toán',
-      width: '170px',
-      minWidth: '150px',
       hideBelow: 'md',
       className: 'whitespace-nowrap',
       render: (appointment) => (
@@ -193,11 +185,9 @@ export function AppointmentsListPage() {
     {
       key: 'status',
       header: 'Trạng thái',
-      width: '180px',
-      minWidth: '160px',
       className: 'whitespace-nowrap',
       render: (appointment) => (
-        <span className="flex flex-wrap items-center gap-1.5 whitespace-nowrap">
+        <span className="flex flex-col items-start gap-1">
           <Badge variant={APPOINTMENT_STATUS_TONE[appointment.status] ?? 'neutral'}>
             {APPOINTMENT_STATUS_LABEL_VI[appointment.status]}
           </Badge>
@@ -223,7 +213,6 @@ export function AppointmentsListPage() {
       />
 
       <DataTable
-        minWidth="1050px"
         columns={columns}
         data={listQuery.data?.data ?? []}
         getRowId={(appointment) => appointment.id}
@@ -289,12 +278,12 @@ export function AppointmentsListPage() {
         }
         rowActions={(appointment) =>
           canMarkNoShow(appointment) ? (
-            <div className="flex flex-nowrap items-center justify-end gap-1.5">
+            <div className="flex flex-wrap items-center justify-end gap-1">
               {appointment.status === AppointmentStatus.PENDING && (
                 <Button
                   size="sm"
                   variant="secondary"
-                  className="whitespace-nowrap"
+                  className="whitespace-nowrap px-2 py-1"
                   loading={
                     confirmMutation.isPending && confirmMutation.variables === appointment.id
                   }
@@ -305,7 +294,7 @@ export function AppointmentsListPage() {
               )}
               <Button
                 size="sm"
-                className="whitespace-nowrap"
+                className="whitespace-nowrap px-2 py-1"
                 loading={
                   checkInMutation.isPending && checkInMutation.variables === appointment.id
                 }
@@ -316,7 +305,7 @@ export function AppointmentsListPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="whitespace-nowrap"
+                className="whitespace-nowrap px-2 py-1"
                 onClick={() => setNoShowTarget(appointment)}
               >
                 Không đến

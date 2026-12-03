@@ -6,7 +6,7 @@ import { vaccinationsApi } from '@/api/vaccinations.api';
 import { Select, Table, usePagination } from '@/components/basic';
 import type { Column } from '@/components/basic';
 import { VaccinationDueRow } from '@/types/models';
-import { formatDate } from '@/utils/format';
+import { formatDate, isDeletedPhone, maskDeletedPhone } from '@/utils/format';
 import { vaccinationDueClasses } from '@/utils/labels';
 
 const DAY_OPTIONS = [7, 14, 30, 60, 90];
@@ -73,9 +73,13 @@ export function VaccinationDuePage() {
           >
             {row.ownerName}
           </Link>
-          <a href={`tel:${row.ownerPhone}`} className="text-xs text-muted hover:underline tabular-nums">
-            {row.ownerPhone}
-          </a>
+          {isDeletedPhone(row.ownerPhone) ? (
+            <span className="text-xs italic text-muted">{maskDeletedPhone(row.ownerPhone)}</span>
+          ) : (
+            <a href={`tel:${row.ownerPhone}`} className="text-xs text-muted hover:underline tabular-nums">
+              {row.ownerPhone}
+            </a>
+          )}
         </div>
       ),
     },

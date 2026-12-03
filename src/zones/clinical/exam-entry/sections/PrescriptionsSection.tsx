@@ -182,7 +182,7 @@ export function PrescriptionsSection({
                   }))}
                 />
                 <Input
-                  placeholder="Hướng dẫn (tuỳ chọn)"
+                  placeholder="Hướng dẫn (tùy chọn)"
                   value={line.instructions}
                   onChange={(e) => updateLine(index, { instructions: e.target.value })}
                 />

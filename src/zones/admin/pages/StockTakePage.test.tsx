@@ -227,6 +227,9 @@ describe('StockTakePage live counting, atomic confirm & null item safety (FIX-17
     await waitFor(() => {
       expect(getOneMock).toHaveBeenCalledTimes(2);
     });
-    expect(await screen.findByText(/Phiếu đã đã xác nhận|chỉ xem, không sửa được nữa/i)).toBeTruthy();
+    expect(
+      await screen.findByText(/Phiếu đã xác nhận — chỉ xem, không sửa được nữa/i),
+    ).toBeTruthy();
+    expect(screen.queryByText(/đã đã/i)).toBeNull();
   });
 });

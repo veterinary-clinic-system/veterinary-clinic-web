@@ -5,7 +5,7 @@ import { employeesApi } from '@/api/employees.api';
 import { Badge, Button, DatePicker, Modal, Select, Table } from '@/components/basic';
 import type { Column } from '@/components/basic';
 import { AUDIT_ACTION_LABEL_VI, AUDIT_ENTITY_LABEL_VI } from '@/types/enums';
-import { formatDateTime } from '@/utils/format';
+import { formatDateTime, maskDeletedPhone } from '@/utils/format';
 
 const LIMIT = 20;
 
@@ -151,7 +151,7 @@ export function AuditLogsPage() {
               .filter((employee) => employee.userId)
               .map((employee) => ({
                 value: employee.userId as string,
-                label: `${employee.fullName} (${employee.phone})`,
+                label: `${employee.fullName} (${maskDeletedPhone(employee.phone)})`,
               })),
           ]}
         />

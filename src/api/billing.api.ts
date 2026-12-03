@@ -94,6 +94,21 @@ export interface SepayTicketStatus {
   paidAt: string | null;
 }
 
+export interface PublicSepayTicket {
+  status: PaymentStatus | 'COMPLETED' | 'EXPIRED' | 'CANCELLED';
+  paidAt: string | null;
+  paymentId?: string;
+  invoiceCode?: string;
+  amount?: number;
+  qrImageUrl?: string | null;
+  transferContent?: string | null;
+  accountNumber?: string | null;
+  bankCode?: string | null;
+  bankName?: string | null;
+  branchName?: string | null;
+  expiresAt?: string | null;
+}
+
 export const sepayApi = {
   createQr: (invoiceId: string, amount?: number) =>
     apiClient
@@ -103,14 +118,14 @@ export const sepayApi = {
       .then((r) => r.data),
   ticket: (paymentId: string) =>
     apiClient.get<SepayTicketStatus>(`/billing/sepay/tickets/${paymentId}`).then((r) => r.data),
-  /** Chủ nuôi tự tạo mã VietQR cho hoá đơn của chính mình (POST /billing/sepay/mine/...). */
+  /** Chủ nuôi tự tạo mã VietQR cho hóa đơn của chính mình (POST /billing/sepay/mine/...). */
   createQrForOwner: (invoiceId: string) =>
     apiClient
       .post<SepayQrTicket>(`/billing/sepay/mine/invoices/${invoiceId}/qr`)
       .then((r) => r.data),
   publicTicket: (paymentId: string) =>
     apiClient
-      .get<SepayTicketStatus>(`/billing/sepay/public/tickets/${paymentId}`)
+      .get<PublicSepayTicket>(`/billing/sepay/public/tickets/${paymentId}`)
       .then((r) => r.data),
   cancelTicket: (paymentId: string) => apiClient.delete(`/billing/sepay/tickets/${paymentId}`),
   pendingReconciliations: () =>

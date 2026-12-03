@@ -23,7 +23,7 @@ import { Avatar, Button, Icon, Skeleton, cn, useToast } from '@/components/basic
 import { QueryErrorState } from '@/components/QueryErrorState';
 import { useCall } from '@/components/calls/call-context';
 import { getErrorMessage } from '@/utils/errors';
-import { toVnDateKey } from '@/utils/format';
+import { maskDeletedPhone, toVnDateKey } from '@/utils/format';
 import { appendMessageToCache } from './messaging-shared';
 import { formatDayDivider, formatMessageTime } from './messaging-format';
 
@@ -339,7 +339,7 @@ export function MessageThread({ conversation, myUserId, viewer, basePath }: Mess
           <p className="truncate text-xs text-muted">
             {viewer === 'owner'
               ? 'Bác sĩ thú y'
-              : `Chủ thú cưng${peer.phone ? ` · ${peer.phone}` : ''}`}
+              : `Chủ thú cưng${peer.phone ? ` · ${maskDeletedPhone(peer.phone)}` : ''}`}
           </p>
         </div>
         {call && (

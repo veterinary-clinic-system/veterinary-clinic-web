@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { isAxiosError } from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -11,6 +11,7 @@ import {
   CardBody,
   CardHeader,
   CardTitle,
+  DatePicker,
   Input,
   Modal,
   Skeleton,
@@ -107,12 +108,18 @@ function ProfileCard({ profile }: { profile: OwnerProfile }) {
               pattern: { value: /^\S+@\S+\.\S+$/, message: 'Email không đúng định dạng' },
             })}
           />
-          <Input
-            label="Ngày sinh"
-            type="date"
-            max={today()}
-            error={form.formState.errors.dateOfBirth?.message}
-            {...form.register('dateOfBirth')}
+          <Controller
+            control={form.control}
+            name="dateOfBirth"
+            render={({ field }) => (
+              <DatePicker
+                label="Ngày sinh"
+                max={today()}
+                value={field.value}
+                onChange={(value) => field.onChange(value ?? '')}
+                error={form.formState.errors.dateOfBirth?.message}
+              />
+            )}
           />
           <Input label="Địa chỉ" autoComplete="street-address" {...form.register('address')} />
           {mutation.isError && (
@@ -222,30 +229,30 @@ function DeleteAccountCard() {
   return (
     <Card as="section">
       <CardHeader>
-        <CardTitle as="h2">Xoá tài khoản</CardTitle>
+        <CardTitle as="h2">Xóa tài khoản</CardTitle>
       </CardHeader>
       <CardBody className="space-y-4">
         <p className="text-sm text-muted">
-          Họ tên, số điện thoại, email, địa chỉ và mật khẩu của bạn sẽ bị xoá; bạn bị đăng xuất khỏi
-          mọi thiết bị. Hồ sơ khám, đơn thuốc và hoá đơn của các bé vẫn được phòng khám lưu giữ theo
+          Họ tên, số điện thoại, email, địa chỉ và mật khẩu của bạn sẽ bị xóa; bạn bị đăng xuất khỏi
+          mọi thiết bị. Hồ sơ khám, đơn thuốc và hóa đơn của các bé vẫn được phòng khám lưu giữ theo
           quy định nhưng không còn gắn với thông tin của bạn. Thao tác này không hoàn tác được.{' '}
           <Link to="/privacy" className="font-medium text-primary hover:underline">
             Xem chính sách quyền riêng tư
           </Link>
         </p>
         <Button variant="destructive" onClick={() => setOpen(true)}>
-          Xoá tài khoản
+          Xóa tài khoản
         </Button>
       </CardBody>
 
       <Modal
         open={open}
         onClose={() => !mutation.isPending && setOpen(false)}
-        title="Xoá vĩnh viễn tài khoản?"
+        title="Xóa vĩnh viễn tài khoản?"
         footer={
           <>
             <Button variant="ghost" onClick={() => setOpen(false)} disabled={mutation.isPending}>
-              Huỷ
+              Hủy
             </Button>
             <Button
               variant="destructive"
@@ -253,14 +260,14 @@ function DeleteAccountCard() {
               disabled={!password}
               onClick={() => mutation.mutate()}
             >
-              Xoá tài khoản
+              Xóa tài khoản
             </Button>
           </>
         }
       >
         <div className="space-y-4">
           <p className="text-sm text-foreground">
-            Nhập mật khẩu để xác nhận. Lịch hẹn chưa khám phải được huỷ trước.
+            Nhập mật khẩu để xác nhận. Lịch hẹn chưa khám phải được hủy trước.
           </p>
           <Input
             label="Mật khẩu"
@@ -271,7 +278,7 @@ function DeleteAccountCard() {
           />
           {mutation.isError && (
             <Alert tone="danger">
-              {getErrorMessage(mutation.error, 'Không xoá được tài khoản.')}
+              {getErrorMessage(mutation.error, 'Không xóa được tài khoản.')}
             </Alert>
           )}
         </div>

@@ -46,7 +46,7 @@ export function ShiftsPanel({ doctorId }: { doctorId: string }) {
   const deleteMutation = useMutation({
     mutationFn: (shiftId: string) => doctorsApi.deleteShift(shiftId),
     onSuccess: () => {
-      toast.show('Đã xoá ca làm việc.', 'success');
+      toast.show('Đã xóa ca làm việc.', 'success');
       setDeleting(null);
       void queryClient.invalidateQueries({ queryKey: ['doctor-shifts', doctorId] });
     },
@@ -125,7 +125,7 @@ export function ShiftsPanel({ doctorId }: { doctorId: string }) {
                 </span>
                 <Button variant="ghost" size="sm" onClick={() => setDeleting(shift)}>
                   <Icon name="trash" className="h-4 w-4" />
-                  Xoá
+                  Xóa
                 </Button>
               </li>
             ))}
@@ -137,13 +137,13 @@ export function ShiftsPanel({ doctorId }: { doctorId: string }) {
         open={deleting !== null}
         onCancel={() => setDeleting(null)}
         onConfirm={() => deleting && deleteMutation.mutate(deleting.id)}
-        title="Xoá ca làm việc?"
+        title="Xóa ca làm việc?"
         description={
           deleting
             ? `${weekdayLabel(deleting.dayOfWeek)} ${deleting.startTime} – ${deleting.endTime}. Khách sẽ không đặt được lịch với bác sĩ trong khung giờ này nữa.`
             : ''
         }
-        confirmLabel="Xoá ca"
+        confirmLabel="Xóa ca"
         destructive
         loading={deleteMutation.isPending}
       />

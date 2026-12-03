@@ -59,9 +59,7 @@ export function BillingListPage() {
   const columns: DataColumn<Invoice>[] = [
     {
       key: 'invoiceCode',
-      header: 'Mã hoá đơn',
-      width: '150px',
-      minWidth: '130px',
+      header: 'Mã hóa đơn',
       className: 'whitespace-nowrap',
       render: (invoice) => (
         <Link
@@ -76,16 +74,12 @@ export function BillingListPage() {
     {
       key: 'customer',
       header: 'Khách hàng',
-      width: '220px',
-      minWidth: '180px',
-      className: 'whitespace-nowrap font-medium text-foreground',
+      className: 'max-w-[210px] truncate font-medium text-foreground',
       render: (invoice) => invoice.customer?.fullName ?? 'Khách vãng lai',
     },
     {
       key: 'source',
       header: 'Nguồn',
-      width: '130px',
-      minWidth: '110px',
       hideBelow: 'md',
       className: 'whitespace-nowrap text-muted',
       render: (invoice) => INVOICE_SOURCE_LABEL_VI[invoice.source],
@@ -93,8 +87,6 @@ export function BillingListPage() {
     {
       key: 'paidAt',
       header: 'Thanh toán lúc',
-      width: '170px',
-      minWidth: '150px',
       hideBelow: 'lg',
       className: 'whitespace-nowrap tabular-nums text-muted',
       render: (invoice) => (invoice.paidAt ? formatDateTime(invoice.paidAt) : '—'),
@@ -102,8 +94,6 @@ export function BillingListPage() {
     {
       key: 'totalAmount',
       header: 'Thành tiền',
-      width: '150px',
-      minWidth: '130px',
       align: 'right',
       className: 'whitespace-nowrap font-semibold',
       render: (invoice) => (
@@ -113,8 +103,6 @@ export function BillingListPage() {
     {
       key: 'paymentMethod',
       header: 'Phương thức',
-      width: '140px',
-      minWidth: '120px',
       hideBelow: 'md',
       className: 'whitespace-nowrap text-muted',
       render: (invoice) =>
@@ -123,8 +111,6 @@ export function BillingListPage() {
     {
       key: 'status',
       header: 'Trạng thái',
-      width: '150px',
-      minWidth: '130px',
       className: 'whitespace-nowrap',
       render: (invoice) => (
         <StatusBadge variant={INVOICE_STATUS_VARIANT[invoice.status]}>
@@ -137,8 +123,8 @@ export function BillingListPage() {
   return (
     <div className="flex flex-col gap-stack">
       <PageHeader
-        title="Hoá đơn"
-        description="Hoá đơn đã lập tại quầy và từ phiếu khám, lọc theo chi nhánh và tình trạng thanh toán."
+        title="Hóa đơn"
+        description="Hóa đơn đã lập tại quầy và từ phiếu khám, lọc theo chi nhánh và tình trạng thanh toán."
         actions={
           <Link to="/staff/pos">
             <Button>
@@ -150,7 +136,6 @@ export function BillingListPage() {
       />
 
       <DataTable
-        minWidth="1050px"
         columns={columns}
         data={listQuery.data?.data ?? []}
         getRowId={(invoice) => invoice.id}
@@ -162,8 +147,8 @@ export function BillingListPage() {
         total={listQuery.data?.total}
         onPageChange={setPage}
         onRowClick={(invoice) => navigate(`/staff/billing/${invoice.id}`)}
-        emptyTitle="Không có hoá đơn nào khớp bộ lọc"
-        emptyDescription="Thử bỏ bớt điều kiện lọc, hoặc lập hoá đơn mới từ màn hình bán hàng."
+        emptyTitle="Không có hóa đơn nào khớp bộ lọc"
+        emptyDescription="Thử bỏ bớt điều kiện lọc, hoặc lập hóa đơn mới từ màn hình bán hàng."
         emptyAction={
           <Link to="/staff/pos">
             <Button variant="secondary">Mở màn hình bán hàng</Button>

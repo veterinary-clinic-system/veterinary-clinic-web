@@ -22,10 +22,22 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   ghost: 'bg-transparent text-foreground hover:bg-surface-muted focus-visible:ring-primary',
 };
 
-const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'min-h-9 gap-1.5 px-3 py-1.5 text-base',
-  md: 'min-h-10 gap-2 px-4 py-2 text-base',
-  lg: 'min-h-12 gap-2 px-6 py-2.5 text-base',
+const SIZE_BASE_CLASSES: Record<ButtonSize, string> = {
+  sm: 'min-h-9 gap-1.5 text-base',
+  md: 'min-h-10 gap-2 text-base',
+  lg: 'min-h-12 gap-2 text-base',
+};
+
+const SIZE_PX_CLASSES: Record<ButtonSize, string> = {
+  sm: 'px-3',
+  md: 'px-4',
+  lg: 'px-6',
+};
+
+const SIZE_PY_CLASSES: Record<ButtonSize, string> = {
+  sm: 'py-1.5',
+  md: 'py-2',
+  lg: 'py-2.5',
 };
 
 const SPINNER_SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -51,6 +63,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   { variant = 'primary', size = 'md', loading = false, fullWidth = false, disabled, type = 'button', className, children, ...rest },
   ref,
 ) {
+  const hasCustomPx = typeof className === 'string' && /(?:^|\s)(?:[a-z0-9-]+:)*!?px-/.test(className);
+  const hasCustomPy = typeof className === 'string' && /(?:^|\s)(?:[a-z0-9-]+:)*!?py-/.test(className);
+
   return (
     <button
       ref={ref}
@@ -60,7 +75,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         'focus-visible:outline-none focus-visible:ring-2',
         'disabled:cursor-not-allowed disabled:opacity-60',
         VARIANT_CLASSES[variant],
-        SIZE_CLASSES[size],
+        SIZE_BASE_CLASSES[size],
+        !hasCustomPx && SIZE_PX_CLASSES[size],
+        !hasCustomPy && SIZE_PY_CLASSES[size],
         fullWidth && 'w-full',
         className,
       )}

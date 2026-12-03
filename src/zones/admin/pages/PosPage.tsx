@@ -289,27 +289,55 @@ export function PosPage() {
 
           <dl className="flex flex-col gap-1 border-t border-border pt-3 text-sm">
             <Row label="Tạm tính" value={formatCurrency(view?.subtotal ?? 0)} />
-            <div className="flex items-center justify-between">
-              <dt className="text-muted">Giảm giá</dt>
+            <div className="flex items-center justify-between gap-2">
+              <dt className="text-muted">Giảm giá (₫)</dt>
               <dd>
-                <input
-                  type="number"
-                  min={0}
-                  defaultValue={view?.discountAmount ?? 0}
-                  key={`discount-${cartId}-${view?.discountAmount ?? 0}`}
-                  disabled={!cartId || lines.length === 0}
-                  onKeyDown={(e) => {
-                    if (e.key !== 'Enter') return;
-                    e.preventDefault();
-                    setDiscount.mutate(Number((e.target as HTMLInputElement).value));
-                  }}
-                  onBlur={(e) => {
-                    const next = Number(e.target.value);
-                    if (next !== (view?.discountAmount ?? 0)) setDiscount.mutate(next);
-                  }}
-                  className="w-28 rounded border border-border bg-surface px-2 py-1 text-right text-sm tabular-nums"
-                  aria-label="Giảm giá"
-                />
+                <div className="relative flex items-center">
+                  <input
+                    type="number"
+                    min={0}
+                    max={view?.subtotal ?? 0}
+                    step={1000}
+                    defaultValue={view?.discountAmount ?? 0}
+                    key={`discount-${cartId}-${view?.discountAmount ?? 0}-${view?.subtotal ?? 0}`}
+                    disabled={!cartId || lines.length === 0}
+                    title={
+                      !cartId || lines.length === 0
+                        ? 'Thêm sản phẩm vào giỏ để nhập giảm giá'
+                        : undefined
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Enter') return;
+                      e.preventDefault();
+                      const input = e.currentTarget;
+                      const subtotal = view?.subtotal ?? 0;
+                      const parsed = Number(input.value);
+                      const clamped = Number.isFinite(parsed)
+                        ? Math.max(0, Math.min(subtotal, Math.floor(parsed)))
+                        : (view?.discountAmount ?? 0);
+                      input.value = String(clamped);
+                      if (clamped !== (view?.discountAmount ?? 0)) setDiscount.mutate(clamped);
+                    }}
+                    onBlur={(e) => {
+                      const input = e.currentTarget;
+                      const subtotal = view?.subtotal ?? 0;
+                      const parsed = Number(input.value);
+                      const clamped = Number.isFinite(parsed)
+                        ? Math.max(0, Math.min(subtotal, Math.floor(parsed)))
+                        : (view?.discountAmount ?? 0);
+                      input.value = String(clamped);
+                      if (clamped !== (view?.discountAmount ?? 0)) setDiscount.mutate(clamped);
+                    }}
+                    className="w-32 rounded border border-border bg-surface py-1 pl-2 pr-6 text-right text-sm tabular-nums disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-muted disabled:opacity-70"
+                    aria-label="Giảm giá (đồng)"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-2 text-xs text-muted"
+                  >
+                    ₫
+                  </span>
+                </div>
               </dd>
             </div>
             <div className="flex items-center justify-between border-t border-border pt-2 text-base font-semibold">
@@ -397,7 +425,7 @@ function ProductGrid({
     return (
       <EmptyState
         title="Không tìm thấy mặt hàng nào"
-        description="Thử từ khoá khác, hoặc kiểm tra xem mặt hàng đã có tồn tại chi nhánh này chưa."
+        description="Thử từ khóa khác, hoặc kiểm tra xem mặt hàng đã có tồn tại chi nhánh này chưa."
       />
     );
   }
@@ -406,28 +434,45 @@ function ProductGrid({
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
       {products.map((product) => {
         const outOfStock = product.availableQuantity <= 0;
+        const skuText = product.sku ?? product.code;
         return (
           <button
             key={product.itemId}
             type="button"
             disabled={outOfStock}
             onClick={() => onPick(product)}
-            className={`flex flex-col gap-1 rounded border border-border bg-surface p-3 text-left transition hover:border-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-border`}
+            className="flex h-full min-w-0 flex-col gap-1.5 overflow-hidden rounded-lg border border-border bg-surface p-3 text-left transition hover:border-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-border"
           >
-            <img src={product.imageUrl} alt="" className="mb-1 h-24 w-full rounded object-cover" />
-            <span className="line-clamp-2 min-h-[2.5rem] text-sm font-medium">
+            <img
+              src={product.imageUrl}
+              alt=""
+              className="mb-1 h-24 w-full shrink-0 rounded object-cover"
+            />
+            <span
+              title={product.itemName}
+              className="line-clamp-2 min-h-[2.75rem] w-full text-sm font-medium leading-snug [overflow-wrap:anywhere]"
+            >
               {product.itemName}
             </span>
-            <span className="font-mono text-base text-muted">{product.sku ?? product.code}</span>
-            <span className="text-sm font-semibold">{formatCurrency(product.unitPrice)}</span>
-            {outOfStock ? (
-              <Badge variant="destructive">Hết hàng</Badge>
-            ) : (
-              <span className="text-xs text-muted">
-                Còn {product.availableQuantity}
-                {product.unit ? ` ${product.unit}` : ''}
+            <span
+              title={skuText}
+              className="w-full truncate font-mono text-xs text-muted"
+            >
+              {skuText}
+            </span>
+            <div className="mt-auto flex flex-col items-start gap-1 pt-1">
+              <span className="text-sm font-semibold tabular-nums">
+                {formatCurrency(product.unitPrice)}
               </span>
-            )}
+              {outOfStock ? (
+                <Badge variant="destructive">Hết hàng</Badge>
+              ) : (
+                <span className="text-xs text-muted">
+                  Còn {product.availableQuantity}
+                  {product.unit ? ` ${product.unit}` : ''}
+                </span>
+              )}
+            </div>
           </button>
         );
       })}

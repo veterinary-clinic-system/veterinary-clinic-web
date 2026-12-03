@@ -7,7 +7,7 @@ import {
   EmployeeListParams,
   employeesApi,
 } from '@/api/employees.api';
-import { Badge, Button, Input, Modal, Select, Table, useToast } from '@/components/basic';
+import { Badge, Button, DatePicker, Input, Modal, Select, Table, useToast } from '@/components/basic';
 import type { Column, SortOrder } from '@/components/basic';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { DEFAULT_STAFF_IMAGE } from '@/utils/media-assets';
@@ -18,7 +18,7 @@ import {
   BRANCH_SCOPED_ROLES,
 } from '@/types/enums';
 import { getErrorMessage } from '@/utils/errors';
-import { formatDate } from '@/utils/format';
+import { formatDate, isDeletedPhone, maskDeletedPhone } from '@/utils/format';
 import { ROLE_LABEL_VI } from '@/utils/labels';
 import { ImageUpload } from '@/components/ImageUpload';
 
@@ -175,64 +175,64 @@ export function EmployeesPage() {
       key: 'employeeCode',
       header: 'Mã NV',
       sortable: true,
-      width: '110px',
       className: 'whitespace-nowrap font-mono text-xs text-muted',
     },
     {
       key: 'fullName',
-      header: 'Họ tên',
+      header: 'Họ tên / Chức danh',
       sortable: true,
-      minWidth: '220px',
-      className: 'whitespace-nowrap',
       render: (row) => (
-        <span className="flex items-center gap-2.5 font-medium text-foreground">
+        <span className="flex max-w-[220px] min-w-0 items-center gap-2">
           <img src={row.avatarUrl} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" />
-          <span className="whitespace-nowrap">{row.fullName}</span>
+          <span className="min-w-0">
+            <span className="block truncate font-medium text-foreground" title={row.fullName}>
+              {row.fullName}
+            </span>
+            {row.position && (
+              <span className="block truncate text-xs text-muted" title={row.position}>
+                {row.position}
+              </span>
+            )}
+          </span>
         </span>
       ),
     },
     {
       key: 'phone',
       header: 'Số điện thoại',
-      width: '135px',
       className: 'whitespace-nowrap font-mono text-sm tabular-nums',
-      render: (row) => (
-        <a href={`tel:${row.phone}`} className="hover:text-primary hover:underline">
-          {row.phone}
-        </a>
-      ),
-    },
-    {
-      key: 'position',
-      header: 'Chức danh',
-      width: '130px',
-      className: 'whitespace-nowrap text-muted',
-      render: (row) => row.position ?? '—',
-    },
-    {
-      key: 'branch',
-      header: 'Chi nhánh',
-      minWidth: '150px',
-      className: 'whitespace-nowrap text-muted',
-      render: (row) => row.branch?.branchName ?? '—',
-    },
-    {
-      key: 'account',
-      header: 'Tài khoản',
-      width: '130px',
-      className: 'whitespace-nowrap',
       render: (row) =>
-        row.user ? (
-          <Badge variant="default">{ROLE_LABEL_VI[row.user.role]}</Badge>
+        isDeletedPhone(row.phone) ? (
+          <span className="font-sans text-xs italic text-muted">{maskDeletedPhone(row.phone)}</span>
         ) : (
-          <span className="text-muted text-xs">Không có</span>
+          <a href={`tel:${row.phone}`} className="hover:text-primary hover:underline">
+            {row.phone}
+          </a>
         ),
+    },
+    {
+      key: 'accountBranch',
+      header: 'Tài khoản / Chi nhánh',
+      render: (row) => (
+        <div className="flex max-w-[205px] min-w-0 flex-col items-start gap-0.5">
+          {row.user ? (
+            <Badge variant="default">{ROLE_LABEL_VI[row.user.role]}</Badge>
+          ) : (
+            <span className="text-xs text-muted">Không có tài khoản</span>
+          )}
+          <span
+            className="block max-w-full truncate text-xs text-muted"
+            title={row.branch?.branchName ?? undefined}
+          >
+            {row.branch?.branchName ?? '—'}
+          </span>
+        </div>
+      ),
     },
     {
       key: 'hireDate',
       header: 'Ngày vào làm',
       sortable: true,
-      width: '120px',
       className: 'whitespace-nowrap tabular-nums text-muted',
       render: (row) => (row.hireDate ? formatDate(row.hireDate) : '—'),
     },
@@ -240,7 +240,6 @@ export function EmployeesPage() {
       key: 'status',
       header: 'Trạng thái',
       sortable: true,
-      width: '130px',
       align: 'center',
       className: 'whitespace-nowrap text-center',
       render: (row) => (
@@ -250,11 +249,10 @@ export function EmployeesPage() {
     {
       key: 'actions',
       header: '',
-      width: '80px',
       align: 'right',
       className: 'whitespace-nowrap text-right',
       render: (row) => (
-        <Button size="sm" variant="secondary" onClick={() => openEdit(row)}>
+        <Button size="sm" variant="secondary" className="px-2 py-1" onClick={() => openEdit(row)}>
           Sửa
         </Button>
       ),
@@ -312,7 +310,6 @@ export function EmployeesPage() {
       </div>
 
       <Table
-        minWidth="1050px"
         columns={columns}
         data={data?.data ?? []}
         getRowId={(row) => row.id}
@@ -397,11 +394,10 @@ export function EmployeesPage() {
               ]}
               error={needsBranch && !form.branchId ? 'Vai trò này bắt buộc phải có chi nhánh' : undefined}
             />
-            <Input
+            <DatePicker
               label="Ngày vào làm"
-              type="date"
               value={form.hireDate}
-              onChange={(e) => setForm({ ...form, hireDate: e.target.value })}
+              onChange={(value) => setForm({ ...form, hireDate: value ?? '' })}
             />
             <Select
               label="Trạng thái"

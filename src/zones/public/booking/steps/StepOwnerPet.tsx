@@ -1,4 +1,4 @@
-import { Input, Select } from '@/components/basic';
+import { DatePicker, Input, Select } from '@/components/basic';
 import { Gender } from '@/types/enums';
 import { GENDER_LABEL_VI } from '@/utils/display';
 import { todayLocalIso } from '@/utils/format';
@@ -208,13 +208,12 @@ function NewPetFields({ pet, errors }: { pet: BookingForm['pet']; errors: Step5E
         className="w-full"
       />
 
-      <Input
-        type="date"
+      <DatePicker
         label="Ngày sinh"
         max={todayLocalIso()}
         value={newPet.birthDate}
         error={newPetErrors.birthDate}
-        onChange={(e) => updateNewPet({ birthDate: e.target.value })}
+        onChange={(value) => updateNewPet({ birthDate: value ?? '' })}
         className="w-full"
       />
     </div>

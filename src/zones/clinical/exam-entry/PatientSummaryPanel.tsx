@@ -15,6 +15,7 @@ import {
 import { Appointment } from '@/types/models';
 import { COMMON_SYMPTOM_LABEL_VI } from '@/types/enums';
 import { GENDER_LABEL_VI } from '@/utils/display';
+import { isDeletedPhone, maskDeletedPhone } from '@/utils/format';
 import { petAgeLabel } from '@/zones/owner/components/pet-display';
 
 export function PatientSummaryPanel({ appointment }: { appointment: Appointment }) {
@@ -58,19 +59,31 @@ export function PatientSummaryPanel({ appointment }: { appointment: Appointment 
                     label: 'Cân nặng',
                     value: pet.weight != null ? `${pet.weight} kg` : null,
                   },
-                  { label: 'Chủ nuôi', value: pet.owner?.fullName },
+                  {
+                    label: 'Chủ nuôi',
+                    value: pet.owner?.fullName ? (
+                      <span className="break-words">{pet.owner.fullName}</span>
+                    ) : null,
+                    wide: true,
+                  },
                 ]}
               />
 
-              {pet.owner?.phone && (
-                <a
-                  href={`tel:${pet.owner.phone.replace(/\s/g, '')}`}
-                  className="mt-3 inline-flex items-center gap-1.5 text-data text-primary hover:underline"
-                >
-                  <Icon name="phone" className="h-4 w-4" />
-                  {pet.owner.phone}
-                </a>
-              )}
+              {pet.owner?.phone &&
+                (isDeletedPhone(pet.owner.phone) ? (
+                  <span className="mt-3 inline-flex items-center gap-1.5 text-data italic text-muted">
+                    <Icon name="phone" className="h-4 w-4 shrink-0" />
+                    {maskDeletedPhone(pet.owner.phone)}
+                  </span>
+                ) : (
+                  <a
+                    href={`tel:${pet.owner.phone.replace(/\s/g, '')}`}
+                    className="mt-3 inline-flex items-center gap-1.5 text-data text-primary hover:underline"
+                  >
+                    <Icon name="phone" className="h-4 w-4 shrink-0" />
+                    {pet.owner.phone}
+                  </a>
+                ))}
             </>
           ) : (
             <p className="text-data text-muted">Không tải được hồ sơ thú cưng.</p>

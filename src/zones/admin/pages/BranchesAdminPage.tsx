@@ -63,14 +63,15 @@ export function BranchesAdminPage() {
     {
       key: 'branchName',
       header: 'Chi nhánh',
-      width: '220px',
-      minWidth: '180px',
-      className: 'whitespace-nowrap',
       render: (branch) => (
-        <div className="flex flex-col">
-          <span className="font-semibold text-foreground">{branch.branchName}</span>
+        <div className="flex max-w-[185px] flex-col">
+          <span title={branch.branchName} className="break-words font-semibold text-foreground">
+            {branch.branchName}
+          </span>
           {branch.description && (
-            <span className="text-xs text-muted">{branch.description}</span>
+            <span title={branch.description} className="truncate text-xs text-muted">
+              {branch.description}
+            </span>
           )}
         </div>
       ),
@@ -78,22 +79,21 @@ export function BranchesAdminPage() {
     {
       key: 'phone',
       header: 'Điện thoại',
-      width: '140px',
-      minWidth: '120px',
       className: 'whitespace-nowrap tabular-nums text-muted',
     },
     {
       key: 'address',
       header: 'Địa chỉ',
-      width: '250px',
-      minWidth: '200px',
       hideBelow: 'md',
+      render: (branch) => (
+        <span title={branch.address} className="block max-w-[200px] break-words line-clamp-2 text-muted">
+          {branch.address}
+        </span>
+      ),
     },
     {
       key: 'openingHours',
       header: 'Giờ mở cửa',
-      width: '220px',
-      minWidth: '200px',
       hideBelow: 'lg',
       render: (branch) => {
         const groups = groupOpeningHours(branch.openingHours ?? []);
@@ -101,9 +101,9 @@ export function BranchesAdminPage() {
           return <span className="text-muted">Chưa đặt giờ</span>;
         }
         return (
-          <ul className="flex flex-col">
+          <ul className="flex max-w-[190px] flex-col">
             {groups.map((group) => (
-              <li key={group.days} className="whitespace-nowrap text-xs">
+              <li key={group.days} className="text-xs leading-snug">
                 <span className="text-muted">{group.days}:</span> {group.time}
               </li>
             ))}
@@ -114,8 +114,6 @@ export function BranchesAdminPage() {
     {
       key: 'active',
       header: 'Trạng thái',
-      width: '160px',
-      minWidth: '140px',
       className: 'whitespace-nowrap',
       render: (branch) => (
         <StatusBadge variant={branch.active ? 'success' : 'destructive'}>
@@ -133,7 +131,6 @@ export function BranchesAdminPage() {
       />
 
       <DataTable
-        minWidth="1050px"
         columns={columns}
         data={pageItems}
         getRowId={(branch) => branch.id}
@@ -145,12 +142,12 @@ export function BranchesAdminPage() {
         total={filtered.length}
         onPageChange={setPage}
         rowActions={(branch) => (
-          <div className="flex justify-end gap-1">
-            <Button variant="ghost" size="sm" onClick={() => openEdit(branch)}>
+          <div className="flex flex-wrap justify-end gap-1">
+            <Button variant="ghost" size="sm" className="whitespace-nowrap px-2 py-1" onClick={() => openEdit(branch)}>
               <Icon name="edit" className="h-4 w-4" />
               Sửa
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => setHoursBranch(branch)}>
+            <Button variant="ghost" size="sm" className="whitespace-nowrap px-2 py-1" onClick={() => setHoursBranch(branch)}>
               <Icon name="clock" className="h-4 w-4" />
               Giờ mở cửa
             </Button>

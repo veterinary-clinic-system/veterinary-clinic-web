@@ -83,7 +83,7 @@ const WELCOME_MESSAGE: DisplayMessage = {
   role: 'assistant',
   content:
     'Xin chào! Em là **Trợ lý AI VetCare**.\n\n' +
-    '1. **Đánh giá sơ bộ sức khoẻ**: mô tả triệu chứng, hoặc gửi ảnh/video của bé.\n' +
+    '1. **Đánh giá sơ bộ sức khỏe**: mô tả triệu chứng, hoặc gửi ảnh/video của bé.\n' +
     '2. **Đặt lịch khám tự động**: em sẽ hỏi những thông tin còn thiếu rồi đặt lịch ngay.\n' +
     '3. **Lịch tiêm phòng, lịch tái khám**: tra cứu khi bạn đã đăng nhập.\n\n' +
     'Xác nhận lịch hẹn, nhắc lịch tiêm và nhắc tái khám được gửi qua **Zalo** và **Gmail**.',
@@ -451,7 +451,7 @@ export function ChatPage() {
           </span>
           <div className="min-w-0">
             <h1 className="truncate text-lg font-bold tracking-tight text-foreground sm:text-xl">
-              Trợ lý AI sức khoẻ &amp; đặt lịch
+              Trợ lý AI sức khỏe &amp; đặt lịch
             </h1>
             {!hasStartedChat && (
               <p className="mt-0.5 hidden text-xs leading-relaxed text-muted sm:block">
@@ -466,7 +466,7 @@ export function ChatPage() {
           size="sm"
           onClick={startNewSession}
           className="shrink-0"
-          title="Bắt đầu cuộc trò chuyện mới và xoá ngữ cảnh hiện tại"
+          title="Bắt đầu cuộc trò chuyện mới và xóa ngữ cảnh hiện tại"
         >
           <Icon name="plus" className="h-4 w-4" />
           Phiên mới
@@ -646,7 +646,7 @@ export function ChatPage() {
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-foreground">Tệp đính kèm ({attachments.length})</span>
             <button type="button" onClick={clearAttachments} className="text-muted hover:text-danger">
-              Xoá tất cả
+              Xóa tất cả
             </button>
           </div>
           <ul className="mt-1.5 flex max-h-24 flex-wrap gap-2 overflow-y-auto">

@@ -12,7 +12,7 @@ const PAGE_SIZE = 10;
 const GROUP_LABELS: Record<AppointmentGroup, string> = {
   upcoming: 'Sắp tới',
   completed: 'Đã khám',
-  cancelled: 'Đã huỷ',
+  cancelled: 'Đã hủy',
 };
 
 const EMPTY_TEXT: Record<AppointmentGroup, { title: string; description: string }> = {
@@ -25,8 +25,8 @@ const EMPTY_TEXT: Record<AppointmentGroup, { title: string; description: string 
     description: 'Sau mỗi buổi khám, chẩn đoán và đơn thuốc sẽ được lưu tại đây.',
   },
   cancelled: {
-    title: 'Không có lịch hẹn nào bị huỷ',
-    description: 'Các lịch hẹn bạn huỷ hoặc không đến sẽ được ghi lại tại đây.',
+    title: 'Không có lịch hẹn nào bị hủy',
+    description: 'Các lịch hẹn bạn hủy hoặc không đến sẽ được ghi lại tại đây.',
   },
 };
 

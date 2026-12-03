@@ -5,6 +5,7 @@ import { Badge, ErrorState, SkeletonText } from '@/components/basic';
 import { InvoiceStatus, VACCINATION_DUE_STATUS_LABEL_VI } from '@/types/enums';
 import { InvoicePayButton } from './InvoicePayButton';
 import { formatCurrency, formatDate, formatDateTime } from '@/utils/format';
+import { getMeaningfulLabResultText } from '@/utils/lab-result';
 import {
   INVOICE_STATUS_LABEL_VI,
   INVOICE_STATUS_VARIANT,
@@ -95,37 +96,40 @@ export function HealthRecordTab({ petId }: { petId: string }) {
       </HealthSection>
 
       <HealthSection title="Kết quả xét nghiệm" empty={labTests.length === 0}>
-        {labTests.map((test) => (
-          <article key={test.labTestId} className="rounded-lg border border-border p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="font-medium">{test.testName}</p>
-                <p className="text-sm text-muted">Chỉ định {formatDateTime(test.orderedAt)}</p>
+        {labTests.map((test) => {
+          const meaningfulResultText = getMeaningfulLabResultText(test.resultText);
+          return (
+            <article key={test.labTestId} className="rounded-lg border border-border p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="font-medium">{test.testName}</p>
+                  <p className="text-sm text-muted">Chỉ định {formatDateTime(test.orderedAt)}</p>
+                </div>
+                <Badge>{LAB_TEST_STATUS_LABEL_VI[test.status]}</Badge>
               </div>
-              <Badge>{LAB_TEST_STATUS_LABEL_VI[test.status]}</Badge>
-            </div>
-            {test.resultText ? (
-              <p className="mt-3 whitespace-pre-wrap text-sm">{test.resultText}</p>
-            ) : (
-              <p className="mt-3 text-sm text-muted">Chưa có kết quả dạng văn bản.</p>
-            )}
-            {test.resultFileUrls.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-3">
-                {test.resultFileUrls.map((url, index) => (
-                  <a
-                    key={url}
-                    href={url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-sm text-primary hover:underline"
-                  >
-                    Xem tệp kết quả {index + 1}
-                  </a>
-                ))}
-              </div>
-            )}
-          </article>
-        ))}
+              {meaningfulResultText ? (
+                <p className="mt-3 whitespace-pre-wrap text-sm">{meaningfulResultText}</p>
+              ) : (
+                <p className="mt-3 text-sm text-muted">Chưa có kết quả dạng văn bản.</p>
+              )}
+              {test.resultFileUrls.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-3">
+                  {test.resultFileUrls.map((url, index) => (
+                    <a
+                      key={url}
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-sm text-primary hover:underline"
+                    >
+                      Xem tệp kết quả {index + 1}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </article>
+          );
+        })}
       </HealthSection>
 
       <HealthSection title="Hóa đơn khám bệnh" empty={invoices.length === 0}>

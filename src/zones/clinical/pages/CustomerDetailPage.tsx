@@ -27,7 +27,7 @@ import {
   triageColorClasses,
 } from '@/utils/labels';
 import { GENDER_LABEL_VI } from '@/utils/display';
-import { formatCurrency, formatDate, formatDateTime } from '@/utils/format';
+import { formatCurrency, formatDate, formatDateTime, maskDeletedPhone } from '@/utils/format';
 
 type Tab = 'info' | 'pets' | 'appointments' | 'medical' | 'invoices' | 'purchases';
 
@@ -43,6 +43,15 @@ export function CustomerDetailPage() {
 
   const customer = customerQuery.data;
 
+  const medicalHistoryCountQuery = useQuery({
+    queryKey: ['customer-medical-history', id],
+    queryFn: () => customersApi.medicalHistory(id),
+    enabled: Boolean(id) && customer !== undefined && customer.medicalRecordCount === undefined,
+  });
+
+  const medicalRecordCount =
+    customer?.medicalRecordCount ?? medicalHistoryCountQuery.data?.length;
+
   if (customerQuery.isLoading) {
     return (
       <div className="flex flex-col gap-stack">
@@ -57,7 +66,7 @@ export function CustomerDetailPage() {
       <QueryErrorState
         error={customerQuery.error}
         title="Không tìm thấy khách hàng"
-        description="Hồ sơ có thể đã bị xoá, hoặc mã trong đường dẫn không đúng."
+        description="Hồ sơ có thể đã bị xóa, hoặc mã trong đường dẫn không đúng."
         onRetry={() => void customerQuery.refetch()}
       />
     );
@@ -106,7 +115,7 @@ export function CustomerDetailPage() {
           Lịch hẹn ({customer.appointmentCount})
         </TabButton>
         <TabButton active={tab === 'medical'} onClick={() => setTab('medical')}>
-          Lịch sử khám
+          Lịch sử khám{medicalRecordCount !== undefined ? ` (${medicalRecordCount})` : ''}
         </TabButton>
         <TabButton active={tab === 'invoices'} onClick={() => setTab('invoices')}>
           Hóa đơn ({customer.invoiceCount})
@@ -120,7 +129,7 @@ export function CustomerDetailPage() {
       {tab === 'info' && (
         <section className="grid grid-cols-1 gap-4 rounded border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Mã khách hàng" value={customer.customerCode ?? '—'} />
-          <Field label="Số điện thoại" value={customer.phone} />
+          <Field label="Số điện thoại" value={maskDeletedPhone(customer.phone)} />
           <Field label="Email" value={customer.email ?? '—'} />
           <Field
             label="Ngày sinh"

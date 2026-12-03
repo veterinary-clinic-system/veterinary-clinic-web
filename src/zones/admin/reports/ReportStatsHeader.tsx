@@ -13,7 +13,7 @@ export interface ReportStatsHeaderProps {
 export function ReportStatsHeader({ summary, exams, inventory, ai, loading }: ReportStatsHeaderProps) {
   if (loading) {
     return (
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
         {Array.from({ length: 6 }).map((_, i) => (
           <Skeleton key={i} className="h-24 rounded-xl" />
         ))}
@@ -23,9 +23,10 @@ export function ReportStatsHeader({ summary, exams, inventory, ai, loading }: Re
 
   const stockAlertCount = (inventory?.lowStock ?? 0) + (inventory?.outOfStock ?? 0);
   const aiRate = ai ? Math.round((ai.acceptanceRate || 0) * 100) : null;
+  const refundedCount = summary?.refundedInvoiceCount ?? 0;
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
       <StatTile
         label="Doanh thu thuần"
         value={summary ? formatCurrency(summary.totalRevenue) : '0 ₫'}
@@ -37,7 +38,13 @@ export function ReportStatsHeader({ summary, exams, inventory, ai, loading }: Re
       <StatTile
         label="Đã hoàn tiền"
         value={summary ? formatCurrency(summary.totalRefunded) : '0 ₫'}
-        hint={summary ? `${summary.invoiceCount} hóa đơn phát sinh` : undefined}
+        hint={
+          summary
+            ? refundedCount > 0
+              ? `${refundedCount} hóa đơn hoàn tiền`
+              : 'Không có hoàn tiền'
+            : undefined
+        }
         icon="history"
         tone="default"
       />

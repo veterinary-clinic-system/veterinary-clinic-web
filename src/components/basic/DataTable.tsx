@@ -200,7 +200,8 @@ export function DataTable<T>({
                           : undefined
                       }
                       className={cn(
-                        'px-3.5 py-3 text-xs font-semibold uppercase tracking-wide text-muted whitespace-nowrap',
+                        'px-2.5 py-2.5 text-xs font-semibold uppercase text-muted',
+                        !column.headerClassName?.includes('whitespace-') && 'whitespace-nowrap',
                         column.align === 'right' ? 'text-right' : column.align === 'center' ? 'text-center' : 'text-left',
                         column.hideBelow && hideClass[column.hideBelow],
                         column.headerClassName,
@@ -280,7 +281,7 @@ export function DataTable<T>({
                               minWidth: column.minWidth,
                             }}
                             className={cn(
-                              'h-row px-3.5 py-2.5 align-middle text-foreground',
+                              'h-row px-2.5 py-2.5 align-middle text-foreground',
                               column.align === 'right' ? 'text-right' : column.align === 'center' ? 'text-center' : 'text-left',
                               column.hideBelow && hideClass[column.hideBelow],
                               column.className,
@@ -292,7 +293,7 @@ export function DataTable<T>({
                           </td>
                         ))}
                         {rowActions && (
-                          <td className="px-3 text-right whitespace-nowrap" onClick={(event) => event.stopPropagation()}>
+                          <td className="px-2.5 py-2 text-right" onClick={(event) => event.stopPropagation()}>
                             {rowActions(row)}
                           </td>
                         )}

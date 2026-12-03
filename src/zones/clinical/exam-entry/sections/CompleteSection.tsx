@@ -29,8 +29,8 @@ export function CompleteSection({ record, readOnly }: { record: MedicalRecord; r
       {confirming ? (
         <div className="flex flex-col gap-3">
           <p className="text-sm">
-            Sau khi hoàn tất, hồ sơ <strong>không sửa được nữa</strong> (BR-08) và lịch hẹn sẽ
-            chuyển sang trạng thái hoàn tất. Bạn chắc chắn chứ?
+            Sau khi hoàn tất, hồ sơ <strong>không sửa được nữa</strong> và lịch hẹn sẽ chuyển sang
+            trạng thái hoàn tất. Bạn chắc chắn chứ?
           </p>
           <div className="flex gap-2">
             <Button
@@ -41,7 +41,7 @@ export function CompleteSection({ record, readOnly }: { record: MedicalRecord; r
               Xác nhận hoàn tất
             </Button>
             <Button type="button" variant="secondary" onClick={() => setConfirming(false)}>
-              Huỷ
+              Hủy
             </Button>
           </div>
         </div>

@@ -15,8 +15,8 @@ export const APPOINTMENT_STATUS_TONE: Record<AppointmentStatus, BadgeVariant> = 
 export type AppointmentGroup = 'upcoming' | 'completed' | 'cancelled';
 
 /**
- * Lịch PENDING/CONFIRMED của những ngày trước không còn là "sắp tới": backend tự huỷ hoặc
- * đánh dấu không đến mỗi giờ, ở đây xếp trước vào nhóm huỷ cho khỏi lệch trong lúc chờ.
+ * Lịch PENDING/CONFIRMED của những ngày trước không còn là "sắp tới": backend tự hủy hoặc
+ * đánh dấu không đến mỗi giờ, ở đây xếp trước vào nhóm hủy cho khỏi lệch trong lúc chờ.
  */
 export function appointmentGroupOf(
   status: AppointmentStatus,

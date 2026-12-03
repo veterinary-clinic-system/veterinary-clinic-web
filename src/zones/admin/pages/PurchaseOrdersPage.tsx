@@ -175,8 +175,6 @@ export function PurchaseOrdersPage() {
     {
       key: 'poCode',
       header: 'Mã đơn',
-      width: '150px',
-      minWidth: '130px',
       className: 'whitespace-nowrap',
       render: (row) => (
         <button
@@ -194,17 +192,17 @@ export function PurchaseOrdersPage() {
     {
       key: 'supplier',
       header: 'Nhà cung cấp',
-      width: '220px',
-      minWidth: '180px',
-      className: 'whitespace-nowrap font-medium text-foreground',
-      render: (row) => row.supplier?.name ?? '—',
+      className: 'max-w-[200px] truncate font-medium text-foreground',
+      render: (row) => (
+        <span title={row.supplier?.name ?? undefined} className="truncate">
+          {row.supplier?.name ?? '—'}
+        </span>
+      ),
     },
     {
       key: 'orderDate',
       header: 'Ngày đặt',
       sortable: true,
-      width: '140px',
-      minWidth: '120px',
       className: 'whitespace-nowrap tabular-nums text-muted',
       render: (row) => formatDate(row.orderDate),
     },
@@ -212,8 +210,6 @@ export function PurchaseOrdersPage() {
       key: 'expectedDate',
       header: 'Hẹn giao',
       sortable: true,
-      width: '140px',
-      minWidth: '120px',
       className: 'whitespace-nowrap tabular-nums text-muted',
       render: (row) => (row.expectedDate ? formatDate(row.expectedDate) : '—'),
     },
@@ -221,8 +217,6 @@ export function PurchaseOrdersPage() {
       key: 'totalAmount',
       header: 'Tổng tiền',
       sortable: true,
-      width: '160px',
-      minWidth: '140px',
       align: 'right',
       className: 'whitespace-nowrap tabular-nums font-semibold',
       render: (row) => formatCurrency(row.totalAmount),
@@ -230,8 +224,6 @@ export function PurchaseOrdersPage() {
     {
       key: 'status',
       header: 'Trạng thái',
-      width: '150px',
-      minWidth: '130px',
       className: 'whitespace-nowrap',
       render: (row) => (
         <Badge variant={STATUS_VARIANT[row.status]}>
@@ -242,12 +234,10 @@ export function PurchaseOrdersPage() {
     {
       key: 'actions',
       header: 'Thao tác',
-      width: '280px',
-      minWidth: '250px',
       align: 'right',
       className: 'whitespace-nowrap',
       render: (row) => (
-        <div className="flex flex-nowrap items-center justify-end gap-2 whitespace-nowrap">
+        <div className="flex flex-nowrap items-center justify-end gap-1.5 whitespace-nowrap">
           <Button
             size="sm"
             variant="secondary"
@@ -256,7 +246,7 @@ export function PurchaseOrdersPage() {
               setDetailId(row.id);
             }}
           >
-            Xem chi tiết
+            Chi tiết
           </Button>
           {row.status === PurchaseOrderStatus.DRAFT && (
             <Button
@@ -349,7 +339,6 @@ export function PurchaseOrdersPage() {
       </div>
 
       <Table
-        minWidth="1160px"
         columns={columns}
         data={data?.data ?? []}
         getRowId={(row) => row.id}

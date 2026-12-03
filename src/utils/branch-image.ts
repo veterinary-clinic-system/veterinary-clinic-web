@@ -1,5 +1,7 @@
 import type { Branch } from '@/types/models';
-import { mediaImage } from './media-assets';
+import { publicAsset } from './media-assets';
+
+export const DEFAULT_BRANCH_IMAGE = publicAsset('images/branches/branch-default.svg');
 
 const normalizeText = (value: string) =>
   value
@@ -13,12 +15,12 @@ export function getBranchFallbackImage(
 ): string {
   const haystack = normalizeText(`${branch.branchName} ${branch.address ?? ''}`);
   if (/\b(quan\s*1|q\.?\s*1)\b/.test(haystack)) {
-    return mediaImage('images/branches/branch-q1.svg');
+    return publicAsset('images/branches/branch-q1.svg');
   }
   if (/\b(quan\s*7|q\.?\s*7)\b/.test(haystack)) {
-    return mediaImage('images/branches/branch-q7.svg');
+    return publicAsset('images/branches/branch-q7.svg');
   }
-  return mediaImage('images/branches/branch-default.svg');
+  return DEFAULT_BRANCH_IMAGE;
 }
 
 export function resolveBranchImage(

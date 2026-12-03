@@ -109,5 +109,12 @@ describe('ReportsPage', () => {
     expect(await screen.findByText('Lượt khám xong')).toBeTruthy();
     expect(await screen.findByText('Cảnh báo kho')).toBeTruthy();
     expect(await screen.findByText('Đồng thuận AI')).toBeTruthy();
+
+    // Không còn hiển thị nhầm tổng số hóa đơn phát sinh dưới thẻ "Đã hoàn tiền"
+    expect(await screen.findByText('Không có hoàn tiền')).toBeTruthy();
+    expect(screen.queryByText(/42 hóa đơn phát sinh/)).toBeNull();
+
+    // Trung bình/ngày chia theo đủ 30 ngày của khoảng "30 ngày qua" (25.000.000 / 30 = 833.333 ₫)
+    expect(await screen.findByText(/833\.333/)).toBeTruthy();
   });
 });

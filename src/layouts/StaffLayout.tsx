@@ -83,7 +83,7 @@ export function StaffLayout() {
       <aside
         className={cn(
           'sticky top-0 hidden h-screen shrink-0 border-r border-border transition-[width] lg:block',
-          collapsed ? 'w-[76px]' : 'w-[304px]',
+          collapsed ? 'w-[76px]' : 'w-64',
         )}
       >
         <StaffSidebar
@@ -126,7 +126,7 @@ export function StaffLayout() {
             'staff-main min-w-0 flex-1',
             isFullscreenMessages
               ? 'flex min-h-0 flex-col overflow-hidden p-3 sm:p-4'
-              : 'px-4 py-6 sm:px-7 sm:py-8',
+              : 'px-4 py-6 sm:px-5 sm:py-7',
           )}
         >
           <Outlet />

@@ -115,7 +115,8 @@ export function Table<T>({
                         : undefined
                     }
                     className={cn(
-                      'px-3.5 py-3 text-xs font-semibold uppercase tracking-wide text-muted whitespace-nowrap',
+                      'px-2.5 py-2.5 text-xs font-semibold uppercase text-muted',
+                      !column.headerClassName?.includes('whitespace-') && 'whitespace-nowrap',
                       alignClass,
                       column.headerClassName,
                     )}
@@ -192,7 +193,7 @@ export function Table<T>({
                           minWidth: column.minWidth,
                         }}
                         className={cn(
-                          'h-row px-3.5 py-2.5 align-middle text-foreground',
+                          'h-row px-2.5 py-2.5 align-middle text-foreground',
                           alignClass,
                           column.className,
                         )}

@@ -66,10 +66,10 @@ export function DiagnosesSection({ record, readOnly }: { record: MedicalRecord; 
   const removeMutation = useMutation({
     mutationFn: (id: string) => medicalRecordsApi.removeDiagnosis(id),
     onSuccess: () => {
-      toast.show('Đã xoá chẩn đoán', 'success');
+      toast.show('Đã xóa chẩn đoán', 'success');
       void invalidate();
     },
-    onError: (error) => toast.show(extractApiMessage(error) ?? 'Xoá thất bại', 'error'),
+    onError: (error) => toast.show(extractApiMessage(error) ?? 'Xóa thất bại', 'error'),
   });
 
   return (
@@ -113,7 +113,7 @@ export function DiagnosesSection({ record, readOnly }: { record: MedicalRecord; 
               options={SEVERITY_OPTIONS}
             />
             <Select
-              label="Bệnh trong danh mục (tuỳ chọn)"
+              label="Bệnh trong danh mục (tùy chọn)"
               value={diseaseId}
               onChange={setDiseaseId}
               options={diseaseOptions}
@@ -174,7 +174,7 @@ function DiagnosisRow({
             </Button>
           )}
           <Button type="button" variant="ghost" size="sm" onClick={onRemove}>
-            Xoá
+            Xóa
           </Button>
         </div>
       )}

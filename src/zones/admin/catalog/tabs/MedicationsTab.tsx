@@ -110,7 +110,7 @@ export function MedicationsTab() {
       genericName: m.genericName ?? '',
       manufacturer: m.manufacturer ?? '',
       supplierId: m.supplierId ?? '',
-      costPrice: String(m.costPrice ?? 0),
+      costPrice: m.costPrice != null ? String(m.costPrice) : '',
       minimumStock: String(m.minimumStock ?? 0),
     });
     setFormOpen(true);
@@ -135,18 +135,17 @@ export function MedicationsTab() {
       </div>
 
       <div className="overflow-x-auto rounded border border-border">
-        <table className="w-full min-w-[1150px] border-collapse text-sm">
+        <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="bg-surface-muted text-left">
               <th className="px-3 py-2 whitespace-nowrap font-medium">Mã</th>
-              <th className="px-3 py-2 whitespace-nowrap font-medium">Tên</th>
+              <th className="px-3 py-2 whitespace-nowrap font-medium">Tên thuốc</th>
               <th className="px-3 py-2 whitespace-nowrap font-medium">Danh mục</th>
-              <th className="px-3 py-2 whitespace-nowrap font-medium">Tên gốc</th>
               <th className="px-3 py-2 whitespace-nowrap font-medium">Hoạt chất</th>
               <th className="px-3 py-2 whitespace-nowrap font-medium">Nhà sản xuất</th>
               <th className="px-3 py-2 text-right whitespace-nowrap font-medium">Giá bán</th>
               <th className="px-3 py-2 text-right whitespace-nowrap font-medium">Giá vốn</th>
-              <th className="px-3 py-2 whitespace-nowrap font-medium">Đơn vị</th>
+              <th className="px-3 py-2 whitespace-nowrap font-medium">ĐVT</th>
               <th className="px-3 py-2 whitespace-nowrap" />
             </tr>
           </thead>
@@ -156,20 +155,39 @@ export function MedicationsTab() {
               error={listQuery.isError}
               onRetry={() => void listQuery.refetch()}
               isEmpty={(listQuery.data?.data ?? []).length === 0}
-              colSpan={10}
+              colSpan={9}
               emptyMessage="Chưa có thuốc nào trong danh mục."
             />
             {(listQuery.data?.data ?? []).map((m) => (
               <tr key={m.id} className="border-t border-border hover:bg-surface-muted">
                 <td className="px-3 py-2 font-mono text-xs text-muted whitespace-nowrap">{m.item.code}</td>
-                <td className="px-3 py-2 whitespace-nowrap font-medium text-foreground"><span className="flex items-center gap-2"><img src={m.item.imageUrl} alt="" className="h-10 w-10 shrink-0 rounded object-cover" />{m.item.itemName}</span></td>
-                <td className="px-3 py-2 text-muted whitespace-nowrap">{m.item.category?.categoryName ?? '—'}</td>
-                <td className="px-3 py-2 text-muted whitespace-nowrap">{m.genericName ?? '—'}</td>
-                <td className="px-3 py-2 text-muted whitespace-nowrap">{m.activeIngredient ?? '—'}</td>
-                <td className="px-3 py-2 text-muted whitespace-nowrap">{m.manufacturer ?? '—'}</td>
+                <td className="max-w-[220px] px-3 py-2 font-medium text-foreground">
+                  <span className="flex items-center gap-2">
+                    <img src={m.item.imageUrl} alt="" className="h-9 w-9 shrink-0 rounded object-cover" />
+                    <span className="min-w-0">
+                      <span title={m.item.itemName} className="block truncate">
+                        {m.item.itemName}
+                      </span>
+                      {m.genericName && (
+                        <span title={m.genericName} className="block truncate text-xs font-normal text-muted">
+                          {m.genericName}
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                </td>
+                <td className="max-w-[140px] truncate px-3 py-2 text-muted" title={m.item.category?.categoryName ?? undefined}>
+                  {m.item.category?.categoryName ?? '—'}
+                </td>
+                <td className="max-w-[150px] truncate px-3 py-2 text-muted" title={m.activeIngredient ?? undefined}>
+                  {m.activeIngredient ?? '—'}
+                </td>
+                <td className="max-w-[140px] truncate px-3 py-2 text-muted" title={m.manufacturer ?? undefined}>
+                  {m.manufacturer ?? '—'}
+                </td>
                 <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums font-semibold">{formatCurrency(m.item.unitPrice)}</td>
                 <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums text-muted">
-                  {formatCurrency(m.costPrice ?? 0)}
+                  {typeof m.costPrice === 'number' ? formatCurrency(m.costPrice) : '—'}
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap text-muted">{m.unit}</td>
                 <td className="px-3 py-2 text-right whitespace-nowrap">

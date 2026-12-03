@@ -3,14 +3,14 @@ import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { branchesApi } from '@/api/branches.api';
 import { CreateCustomerPayload, CustomerListParams, customersApi } from '@/api/customers.api';
-import { Badge, Button, Input, Modal, Select, Table, useToast } from '@/components/basic';
+import { Badge, Button, DatePicker, Input, Modal, Select, Table, useToast } from '@/components/basic';
 import type { Column, SortOrder } from '@/components/basic';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { Customer } from '@/types/models';
 import { getErrorMessage } from '@/utils/errors';
 import { DEFAULT_USER_IMAGE } from '@/utils/media-assets';
 import { ImageUpload } from '@/components/ImageUpload';
-import { formatDate, todayLocalIso } from '@/utils/format';
+import { formatDate, isDeletedPhone, maskDeletedPhone, todayLocalIso } from '@/utils/format';
 
 const LIMIT = 20;
 
@@ -140,7 +140,7 @@ export function CustomersPage() {
   function openEdit(customer: Customer) {
     setEditing(customer);
     setForm({
-      phone: customer.phone,
+      phone: maskDeletedPhone(customer.phone),
       avatarUrl: customer.avatarUrl,
       fullName: customer.fullName,
       email: customer.email ?? '',
@@ -175,55 +175,52 @@ export function CustomersPage() {
 
   const columns: Column<Customer>[] = [
     {
-      key: 'customerCode',
-      header: 'Mã KH',
-      width: '110px',
-      className: 'whitespace-nowrap font-mono text-xs text-muted',
-      render: (row) => row.customerCode ?? '—',
-    },
-    {
       key: 'fullName',
-      header: 'Họ tên',
+      header: 'Khách hàng',
       sortable: true,
-      minWidth: '220px',
-      className: 'whitespace-nowrap',
-      render: (row) => (
-        <Link
-          to={`/staff/customers/${row.id}`}
-          className="flex items-center gap-2.5 font-medium text-primary hover:underline"
-        >
-          <img src={row.avatarUrl} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" />
-          <span className="whitespace-nowrap font-medium text-foreground">{row.fullName}</span>
-        </Link>
-      ),
+      render: (row) => {
+        const subMeta = [row.customerCode, row.email].filter(Boolean).join(' · ');
+        return (
+          <Link
+            to={`/staff/customers/${row.id}`}
+            className="flex max-w-[230px] items-center gap-2 font-medium text-primary hover:underline"
+          >
+            <img src={row.avatarUrl} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" />
+            <span className="min-w-0">
+              <span title={row.fullName} className="block truncate font-medium text-foreground">
+                {row.fullName}
+              </span>
+              {subMeta && (
+                <span title={subMeta} className="block truncate font-mono text-xs font-normal text-muted">
+                  {subMeta}
+                </span>
+              )}
+            </span>
+          </Link>
+        );
+      },
     },
     {
       key: 'phone',
       header: 'Số điện thoại',
       sortable: true,
-      width: '135px',
       className: 'whitespace-nowrap font-mono text-sm tabular-nums',
-      render: (row) => (
-        <a href={`tel:${row.phone}`} className="hover:text-primary hover:underline">
-          {row.phone}
-        </a>
-      ),
-    },
-    {
-      key: 'email',
-      header: 'Email',
-      minWidth: '160px',
-      className: 'whitespace-nowrap text-muted',
-      render: (row) => (row.email ? <span title={row.email}>{row.email}</span> : '—'),
+      render: (row) =>
+        isDeletedPhone(row.phone) ? (
+          <span className="font-sans text-xs italic text-muted">{maskDeletedPhone(row.phone)}</span>
+        ) : (
+          <a href={`tel:${row.phone}`} className="hover:text-primary hover:underline">
+            {row.phone}
+          </a>
+        ),
     },
     {
       key: 'address',
       header: 'Địa chỉ',
-      minWidth: '160px',
-      className: 'max-w-[200px] truncate text-muted',
+      className: 'text-muted',
       render: (row) =>
         row.address ? (
-          <span title={row.address} className="truncate">
+          <span title={row.address} className="block max-w-[165px] truncate">
             {row.address}
           </span>
         ) : (
@@ -234,29 +231,26 @@ export function CustomersPage() {
       key: 'petCount',
       header: 'Thú cưng',
       align: 'center',
-      width: '95px',
       className: 'whitespace-nowrap text-center tabular-nums font-medium',
       render: (row) => row.petCount,
-    },
-    {
-      key: 'lastVisitAt',
-      header: 'Lần khám gần nhất',
-      width: '150px',
-      className: 'whitespace-nowrap tabular-nums text-muted',
-      render: (row) => (row.lastVisitAt ? formatDate(row.lastVisitAt) : '—'),
     },
     {
       key: 'createdAt',
       header: 'Ngày tạo',
       sortable: true,
-      width: '115px',
       className: 'whitespace-nowrap tabular-nums text-muted',
-      render: (row) => formatDate(row.createdAt),
+      render: (row) => (
+        <span className="block">
+          <span className="block text-foreground">{formatDate(row.createdAt)}</span>
+          {row.lastVisitAt && (
+            <span className="block text-xs text-muted">Khám {formatDate(row.lastVisitAt)}</span>
+          )}
+        </span>
+      ),
     },
     {
       key: 'active',
       header: 'Trạng thái',
-      width: '120px',
       align: 'center',
       className: 'whitespace-nowrap text-center',
       render: (row) => (
@@ -268,17 +262,17 @@ export function CustomersPage() {
     {
       key: 'actions',
       header: '',
-      width: '145px',
       align: 'right',
       className: 'whitespace-nowrap text-right',
       render: (row) => (
-        <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
-          <Button size="sm" variant="secondary" onClick={() => openEdit(row)}>
+        <div className="flex items-center justify-end gap-1 whitespace-nowrap">
+          <Button size="sm" variant="secondary" className="px-2 py-1" onClick={() => openEdit(row)}>
             Sửa
           </Button>
           <Button
             size="sm"
             variant={row.active ? 'destructive' : 'secondary'}
+            className="px-2 py-1"
             onClick={() => setConfirmTarget(row)}
           >
             {row.active ? 'Ngưng' : 'Kích hoạt'}
@@ -298,7 +292,7 @@ export function CustomersPage() {
       </div>
 
       <div className="rounded-xl border border-border bg-surface p-4 shadow-sm">
-        <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Input
             label="Tìm kiếm"
             value={search}
@@ -347,23 +341,21 @@ export function CustomersPage() {
               ...(branchesQuery.data ?? []).map((b) => ({ value: b.id, label: b.branchName })),
             ]}
           />
-          <Input
+          <DatePicker
             label="Tạo từ ngày"
-            type="date"
             value={createdFrom}
-            onChange={(e) => {
-              setCreatedFrom(e.target.value);
+            onChange={(value) => {
+              setCreatedFrom(value ?? '');
               setPage(1);
             }}
           />
-          <div className="flex items-end gap-2">
-            <div className="flex-1">
-              <Input
+          <div className="flex min-w-0 items-end gap-2">
+            <div className="min-w-0 flex-1">
+              <DatePicker
                 label="Đến ngày"
-                type="date"
                 value={createdTo}
-                onChange={(e) => {
-                  setCreatedTo(e.target.value);
+                onChange={(value) => {
+                  setCreatedTo(value ?? '');
                   setPage(1);
                 }}
               />
@@ -378,7 +370,6 @@ export function CustomersPage() {
       </div>
 
       <Table
-        minWidth="1100px"
         columns={columns}
         data={data?.data ?? []}
         getRowId={(row) => row.id}
@@ -446,12 +437,11 @@ export function CustomersPage() {
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
           />
-          <Input
+          <DatePicker
             label="Ngày sinh (tùy chọn)"
-            type="date"
             max={todayLocalIso()}
             value={form.dateOfBirth}
-            onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })}
+            onChange={(value) => setForm({ ...form, dateOfBirth: value ?? '' })}
           />
           {!editing && (
             <Input

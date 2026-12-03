@@ -26,7 +26,7 @@ export function CancelQueueEntryDialog({
       onClose={() => {
         if (!loading) onClose();
       }}
-      title="Huỷ lượt chờ"
+      title="Hủy lượt chờ"
       className="max-w-md"
       footer={
         <>
@@ -34,22 +34,22 @@ export function CancelQueueEntryDialog({
             Giữ lượt chờ
           </Button>
           <Button variant="destructive" loading={loading} onClick={() => onConfirm(reason.trim())}>
-            Huỷ lượt chờ
+            Hủy lượt chờ
           </Button>
         </>
       }
     >
       {entry && (
         <p className="text-sm text-muted">
-          Huỷ lượt số{' '}
+          Hủy lượt số{' '}
           <span className="font-semibold tabular-nums text-foreground">{entry.ticketNumber}</span> -{' '}
           <span className="font-medium text-foreground">{entry.pet?.name ?? 'thú cưng'}</span>. Lịch
-          hẹn tương ứng cũng chuyển sang trạng thái đã huỷ.
+          hẹn tương ứng cũng chuyển sang trạng thái đã hủy.
         </p>
       )}
 
       <Textarea
-        label="Lý do huỷ"
+        label="Lý do hủy"
         className="mt-4"
         rows={2}
         value={reason}

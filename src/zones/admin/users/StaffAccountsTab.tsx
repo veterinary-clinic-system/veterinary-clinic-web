@@ -60,59 +60,59 @@ export function StaffAccountsTab() {
     {
       key: 'fullName',
       header: 'Họ và tên',
-      width: '240px',
-      minWidth: '200px',
-      className: 'whitespace-nowrap',
       render: (user) => (
-        <span className="flex items-center gap-2 font-medium text-foreground">
+        <span className="flex max-w-[195px] items-center gap-2 font-medium text-foreground">
           <img src={user.avatarUrl} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
-          <span>{user.fullName}</span>
+          <span title={user.fullName} className="truncate">
+            {user.fullName}
+          </span>
         </span>
       ),
     },
     {
       key: 'phone',
       header: 'Số điện thoại',
-      width: '140px',
-      minWidth: '120px',
       className: 'whitespace-nowrap tabular-nums text-muted',
       render: (user) => maskDeletedPhone(user.phone),
     },
     {
       key: 'email',
       header: 'Email',
-      width: '200px',
-      minWidth: '160px',
       hideBelow: 'lg',
-      className: 'whitespace-nowrap text-muted',
-      render: (user) => user.email ?? '—',
+      className: 'text-muted',
+      render: (user) => (
+        <span title={user.email ?? undefined} className="block max-w-[165px] truncate">
+          {user.email ?? '—'}
+        </span>
+      ),
     },
     {
       key: 'role',
       header: 'Vai trò',
-      width: '150px',
-      minWidth: '130px',
       className: 'whitespace-nowrap',
       render: (user) => ROLE_LABEL_VI[user.role],
     },
     {
       key: 'branchId',
       header: 'Chi nhánh',
-      width: '180px',
-      minWidth: '150px',
       hideBelow: 'md',
-      className: 'whitespace-nowrap text-muted',
-      render: (user) => (user.role === Role.ADMIN ? 'Toàn hệ thống' : branchName(user.branchId)),
+      className: 'text-muted',
+      render: (user) => {
+        const label = user.role === Role.ADMIN ? 'Toàn hệ thống' : branchName(user.branchId);
+        return (
+          <span title={label} className="block max-w-[165px] truncate">
+            {label}
+          </span>
+        );
+      },
     },
     {
       key: 'active',
       header: 'Trạng thái',
-      width: '150px',
-      minWidth: '130px',
       className: 'whitespace-nowrap',
       render: (user) => (
         <StatusBadge variant={user.active ? 'success' : 'destructive'}>
-          {user.active ? 'Hoạt động' : 'Đã khoá'}
+          {user.active ? 'Hoạt động' : 'Đã khóa'}
         </StatusBadge>
       ),
     },
@@ -121,7 +121,6 @@ export function StaffAccountsTab() {
   return (
     <>
       <DataTable
-        minWidth="1050px"
         columns={columns}
         data={listQuery.data?.data ?? []}
         getRowId={(user) => user.id}
@@ -134,7 +133,7 @@ export function StaffAccountsTab() {
         onPageChange={setPage}
         rowActions={(user) =>
           isDeletedPhone(user.phone) ? null : (
-            <Button variant="ghost" size="sm" onClick={() => openEdit(user)}>
+            <Button variant="ghost" size="sm" className="whitespace-nowrap px-2 py-1" onClick={() => openEdit(user)}>
               <Icon name="edit" className="h-4 w-4" />
               Sửa
             </Button>

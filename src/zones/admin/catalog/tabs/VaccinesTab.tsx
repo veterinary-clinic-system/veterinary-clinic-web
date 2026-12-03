@@ -136,16 +136,16 @@ export function VaccinesTab() {
       </div>
 
       <div className="overflow-x-auto rounded border border-border">
-        <table className="w-full min-w-[1000px] border-collapse text-sm">
+        <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="bg-surface-muted text-left">
-              <th className="px-3 py-2 whitespace-nowrap font-medium">Mã</th>
-              <th className="px-3 py-2 whitespace-nowrap font-medium">Tên</th>
-              <th className="px-3 py-2 whitespace-nowrap font-medium">Phòng bệnh</th>
-              <th className="px-3 py-2 whitespace-nowrap font-medium">Loài áp dụng</th>
-              <th className="px-3 py-2 whitespace-nowrap font-medium">Phác đồ</th>
-              <th className="px-3 py-2 text-right whitespace-nowrap font-medium">Giá bán</th>
-              <th className="px-3 py-2 whitespace-nowrap" />
+              <th className="px-2.5 py-2 whitespace-nowrap font-medium">Mã</th>
+              <th className="px-2.5 py-2 whitespace-nowrap font-medium">Tên</th>
+              <th className="px-2.5 py-2 whitespace-nowrap font-medium">Phòng bệnh</th>
+              <th className="px-2.5 py-2 whitespace-nowrap font-medium">Loài áp dụng</th>
+              <th className="px-2.5 py-2 whitespace-nowrap font-medium">Phác đồ</th>
+              <th className="px-2.5 py-2 text-right whitespace-nowrap font-medium">Giá bán</th>
+              <th className="px-2.5 py-2 whitespace-nowrap" />
             </tr>
           </thead>
           <tbody>
@@ -157,29 +157,66 @@ export function VaccinesTab() {
               colSpan={7}
               emptyMessage="Chưa có vaccine nào trong danh mục."
             />
-            {(listQuery.data?.data ?? []).map((v) => (
-              <tr key={v.id} className="border-t border-border hover:bg-surface-muted">
-                <td className="px-3 py-2 font-mono text-xs text-muted whitespace-nowrap">{v.item.code}</td>
-                <td className="px-3 py-2 whitespace-nowrap font-medium text-foreground">{v.item.itemName}</td>
-                <td className="px-3 py-2 text-muted whitespace-nowrap">{v.diseasePrevented}</td>
-                <td className="px-3 py-2 text-muted whitespace-nowrap">
-                  {(v.speciesApplicable ?? []).length === 0
-                    ? 'Mọi loài'
-                    : (v.speciesApplicable ?? []).map((s) => s.speciesName).join(', ')}
-                </td>
-                <td className="px-3 py-2 text-muted whitespace-nowrap">
-                  {v.doseCount} mũi
-                  {v.intervalDays ? ` · cách ${v.intervalDays} ngày` : ''}
-                  {v.boosterIntervalDays ? ` · nhắc mỗi ${v.boosterIntervalDays} ngày` : ''}
-                </td>
-                <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums font-semibold">{formatCurrency(v.item.unitPrice)}</td>
-                <td className="px-3 py-2 text-right whitespace-nowrap">
-                  <Button size="sm" variant="secondary" onClick={() => openEdit(v)}>
-                    Sửa
-                  </Button>
-                </td>
-              </tr>
-            ))}
+            {(listQuery.data?.data ?? []).map((v) => {
+              const speciesLabel =
+                (v.speciesApplicable ?? []).length === 0
+                  ? 'Mọi loài'
+                  : (v.speciesApplicable ?? []).map((s) => s.speciesName).join(', ');
+              return (
+                <tr key={v.id} className="border-t border-border hover:bg-surface-muted">
+                  <td className="px-2.5 py-2 font-mono text-xs text-muted whitespace-nowrap">
+                    {v.item.code}
+                  </td>
+                  <td className="px-2.5 py-2 font-medium text-foreground">
+                    <span
+                      className="block max-w-[205px] break-words line-clamp-2"
+                      title={v.item.itemName}
+                    >
+                      {v.item.itemName}
+                    </span>
+                  </td>
+                  <td className="px-2.5 py-2 text-muted">
+                    <span
+                      className="block max-w-[215px] break-words line-clamp-2"
+                      title={v.diseasePrevented}
+                    >
+                      {v.diseasePrevented}
+                    </span>
+                  </td>
+                  <td className="px-2.5 py-2 text-muted">
+                    <span className="block max-w-[120px] break-words" title={speciesLabel}>
+                      {speciesLabel}
+                    </span>
+                  </td>
+                  <td className="px-2.5 py-2 text-muted">
+                    <div className="max-w-[190px] break-words">
+                      <span className="block">
+                        {v.doseCount} mũi
+                        {v.intervalDays ? ` · cách ${v.intervalDays} ngày` : ''}
+                      </span>
+                      {v.boosterIntervalDays ? (
+                        <span className="block text-xs">
+                          Nhắc mỗi {v.boosterIntervalDays} ngày
+                        </span>
+                      ) : null}
+                    </div>
+                  </td>
+                  <td className="px-2.5 py-2 text-right whitespace-nowrap tabular-nums font-semibold">
+                    {formatCurrency(v.item.unitPrice)}
+                  </td>
+                  <td className="px-2.5 py-2 text-right whitespace-nowrap">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="px-2.5 py-1"
+                      onClick={() => openEdit(v)}
+                    >
+                      Sửa
+                    </Button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -315,8 +352,8 @@ export function VaccinesTab() {
             onChange={(e) => setForm({ ...form, describe: e.target.value })}
           />
           <p className="text-sm text-muted">
-            Vaccine nằm trong kho như thuốc: lô và hạn sử dụng quản lý theo từng lô nhập (P6), và
-            vaccine hết hạn sẽ bị chặn không cho tiêm (BR-11).
+            Vaccine nằm trong kho như thuốc: lô và hạn sử dụng được quản lý theo từng lô nhập, và
+            vaccine hết hạn sẽ bị chặn không cho tiêm.
           </p>
         </form>
       </Modal>

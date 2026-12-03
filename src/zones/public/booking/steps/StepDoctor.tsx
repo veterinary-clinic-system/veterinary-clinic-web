@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { cn, EmptyState, Skeleton } from '@/components/basic';
+import { cn, EmptyState, Icon, Skeleton } from '@/components/basic';
 import { getInitial, specializationLabel } from '@/utils/display';
 import { ANY_DOCTOR } from '../types';
 import { BookingForm } from '../use-booking-form';
@@ -34,9 +34,9 @@ export function StepDoctor({
       >
         <span
           aria-hidden="true"
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xl"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
         >
-          ✨
+          <Icon name="sparkles" className="h-6 w-6" />
         </span>
         <span>
           <span className="block font-semibold text-foreground">Để phòng khám sắp xếp</span>

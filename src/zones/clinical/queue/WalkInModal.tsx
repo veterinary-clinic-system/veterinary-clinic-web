@@ -19,6 +19,7 @@ import {
   useToast,
 } from '@/components/basic';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { maskDeletedPhone } from '@/utils/format';
 import {
   CommonSymptom,
   COMMON_SYMPTOM_LABEL_VI,
@@ -303,7 +304,7 @@ export function WalkInModal({
             <dl className="mt-2 grid gap-1 text-xs text-muted sm:grid-cols-2">
               <div>
                 <dt className="inline font-medium text-foreground">SĐT: </dt>
-                <dd className="inline tabular-nums">{foundCustomer.phone}</dd>
+                <dd className="inline tabular-nums">{maskDeletedPhone(foundCustomer.phone)}</dd>
               </div>
               {foundCustomer.email && (
                 <div>

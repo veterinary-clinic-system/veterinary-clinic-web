@@ -126,7 +126,7 @@ export interface Product {
   sku: string;
   brand: string | null;
   unit: string;
-  costPrice: number;
+  costPrice?: number;
   minimumStock: number;
   active: boolean;
 }
@@ -165,7 +165,7 @@ export interface Medication {
   manufacturer: string | null;
   supplierId: string | null;
   supplier?: Supplier | null;
-  costPrice: number;
+  costPrice?: number;
   minimumStock: number;
   active: boolean;
 }
@@ -549,12 +549,20 @@ export interface Payment {
   createdAt: string;
 }
 
+export interface InvoiceBatchAllocation {
+  batchId: string;
+  batchNo: string;
+  expiryDate: string | null;
+  quantity: number;
+}
+
 export interface InvoiceItem {
   id: string;
   itemId: string;
   item: Item;
   price: number;
   quantity: number;
+  batchAllocations?: InvoiceBatchAllocation[];
 }
 
 export interface PosProduct {
@@ -635,6 +643,7 @@ export interface Customer {
 export interface CustomerDetail extends Customer {
   appointmentCount: number;
   completedAppointmentCount: number;
+  medicalRecordCount?: number;
 
   invoiceCount: number;
 

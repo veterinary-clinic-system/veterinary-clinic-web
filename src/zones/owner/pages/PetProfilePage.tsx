@@ -59,7 +59,7 @@ export function PetProfilePage() {
         <QueryErrorState
           error={petError}
           title="Không tải được hồ sơ thú cưng"
-          description="Hồ sơ có thể đã bị xoá, hoặc không thuộc về tài khoản của bạn."
+          description="Hồ sơ có thể đã bị xóa, hoặc không thuộc về tài khoản của bạn."
           onRetry={() => void refetch()}
         />
         <Link to="/my/pets" className="mt-4 inline-flex items-center gap-1.5 text-sm text-primary">
@@ -130,7 +130,7 @@ export function PetProfilePage() {
             appointments={petAppointments}
             isLoading={appointmentsLoading}
             emptyTitle={`${petDisplayName(pet)} chưa có lịch hẹn nào`}
-            emptyDescription="Đặt lịch khám để hệ thống theo dõi sức khoẻ của bé theo thời gian."
+            emptyDescription="Đặt lịch khám để hệ thống theo dõi sức khỏe của bé theo thời gian."
           />
         )}
 

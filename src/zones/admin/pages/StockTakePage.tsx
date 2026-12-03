@@ -463,8 +463,8 @@ export function StockTakePage() {
 
             {!isDraft && (
               <p className="rounded border border-border bg-surface-muted p-3 text-sm text-muted">
-                Phiếu đã {STOCK_TAKE_STATUS_LABEL_VI[detail.status].toLowerCase()} — chỉ xem, không
-                sửa được nữa. Phiếu đã xác nhận đã sinh các dòng sổ cái bất biến.
+                Phiếu {STOCK_TAKE_STATUS_LABEL_VI[detail.status].toLowerCase()} — chỉ xem, không sửa
+                được nữa. Phiếu đã xác nhận đã sinh các dòng sổ cái bất biến.
               </p>
             )}
 

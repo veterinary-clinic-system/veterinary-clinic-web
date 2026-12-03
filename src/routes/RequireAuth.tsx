@@ -7,9 +7,13 @@ import { hasAnyPermission } from '@/utils/permissions';
 export function RequireAuth({
   allow,
   permissions: requiredPermissions,
+  forbiddenTitle,
+  forbiddenDescription,
 }: {
   allow?: Role[];
   permissions?: Permission[];
+  forbiddenTitle?: string;
+  forbiddenDescription?: string;
 }) {
   const { user, permissions, isLoading } = useAuth();
   const location = useLocation();
@@ -39,6 +43,8 @@ export function RequireAuth({
 
     return (
       <ForbiddenState
+        title={forbiddenTitle}
+        description={forbiddenDescription}
         backTo={isStaff ? '/staff' : '/'}
         backLabel={isStaff ? 'Về Tổng quan' : 'Về trang chủ'}
       />
