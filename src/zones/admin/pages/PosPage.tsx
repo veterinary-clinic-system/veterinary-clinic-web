@@ -21,6 +21,7 @@ import { CartStatus, PaymentMethod, PaymentStatus, PosProduct } from '@/types/mo
 import { formatCurrency } from '@/utils/format';
 import { getErrorMessage } from '@/utils/errors';
 import { PAYMENT_METHOD_LABEL_VI } from '@/utils/labels';
+import { normalizeNumericInputEvent } from '@/utils/numeric-input';
 
 export function PosPage() {
   const { user } = useAuth();
@@ -253,6 +254,7 @@ export function PosPage() {
                       min={1}
                       defaultValue={line.quantity}
                       key={`${line.id}-${line.quantity}-${quantityResetKey}`}
+                      onChange={normalizeNumericInputEvent}
                       onKeyDown={(e) => {
                         if (e.key !== 'Enter') return;
                         e.preventDefault();
@@ -300,6 +302,7 @@ export function PosPage() {
                     step={1000}
                     defaultValue={view?.discountAmount ?? 0}
                     key={`discount-${cartId}-${view?.discountAmount ?? 0}-${view?.subtotal ?? 0}`}
+                    onChange={normalizeNumericInputEvent}
                     disabled={!cartId || lines.length === 0}
                     title={
                       !cartId || lines.length === 0

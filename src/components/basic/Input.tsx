@@ -1,4 +1,5 @@
-import { InputHTMLAttributes, forwardRef, useId } from 'react';
+import { ChangeEvent, InputHTMLAttributes, forwardRef, useId } from 'react';
+import { normalizeNumericInputEvent } from '@/utils/numeric-input';
 import { FieldWrapper, cn, describedBy } from './utils';
 
 export type InputType = 'text' | 'number' | 'date' | 'time' | 'email' | 'tel' | 'password';
@@ -11,13 +12,20 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label, error, hint, type = 'text', id, className, ...rest },
+  { label, error, hint, type = 'text', id, className, onChange, ...rest },
   ref,
 ) {
   const generatedId = useId();
   const inputId = id ?? `input-${generatedId}`;
   const hintId = hint ? `${inputId}-hint` : undefined;
   const errorId = error ? `${inputId}-error` : undefined;
+
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    if (type === 'number') {
+      normalizeNumericInputEvent(event);
+    }
+    onChange?.(event);
+  }
 
   return (
     <FieldWrapper id={inputId} label={label} error={error} hint={hint}>
@@ -34,6 +42,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           error && 'border-destructive focus:ring-destructive',
           className,
         )}
+        onChange={handleChange}
         {...rest}
       />
     </FieldWrapper>

@@ -342,6 +342,7 @@ export function GoodsReceiptPage() {
         open={formOpen}
         onClose={closeForm}
         title="Lập phiếu nhập kho"
+        className="max-w-2xl"
         footer={
           <>
             <Button variant="secondary" onClick={closeForm}>
@@ -366,22 +367,24 @@ export function GoodsReceiptPage() {
           }}
           className="flex flex-col gap-4"
         >
-          <Combobox
-            label="Đơn đặt hàng"
-            value={selectedPoId}
-            onChange={setSelectedPoId}
-            loading={openOrdersQuery.isLoading}
-            options={(openOrdersQuery.data ?? []).map((order) => ({
-              value: order.id,
-              label: `${order.poCode} — ${order.supplier?.name ?? ''}`,
-            }))}
-            placeholder="Chọn đơn đã gửi nhà cung cấp…"
-          />
-          <DatePicker
-            label="Ngày nhận"
-            value={receivedDate || null}
-            onChange={(value) => setReceivedDate(value ?? '')}
-          />
+          <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[minmax(0,1fr)_12rem]">
+            <Combobox
+              label="Đơn đặt hàng"
+              value={selectedPoId}
+              onChange={setSelectedPoId}
+              loading={openOrdersQuery.isLoading}
+              options={(openOrdersQuery.data ?? []).map((order) => ({
+                value: order.id,
+                label: `${order.poCode} — ${order.supplier?.name ?? ''}`,
+              }))}
+              placeholder="Chọn đơn đã gửi nhà cung cấp…"
+            />
+            <DatePicker
+              label="Ngày nhận"
+              value={receivedDate || null}
+              onChange={(value) => setReceivedDate(value ?? '')}
+            />
+          </div>
 
           {selectedPoId && receivingLines.length === 0 && !selectedPoQuery.isLoading && (
             <p className="rounded border border-border bg-surface-muted p-3 text-sm text-muted">
@@ -392,22 +395,21 @@ export function GoodsReceiptPage() {
           {receivingLines.map((line, index) => (
             <div
               key={line.purchaseOrderItemId}
-              className="flex flex-col gap-3 rounded border border-border p-3"
+              className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-3.5"
             >
-              <div className="flex items-baseline justify-between">
-                <span className="font-medium">{line.itemLabel}</span>
-                <span className="text-sm text-muted">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <span className="font-medium text-foreground">{line.itemLabel}</span>
+                <span className="text-sm text-muted tabular-nums">
                   Đặt {line.ordered}, đã nhận {line.alreadyReceived}, còn{' '}
                   {line.ordered - line.alreadyReceived}
                 </span>
               </div>
-              <div className="flex flex-wrap items-end gap-3">
+              <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-[7.5rem_minmax(0,1fr)_12rem]">
                 <Input
                   label="Thực nhận"
                   type="number"
                   min={0}
                   max={line.ordered - line.alreadyReceived}
-                  className="w-28"
                   value={line.quantity}
                   onChange={(e) => updateLine(index, { quantity: e.target.value })}
                   error={
@@ -417,8 +419,8 @@ export function GoodsReceiptPage() {
                   }
                 />
                 <Input
-                  label="Mã lô"
-                  className="w-40"
+                  label={Number(line.quantity) > 0 ? 'Mã lô *' : 'Mã lô'}
+                  placeholder="VD: LOT-2026-01"
                   value={line.batchNo}
                   onChange={(e) => updateLine(index, { batchNo: e.target.value })}
                   error={
@@ -436,7 +438,10 @@ export function GoodsReceiptPage() {
                       : undefined
                   }
                 />
-                <span className="pb-2 text-sm text-muted">
+              </div>
+              <div className="flex items-center justify-between border-t border-border/60 pt-2 text-sm text-muted">
+                <span>Thành tiền</span>
+                <span className="font-medium tabular-nums text-foreground">
                   {formatCurrency(Number(line.quantity) * line.unitCost)}
                 </span>
               </div>

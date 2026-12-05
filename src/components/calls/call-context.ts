@@ -12,6 +12,10 @@ export interface CallContextValue {
   toggleCam: () => void;
   localStream: MediaStream | null;
   remoteStream: MediaStream | null;
+  /** Luồng âm thanh riêng từ bên kia (tách khỏi video để <audio> không bị reset khi track hình đổi). */
+  remoteAudioStream: MediaStream | null;
+  /** Luồng hình ảnh riêng từ bên kia. */
+  remoteVideoStream: MediaStream | null;
   /** Bên kia đang thực sự gửi hình (track video không bị "muted"). */
   remoteVideoLive: boolean;
 }

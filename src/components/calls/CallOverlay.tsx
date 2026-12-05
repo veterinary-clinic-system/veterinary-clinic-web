@@ -1,28 +1,116 @@
-import { useEffect, useRef, useState } from 'react';
+import { RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Avatar, Button, Icon, IconName, cn } from '@/components/basic';
 import { useCall } from './call-context';
 import { useRingtone } from './use-ringtone';
 
-function MediaView({
-  stream,
-  muted,
-  className,
-  kind,
-}: {
-  stream: MediaStream | null;
-  muted?: boolean;
-  className?: string;
-  kind: 'video' | 'audio';
-}) {
-  const ref = useRef<HTMLVideoElement & HTMLAudioElement>(null);
+function VideoView({ stream, className }: { stream: MediaStream | null; className?: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+
   useEffect(() => {
-    if (ref.current && ref.current.srcObject !== stream) ref.current.srcObject = stream;
+    const el = ref.current;
+    if (!el) return;
+    el.muted = true;
+    if (el.srcObject !== stream) {
+      el.srcObject = stream;
+    }
+    if (!stream) return undefined;
+
+    const tryPlay = () => {
+      const promise = el.play?.();
+      if (promise && typeof promise.catch === 'function') {
+        promise.catch(() => undefined);
+      }
+    };
+
+    tryPlay();
+    el.addEventListener('loadedmetadata', tryPlay);
+    return () => {
+      el.removeEventListener('loadedmetadata', tryPlay);
+    };
   }, [stream]);
-  return kind === 'video' ? (
-    <video ref={ref} autoPlay playsInline muted={muted} className={className} />
-  ) : (
-    <audio ref={ref} autoPlay />
+
+  return <video ref={ref} autoPlay playsInline muted className={className} />;
+}
+
+/**
+ * Thẻ phát âm thanh chuyên dụng cho cả cuộc gọi thoại lẫn video.
+ * Tách khỏi <video> (có thể đang ẩn/chưa có camera) và chủ động gọi .play(),
+ * đồng thời phát hiện trình duyệt chặn tự phát âm thanh (NotAllowedError) để cho người dùng bật lại.
+ */
+function RemoteAudio({
+  audioRef,
+  stream,
+  active,
+  onBlockedChange,
+}: {
+  audioRef: RefObject<HTMLAudioElement>;
+  stream: MediaStream | null;
+  active: boolean;
+  onBlockedChange: (blocked: boolean) => void;
+}) {
+  useEffect(() => {
+    const el = audioRef.current;
+    if (!el) return undefined;
+
+    el.muted = false;
+    el.volume = 1;
+    if (el.srcObject !== stream) {
+      el.srcObject = stream;
+    }
+
+    if (!stream) {
+      onBlockedChange(false);
+      return undefined;
+    }
+
+    let cancelled = false;
+    const tryPlay = () => {
+      if (cancelled || !el.srcObject) return;
+      el.muted = false;
+      el.volume = 1;
+      const promise = el.play?.();
+      if (promise && typeof promise.then === 'function') {
+        promise
+          .then(() => {
+            if (!cancelled) onBlockedChange(false);
+          })
+          .catch((error: unknown) => {
+            if (cancelled) return;
+            const name = error instanceof Error ? error.name : '';
+            if (name === 'NotAllowedError') {
+              onBlockedChange(true);
+            }
+          });
+      }
+    };
+
+    tryPlay();
+
+    const tracks = stream.getAudioTracks();
+    tracks.forEach((track) => track.addEventListener('unmute', tryPlay));
+    stream.addEventListener?.('addtrack', tryPlay);
+    el.addEventListener('loadedmetadata', tryPlay);
+    el.addEventListener('canplay', tryPlay);
+
+    return () => {
+      cancelled = true;
+      tracks.forEach((track) => track.removeEventListener('unmute', tryPlay));
+      stream.removeEventListener?.('addtrack', tryPlay);
+      el.removeEventListener('loadedmetadata', tryPlay);
+      el.removeEventListener('canplay', tryPlay);
+    };
+  }, [audioRef, stream, active, onBlockedChange]);
+
+  // Không dùng display:none để trình duyệt luôn giữ đường giải mã âm thanh WebRTC hoạt động.
+  return (
+    <audio
+      ref={audioRef}
+      autoPlay
+      playsInline
+      data-testid="remote-call-audio"
+      className="pointer-events-none fixed left-0 top-0 h-0 w-0 opacity-0"
+    />
   );
 }
 
@@ -79,15 +167,40 @@ export function CallOverlay() {
   useRingtone(phase === 'incoming' ? 'incoming' : phase === 'outgoing' ? 'outgoing' : null);
   const elapsed = useElapsed(call?.state.phase === 'active' ? call.state.connectedAt : null);
   const primaryRef = useRef<HTMLButtonElement>(null);
+  const remoteAudioRef = useRef<HTMLAudioElement>(null);
+  const [audioBlocked, setAudioBlocked] = useState(false);
 
   useEffect(() => {
     if (phase === 'incoming' || phase === 'outgoing') primaryRef.current?.focus();
+    if (phase === 'idle' || phase === 'ended') setAudioBlocked(false);
   }, [phase]);
 
+  // Gọi đồng bộ ngay trong sự kiện click của người dùng để gỡ chặn autoplay trên Chrome/Safari.
+  const unlockRemoteAudio = useCallback(() => {
+    const el = remoteAudioRef.current;
+    if (!el) return;
+    el.muted = false;
+    el.volume = 1;
+    const promise = el.play?.();
+    if (promise && typeof promise.then === 'function') {
+      promise
+        .then(() => setAudioBlocked(false))
+        .catch(() => {
+          setAudioBlocked(true);
+        });
+    } else {
+      setAudioBlocked(false);
+    }
+  }, []);
+
   if (!call || phase === 'idle') return null;
-  const { state, localStream, remoteStream, remoteVideoLive } = call;
+  const { state, localStream, remoteStream, remoteAudioStream, remoteVideoStream, remoteVideoLive } =
+    call;
   const isVideo = state.media === 'VIDEO';
   const mediaLabel = isVideo ? 'cuộc gọi video' : 'cuộc gọi thoại';
+  const audioStreamForPlayback = remoteAudioStream ?? remoteStream;
+  const videoStreamForPlayback =
+    remoteVideoStream ?? (remoteStream?.getVideoTracks().length ? remoteStream : null);
 
   if (phase === 'incoming') {
     return createPortal(
@@ -143,20 +256,27 @@ export function CallOverlay() {
       role="dialog"
       aria-modal="true"
       aria-label={`${mediaLabel} với ${state.peer.fullName}`}
+      onPointerDown={audioBlocked ? unlockRemoteAudio : undefined}
       className="fixed inset-0 z-[60] flex flex-col bg-foreground text-surface"
     >
+      {/* Luôn phát âm thanh từ bên kia bằng thẻ <audio> độc lập cho cả gọi thoại và gọi video. */}
+      <RemoteAudio
+        audioRef={remoteAudioRef}
+        stream={phase === 'ended' ? null : audioStreamForPlayback}
+        active={phase === 'active'}
+        onBlockedChange={setAudioBlocked}
+      />
+
       <div className="relative flex flex-1 items-center justify-center overflow-hidden">
         {isVideo && (
-          <MediaView
-            kind="video"
-            stream={remoteStream}
+          <VideoView
+            stream={videoStreamForPlayback}
             className={cn(
-              'absolute inset-0 h-full w-full object-cover',
-              !showRemoteVideo && 'hidden',
+              'absolute inset-0 h-full w-full object-cover transition-opacity duration-200',
+              showRemoteVideo ? 'opacity-100' : 'pointer-events-none opacity-0',
             )}
           />
         )}
-        {!isVideo && <MediaView kind="audio" stream={remoteStream} />}
 
         {!showRemoteVideo && (
           <div className="flex flex-col items-center px-6 text-center">
@@ -183,10 +303,8 @@ export function CallOverlay() {
         )}
 
         {isVideo && localStream && localStream.getVideoTracks().length > 0 && phase !== 'ended' && (
-          <MediaView
-            kind="video"
+          <VideoView
             stream={localStream}
-            muted
             className={cn(
               'absolute bottom-4 right-4 aspect-[3/4] w-28 rounded-lg border border-surface/30 object-cover sm:w-40',
               !state.camOn && 'invisible',
@@ -195,16 +313,30 @@ export function CallOverlay() {
         )}
       </div>
 
-      {state.localMediaMissing && phase !== 'ended' && (
+      {audioBlocked && phase !== 'ended' && (
+        <div className="flex justify-center px-6 pb-3">
+          <button
+            type="button"
+            onClick={unlockRemoteAudio}
+            className="inline-flex items-center gap-2 rounded-full bg-warning px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-md transition-colors hover:bg-warning/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface"
+          >
+            <Icon name="bell" className="!h-4 !w-4" />
+            Trình duyệt đang chặn loa — Bấm để bật âm thanh cuộc gọi
+          </button>
+        </div>
+      )}
+
+      {(state.localMediaMissing || state.localAudioMissing) && phase !== 'ended' && (
         <p role="status" className="px-6 pb-2 text-center text-sm text-surface/80">
-          Không truy cập được micro/camera — bạn vẫn nghe và xem được bên kia. Kiểm tra quyền thiết
-          bị của trình duyệt.
+          {state.localMediaMissing
+            ? 'Không truy cập được micro/camera — bạn vẫn nghe và xem được bên kia, nhưng bên kia sẽ không nghe được bạn. Hãy kiểm tra quyền thiết bị của trình duyệt.'
+            : 'Không truy cập được micro — bạn vẫn nghe được bên kia, nhưng bên kia sẽ không nghe được giọng nói của bạn. Hãy kiểm tra quyền micro của trình duyệt.'}
         </p>
       )}
 
       {phase !== 'ended' && (
         <div className="flex items-center justify-center gap-4 pb-8 pt-4">
-          {!state.localMediaMissing && (
+          {!state.localAudioMissing && (
             <ControlButton
               icon={state.micOn ? 'mic' : 'mic-off'}
               label={state.micOn ? 'Tắt micro' : 'Bật micro'}

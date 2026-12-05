@@ -408,8 +408,9 @@ sang `Modal`; ba tab danh mục còn lại (xem mục 6).
 
 Hộp thoại của trình duyệt (`window.prompt` / `alert` / `confirm`) **không còn được dùng**:
 chúng chặn cả tab, không định dạng được nên không nói rõ đang thao tác trên bản ghi nào,
-và không kiểm tra được đầu vào trước khi đóng. Ba chỗ từng dùng chúng nay là
-`CancelAppointmentDialog`, `MarkNoShowDialog`, `CancelQueueEntryDialog`.
+và không kiểm tra được đầu vào trước khi đóng. Các chỗ từng dùng chúng nay đều chuyển sang
+hộp thoại đặc trưng của VetCare (`ConfirmDialog`, `CheckInDateMismatchDialog`,
+`CancelAppointmentDialog`, `MarkNoShowDialog`, `CancelQueueEntryDialog`).
 
 `DataTable` bằng `Table` cộng thanh công cụ (tìm kiếm, bộ lọc, chọn cột) cộng hành động
 hàng loạt cộng hành động trên từng hàng. Các trang admin dùng `DataTable`; các bảng nhúng

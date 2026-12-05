@@ -22,9 +22,17 @@ import { AppointmentStatus } from '@/types/enums';
 import { Appointment } from '@/types/models';
 import { APPOINTMENT_STATUS_TONE } from '@/utils/appointment-status';
 import { getErrorMessage } from '@/utils/errors';
-import { formatDate, formatTime, isDeletedPhone, maskDeletedPhone } from '@/utils/format';
+import {
+  formatDate,
+  formatTime,
+  isDeletedPhone,
+  maskDeletedPhone,
+  todayLocalIso,
+  toVnDateKey,
+} from '@/utils/format';
 import { APPOINTMENT_STATUS_LABEL_VI } from '@/utils/labels';
 import { displayPetName } from '@/utils/pet-name';
+import { CheckInDateMismatchDialog } from '../appointments/CheckInDateMismatchDialog';
 import { MarkNoShowDialog } from '../appointments/MarkNoShowDialog';
 
 const LIMIT = 20;
@@ -46,6 +54,8 @@ export function AppointmentsListPage() {
   const [status, setStatus] = useState<AppointmentStatus | ''>('');
   const [page, setPage] = useState(1);
   const [noShowTarget, setNoShowTarget] = useState<Appointment | null>(null);
+  const [checkInConfirmTarget, setCheckInConfirmTarget] = useState<Appointment | null>(null);
+  const [checkInConfirmError, setCheckInConfirmError] = useState<string | null>(null);
 
   const branchesQuery = useQuery({ queryKey: ['branches'], queryFn: () => branchesApi.list() });
   const doctorsQuery = useQuery({
@@ -68,14 +78,24 @@ export function AppointmentsListPage() {
   });
 
   const checkInMutation = useMutation({
-    mutationFn: (appointmentId: string) => queueApi.checkIn({ appointmentId }),
+    mutationFn: ({ appointmentId }: { appointmentId: string; fromDialog?: boolean }) =>
+      queueApi.checkIn({ appointmentId }),
     onSuccess: (entry) => {
+      setCheckInConfirmTarget(null);
+      setCheckInConfirmError(null);
       toast.show(`Đã tiếp nhận — số thứ tự ${entry.ticketNumber}.`, 'success');
       void queryClient.invalidateQueries({ queryKey: ['appointments-list'] });
       void queryClient.invalidateQueries({ queryKey: ['staff-appointments'] });
       void queryClient.invalidateQueries({ queryKey: ['queue'] });
     },
-    onError: (error) => toast.show(getErrorMessage(error), 'error'),
+    onError: (error, variables) => {
+      const message = getErrorMessage(error);
+      if (variables.fromDialog) {
+        setCheckInConfirmError(message);
+        return;
+      }
+      toast.show(message, 'error');
+    },
   });
 
   const confirmMutation = useMutation({
@@ -90,17 +110,12 @@ export function AppointmentsListPage() {
   });
 
   function handleCheckIn(appointment: Appointment) {
-    const apptDate = formatDate(appointment.startAt);
-    const todayDate = formatDate(new Date());
-    if (
-      apptDate !== todayDate &&
-      !window.confirm(
-        `Lịch hẹn này vào ngày ${apptDate} (khác hôm nay ${todayDate}). Bạn vẫn muốn check-in ngay?`,
-      )
-    ) {
+    if (toVnDateKey(appointment.startAt) !== todayLocalIso()) {
+      setCheckInConfirmError(null);
+      setCheckInConfirmTarget(appointment);
       return;
     }
-    checkInMutation.mutate(appointment.id);
+    checkInMutation.mutate({ appointmentId: appointment.id });
   }
 
   const columns: DataColumn<Appointment>[] = [
@@ -296,7 +311,9 @@ export function AppointmentsListPage() {
                 size="sm"
                 className="whitespace-nowrap px-2 py-1"
                 loading={
-                  checkInMutation.isPending && checkInMutation.variables === appointment.id
+                  checkInMutation.isPending &&
+                  checkInMutation.variables?.appointmentId === appointment.id &&
+                  !checkInMutation.variables?.fromDialog
                 }
                 onClick={() => handleCheckIn(appointment)}
               >
@@ -313,6 +330,24 @@ export function AppointmentsListPage() {
             </div>
           ) : null
         }
+      />
+
+      <CheckInDateMismatchDialog
+        appointment={checkInConfirmTarget}
+        loading={
+          checkInMutation.isPending &&
+          checkInMutation.variables?.appointmentId === checkInConfirmTarget?.id
+        }
+        error={checkInConfirmError}
+        onCancel={() => {
+          if (checkInMutation.isPending) return;
+          setCheckInConfirmTarget(null);
+          setCheckInConfirmError(null);
+        }}
+        onConfirm={(appointment) => {
+          setCheckInConfirmError(null);
+          checkInMutation.mutate({ appointmentId: appointment.id, fromDialog: true });
+        }}
       />
 
       <MarkNoShowDialog appointment={noShowTarget} onClose={() => setNoShowTarget(null)} />

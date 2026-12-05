@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { catalogApi } from '@/api/catalog.api';
 import { ItemType, Service } from '@/types/models';
 import { formatCurrency } from '@/utils/format';
+import { normalizeNumericInputEvent } from '@/utils/numeric-input';
 import { CategorySelect, PAGE_SIZE, TabPagination, TabTableStates } from '../shared';
 import { ImageUpload } from '@/components/ImageUpload';
 import { DEFAULT_ITEM_IMAGE } from '@/utils/media-assets';
@@ -102,8 +103,8 @@ export function ServicesTab() {
         </div>
         <input required placeholder="Tên dịch vụ" value={form.itemName} onChange={(e) => setForm({ ...form, itemName: e.target.value })} className="rounded border border-border bg-surface px-3 py-2 text-sm" />
         <input placeholder="Mô tả" value={form.describe} onChange={(e) => setForm({ ...form, describe: e.target.value })} className="rounded border border-border bg-surface px-3 py-2 text-sm" />
-        <input required type="number" placeholder="Giá (VND)" value={form.unitPrice} onChange={(e) => setForm({ ...form, unitPrice: e.target.value })} className="w-32 rounded border border-border bg-surface px-3 py-2 text-sm" />
-        <input required type="number" placeholder="Thời lượng (phút)" value={form.durationMinutes} onChange={(e) => setForm({ ...form, durationMinutes: e.target.value })} className="w-36 rounded border border-border bg-surface px-3 py-2 text-sm" />
+        <input required type="number" placeholder="Giá (VND)" value={form.unitPrice} onChange={(e) => setForm({ ...form, unitPrice: normalizeNumericInputEvent(e) })} className="w-32 rounded border border-border bg-surface px-3 py-2 text-sm" />
+        <input required type="number" placeholder="Thời lượng (phút)" value={form.durationMinutes} onChange={(e) => setForm({ ...form, durationMinutes: normalizeNumericInputEvent(e) })} className="w-36 rounded border border-border bg-surface px-3 py-2 text-sm" />
         <input placeholder="Chuyên khoa yêu cầu (tùy chọn)" value={form.requiresSpecialization} onChange={(e) => setForm({ ...form, requiresSpecialization: e.target.value })} className="rounded border border-border bg-surface px-3 py-2 text-sm" />
         <CategorySelect
           itemType={ItemType.SERVICE}
@@ -158,10 +159,10 @@ export function ServicesTab() {
                     <input value={editForm.describe} onChange={(e) => setEditForm({ ...editForm, describe: e.target.value })} className="w-full rounded border border-border bg-surface px-2 py-1" />
                   </td>
                   <td className="px-2.5 py-2">
-                    <input type="number" value={editForm.unitPrice} onChange={(e) => setEditForm({ ...editForm, unitPrice: e.target.value })} className="w-24 rounded border border-border bg-surface px-2 py-1 text-right tabular-nums" />
+                    <input type="number" value={editForm.unitPrice} onChange={(e) => setEditForm({ ...editForm, unitPrice: normalizeNumericInputEvent(e) })} className="w-24 rounded border border-border bg-surface px-2 py-1 text-right tabular-nums" />
                   </td>
                   <td className="px-2.5 py-2">
-                    <input type="number" value={editForm.durationMinutes} onChange={(e) => setEditForm({ ...editForm, durationMinutes: e.target.value })} className="w-20 rounded border border-border bg-surface px-2 py-1 text-right tabular-nums" />
+                    <input type="number" value={editForm.durationMinutes} onChange={(e) => setEditForm({ ...editForm, durationMinutes: normalizeNumericInputEvent(e) })} className="w-20 rounded border border-border bg-surface px-2 py-1 text-right tabular-nums" />
                   </td>
                   <td className="px-2.5 py-2">
                     <input value={editForm.requiresSpecialization} onChange={(e) => setEditForm({ ...editForm, requiresSpecialization: e.target.value })} className="w-full rounded border border-border bg-surface px-2 py-1" />

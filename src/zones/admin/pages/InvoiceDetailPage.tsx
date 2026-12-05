@@ -9,6 +9,7 @@ import { SepayTransferInfo } from '@/components/SepayTransferInfo';
 import { InvoiceStatus, PaymentMethod, PaymentStatus } from '@/types/enums';
 import { formatCurrency, formatDate, formatDateTime } from '@/utils/format';
 import { getErrorMessage } from '@/utils/errors';
+import { normalizeNumericInputEvent } from '@/utils/numeric-input';
 import {
   INVOICE_SOURCE_LABEL_VI,
   INVOICE_STATUS_LABEL_VI,
@@ -333,7 +334,7 @@ export function InvoiceDetailPage() {
                 min={1}
                 max={outstanding}
                 value={amount}
-                onChange={(e) => setAmount(e.target.value)}
+                onChange={(e) => setAmount(normalizeNumericInputEvent(e))}
                 placeholder={String(outstanding)}
                 className="w-40 rounded border border-border bg-surface px-3 py-2 text-sm tabular-nums"
               />

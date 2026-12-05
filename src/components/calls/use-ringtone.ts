@@ -22,6 +22,9 @@ export function useRingtone(kind: 'incoming' | 'outgoing' | null) {
 
     const beep = () => {
       try {
+        if (ctx.state === 'suspended') {
+          void ctx.resume().catch(() => undefined);
+        }
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.frequency.value = kind === 'incoming' ? 660 : 440;

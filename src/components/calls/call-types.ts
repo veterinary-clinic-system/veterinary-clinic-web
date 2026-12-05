@@ -20,6 +20,8 @@ export interface CallState {
   camOn: boolean;
   /** Không lấy được micro/camera: vẫn nghe/xem được bên kia. */
   localMediaMissing: boolean;
+  /** Không lấy được micro (kể cả khi vẫn mở được camera): bên kia sẽ không nghe được tiếng mình. */
+  localAudioMissing: boolean;
   /** Câu hiện ở màn hình kết thúc. */
   endedText: string | null;
 }
@@ -35,6 +37,7 @@ export const IDLE_CALL: CallState = {
   micOn: true,
   camOn: true,
   localMediaMissing: false,
+  localAudioMissing: false,
   endedText: null,
 };
 
