@@ -33,28 +33,77 @@ import { displayPetName } from '@/utils/pet-name';
 import { CancelAppointmentDialog } from '../components/CancelAppointmentDialog';
 import { InvoicePayButton } from '../pet-profile/InvoicePayButton';
 
+type TimedEntry = TimelineEntry & { sortAt: number };
+
+const toMs = (value: string | null | undefined): number => {
+  const ms = value ? new Date(value).getTime() : NaN;
+  return Number.isFinite(ms) ? ms : Number.MAX_SAFE_INTEGER;
+};
+
 function buildTimeline(appointment: Appointment): TimelineEntry[] {
   const status = appointment.status as AppointmentStatus;
+  const isClosed =
+    status === AppointmentStatus.CANCELLED || status === AppointmentStatus.NO_SHOW;
+  const createdAt = (appointment as Appointment & { createdAt?: string }).createdAt;
 
-  const entries: TimelineEntry[] = [
-    {
-      id: 'scheduled',
-      time: formatDateTime(appointment.startAt),
-      title: 'Giờ hẹn khám',
-      description: appointment.service?.item.itemName,
-      tone: 'default',
-    },
-    {
+  const entries: TimedEntry[] = [];
+
+  if (createdAt) {
+    entries.push({
+      id: 'created',
+      sortAt: toMs(createdAt),
+      time: formatDateTime(createdAt),
+      title: 'Đặt lịch thành công',
+      tone: 'muted',
+    });
+  }
+
+  entries.push({
+    id: 'scheduled',
+    sortAt: toMs(appointment.startAt),
+    time: formatDateTime(appointment.startAt),
+    title: isClosed ? 'Giờ hẹn khám (không diễn ra)' : 'Giờ hẹn khám',
+    description: appointment.service?.item.itemName,
+    tone: isClosed ? 'muted' : 'default',
+  });
+
+  // Lịch đã hủy / không đến thì không còn "Dự kiến kết thúc".
+  if (!isClosed && status !== AppointmentStatus.COMPLETED) {
+    entries.push({
       id: 'expected-end',
+      sortAt: toMs(appointment.endAt),
       time: formatDateTime(appointment.endAt),
       title: 'Dự kiến kết thúc',
       tone: 'muted',
-    },
-  ];
+    });
+  }
+
+  const summary = appointment.paymentSummary;
+  if (summary?.paidAt && summary.paidAmount > 0) {
+    entries.push({
+      id: 'paid',
+      sortAt: toMs(summary.paidAt),
+      time: formatDateTime(summary.paidAt),
+      title: 'Đã thanh toán',
+      description: formatCurrency(summary.paidAmount),
+      tone: 'success',
+    });
+  }
+  if (summary?.refundedAt && (summary.refundedAmount ?? 0) > 0) {
+    entries.push({
+      id: 'refunded',
+      sortAt: toMs(summary.refundedAt),
+      time: formatDateTime(summary.refundedAt),
+      title: 'Đã hoàn tiền',
+      description: formatCurrency(summary.refundedAmount ?? 0),
+      tone: 'success',
+    });
+  }
 
   if (appointment.cancelledAt) {
     entries.push({
       id: 'cancelled',
+      sortAt: toMs(appointment.cancelledAt),
       time: formatDateTime(appointment.cancelledAt),
       title: status === AppointmentStatus.NO_SHOW ? 'Ghi nhận không đến' : 'Lịch hẹn đã hủy',
       description: (
@@ -68,16 +117,39 @@ function buildTimeline(appointment: Appointment): TimelineEntry[] {
       tone: 'danger',
     });
   } else if (status === AppointmentStatus.COMPLETED) {
+    const completedAt =
+      (appointment as Appointment & { updatedAt?: string }).updatedAt ?? appointment.endAt;
     entries.push({
       id: 'completed',
-      time: formatDateTime((appointment as Appointment & { updatedAt?: string }).updatedAt ?? appointment.endAt),
+      sortAt: toMs(completedAt),
+      time: formatDateTime(completedAt),
       title: 'Buổi khám đã hoàn tất',
       description: 'Chẩn đoán và đơn thuốc đã được lưu vào hồ sơ của bé.',
       tone: 'success',
     });
   }
 
-  return entries;
+  // Sắp xếp theo đúng trình tự thời gian thực tế (cũ → mới).
+  return entries
+    .map((entry, index) => ({ entry, index }))
+    .sort((a, b) => a.entry.sortAt - b.entry.sortAt || a.index - b.index)
+    .map(({ entry: { sortAt: _sortAt, ...rest } }) => rest);
+}
+
+/** Trạng thái hoàn tiền cho lịch đã hủy/không đến nhưng đã thu tiền. */
+function getRefundInfo(appointment: Appointment): string | null {
+  const status = appointment.status as AppointmentStatus;
+  const summary = appointment.paymentSummary;
+  if (status !== AppointmentStatus.CANCELLED && status !== AppointmentStatus.NO_SHOW) return null;
+  if (!summary || (summary.paidAmount <= 0 && (summary.refundedAmount ?? 0) <= 0)) return null;
+  const refunded = summary.refundedAmount ?? 0;
+  if (refunded > 0 && refunded >= summary.paidAmount) {
+    return `Đã hoàn đủ ${formatCurrency(refunded)}`;
+  }
+  if (refunded > 0) {
+    return `Đã hoàn ${formatCurrency(refunded)} / ${formatCurrency(summary.paidAmount)}`;
+  }
+  return `Chưa hoàn tiền (${formatCurrency(summary.paidAmount)}) — vui lòng liên hệ chi nhánh để được hỗ trợ hoàn tiền`;
 }
 
 export function MyAppointmentDetailPage() {
@@ -250,10 +322,14 @@ export function MyAppointmentDetailPage() {
                       <AppointmentPaymentSummaryBadge
                         summary={appointment.paymentSummary}
                         appointmentStatus={status}
+                        showMethod={false}
                         showAmounts
                       />
                     ),
                   },
+                  ...(getRefundInfo(appointment)
+                    ? [{ label: 'Hoàn tiền', value: getRefundInfo(appointment) }]
+                    : []),
                   ...(formatPaymentMethods(appointment.paymentSummary)
                     ? [
                         {
@@ -270,7 +346,10 @@ export function MyAppointmentDetailPage() {
                         },
                       ]
                     : []),
-                  { label: 'Kết thúc dự kiến', value: formatDateTime(appointment.endAt) },
+                  ...(status === AppointmentStatus.CANCELLED ||
+                  status === AppointmentStatus.NO_SHOW
+                    ? []
+                    : [{ label: 'Kết thúc dự kiến', value: formatDateTime(appointment.endAt) }]),
                 ]}
               />
               {payableInvoiceId && (

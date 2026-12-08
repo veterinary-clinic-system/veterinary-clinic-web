@@ -1,3 +1,4 @@
+import { PASSWORD_POLICY_HINT, checkPasswordPolicy } from '@/utils/password-policy';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -97,11 +98,11 @@ export function RegisterPage() {
           label="Mật khẩu"
           type="password"
           autoComplete="new-password"
-          hint="Ít nhất 6 ký tự."
+          hint={PASSWORD_POLICY_HINT}
           error={errors.password?.message}
           {...register('password', {
             required: 'Vui lòng nhập mật khẩu',
-            minLength: { value: 6, message: 'Mật khẩu cần ít nhất 6 ký tự' },
+            validate: checkPasswordPolicy,
           })}
         />
 

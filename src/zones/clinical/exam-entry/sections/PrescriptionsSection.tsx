@@ -5,6 +5,7 @@ import { examinationsApi } from '@/api/examinations.api';
 import { Button, Input, Select, useToast } from '@/components/basic';
 import { MedicalRecord, Medication, Prescription } from '@/types/models';
 import { MEDICATION_ROUTE_LABEL_VI, MedicationRoute, PRESCRIPTION_STATUS_LABEL_VI } from '@/types/enums';
+import { prescriptionLineParts } from '@/utils/prescription-format';
 import { extractApiMessage } from '../api-utils';
 import { Section } from '../Section';
 
@@ -107,10 +108,20 @@ export function PrescriptionsSection({
               <ul className="list-inside list-disc">
                 {prescription.items.map((item) => (
                   <li key={item.id}>
-                    {item.medication?.item.itemName ?? item.medicationId} — {item.quantity}{' '}
-                    {item.medication?.unit ?? ''} — {item.dosage}
-                    {item.frequency ? ` — ${item.frequency}` : ''} — {item.durationDays} ngày —{' '}
-                    {MEDICATION_ROUTE_LABEL_VI[item.route] ?? item.route}
+                    <span className="font-medium text-foreground">
+                      {item.medication?.item.itemName ?? item.medicationId}
+                    </span>
+                    {' — '}
+                    {[
+                      ...prescriptionLineParts({
+                        quantity: item.quantity,
+                        dosage: item.dosage,
+                        frequency: item.frequency,
+                        durationDays: item.durationDays,
+                        unit: item.medication?.unit,
+                      }),
+                      MEDICATION_ROUTE_LABEL_VI[item.route] ?? item.route,
+                    ].join(' · ')}
                     {item.instructions ? ` — ${item.instructions}` : ''}
                   </li>
                 ))}
@@ -158,12 +169,12 @@ export function PrescriptionsSection({
                   onChange={(e) => updateLine(index, { quantity: e.target.value })}
                 />
                 <Input
-                  placeholder="Liều dùng"
+                  placeholder="Liều mỗi lần"
                   value={line.dosage}
                   onChange={(e) => updateLine(index, { dosage: e.target.value })}
                 />
                 <Input
-                  placeholder="Tần suất"
+                  placeholder="Số lần/ngày"
                   value={line.frequency}
                   onChange={(e) => updateLine(index, { frequency: e.target.value })}
                 />

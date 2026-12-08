@@ -1,6 +1,6 @@
 import { SlotStatus } from '@/types/enums';
 import { DayAvailability, SlotInfo } from '@/types/models';
-import { formatDayMonth, formatWeekdayDayMonth } from '@/utils/format';
+import { formatDayMonth, formatWeekday, formatWeekdayDayMonth } from '@/utils/format';
 import { slotFitsService } from '../slot-fit';
 import { SelectedSlot } from '../types';
 
@@ -18,8 +18,8 @@ export function SlotGrid({
   const rowTimes = Array.from(new Set(days.flatMap((d) => d.slots.map((s) => s.start)))).sort();
 
   return (
-    <div className="mt-4 overflow-x-auto">
-      <table className="w-full min-w-[640px] border-collapse text-sm">
+    <div className="mt-4 w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain pb-1">
+      <table className="w-full min-w-[560px] table-fixed border-collapse text-sm">
         <caption className="sr-only">
           Khung giờ còn trống theo ngày. Ô bị làm mờ là đã qua, đã kín, hoặc không đủ{' '}
           {serviceDuration} phút liên tục cho dịch vụ đã chọn.
@@ -28,7 +28,7 @@ export function SlotGrid({
           <tr>
             <th
               scope="col"
-              className="whitespace-nowrap border-b border-border p-2 text-left text-muted"
+              className="w-14 whitespace-nowrap border-b border-border p-2 text-left align-bottom text-muted"
             >
               Giờ
             </th>
@@ -36,11 +36,17 @@ export function SlotGrid({
               <th
                 key={day.date}
                 scope="col"
-                className="whitespace-nowrap border-b border-border p-2 text-center font-medium text-foreground"
+                title={formatWeekdayDayMonth(day.date)}
+                className="border-b border-border px-1 py-2 text-center align-bottom font-medium leading-tight text-foreground"
               >
-                {formatWeekdayDayMonth(day.date)}
+                <span className="block whitespace-nowrap">{formatWeekday(day.date)}</span>
+                <span className="block whitespace-nowrap text-xs font-normal tabular-nums text-muted">
+                  {formatDayMonth(day.date)}
+                </span>
                 {!day.isBranchOpen && (
-                  <span className="block text-xs font-normal text-muted">(Đóng cửa)</span>
+                  <span className="block whitespace-nowrap text-xs font-normal text-muted">
+                    Đóng cửa
+                  </span>
                 )}
               </th>
             ))}
@@ -123,7 +129,7 @@ function SlotCell({
         }
         onClick={() => onSelect({ ...slot, dayDate: day.date })}
         className={
-          'w-full rounded-lg px-2 py-1.5 text-xs font-medium ' +
+          'w-full rounded-lg px-1 py-1.5 text-xs font-medium tabular-nums ' +
           (isSelected
             ? 'bg-primary text-primary-foreground'
             : isFree

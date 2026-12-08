@@ -4,6 +4,7 @@ import { PermissionCode, permissionsApi } from '@/api/permissions.api';
 import {
   Badge,
   Button,
+  Icon,
   Skeleton,
   useToast,
 } from '@/components/basic';
@@ -199,8 +200,9 @@ export function RolePermissionsPage() {
                             onClick={() => resetMutation.mutate(role)}
                             title="Khôi phục bộ quyền mặc định"
                             aria-label={`Khôi phục bộ quyền mặc định cho ${ROLE_LABEL_VI[role]}`}
+                            className={dirty ? 'text-foreground' : 'text-muted/70 hover:text-foreground'}
                           >
-                            ↺
+                            <Icon name="history" className="h-4 w-4" />
                           </Button>
                         </div>
                       )}

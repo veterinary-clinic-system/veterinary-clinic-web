@@ -279,7 +279,7 @@ export function PublicPaymentPage() {
   );
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
+    <div className="mx-auto max-w-3xl px-4 py-10">
       <Card>
         <CardBody className="p-6 sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">

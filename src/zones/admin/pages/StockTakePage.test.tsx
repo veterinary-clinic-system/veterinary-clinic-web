@@ -135,7 +135,7 @@ describe('StockTakePage live counting, atomic confirm & null item safety (FIX-17
 
     expect(countInput.value).toBe('5');
     expect(screen.getByText('Đã đếm 1/2 dòng.')).toBeTruthy();
-    expect(screen.getByText('-5')).toBeTruthy();
+    expect(screen.getByText('\u22125')).toBeTruthy();
     expect(saveBtn.disabled).toBe(false);
     expect(confirmTriggerBtn.disabled).toBe(false);
 

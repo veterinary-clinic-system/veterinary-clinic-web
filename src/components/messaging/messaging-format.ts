@@ -32,3 +32,11 @@ export function formatDayDivider(value: string, now: Date = new Date()): string 
 export function formatMessageTime(value: string): string {
   return formatTime(value);
 }
+
+/**
+ * Gắn từ cuối rất ngắn (vd. "ạ", "nhé", "nha") vào từ trước bằng khoảng trắng không ngắt,
+ * tránh tình trạng 1 chữ đơn lẻ bị rớt xuống dòng riêng trong bong bóng chat.
+ */
+export function keepLastWordTogether(text: string): string {
+  return text.replace(/ (\S{1,3})(\s*)$/u, ' $1$2');
+}

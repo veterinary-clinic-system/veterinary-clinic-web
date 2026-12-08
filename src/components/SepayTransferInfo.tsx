@@ -109,10 +109,10 @@ export function SepayTransferInfo({ ticket, className, compact = false }: SepayT
           {formatBankDisplay(ticket.bankCode, ticket.bankName)}
         </dd>
       </div>
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <dt className="shrink-0 text-muted">Số tài khoản</dt>
-        <dd className="flex min-w-0 items-center justify-end gap-2">
-          <span className="select-all truncate font-mono font-medium text-foreground">
+        <dd className="ml-auto flex max-w-full items-center justify-end gap-2">
+          <span className="select-all whitespace-nowrap font-mono font-medium tabular-nums text-foreground">
             {ticket.accountNumber}
           </span>
           {renderCopyButton('accountNumber', ticket.accountNumber, 'Sao chép số tài khoản')}
@@ -124,10 +124,10 @@ export function SepayTransferInfo({ ticket, className, compact = false }: SepayT
           {formatCurrency(ticket.amount)}
         </dd>
       </div>
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <dt className="shrink-0 text-muted">Nội dung CK</dt>
-        <dd className="flex min-w-0 items-center justify-end gap-2">
-          <span className="select-all break-all text-right font-mono font-semibold text-foreground">
+        <dd className="ml-auto flex max-w-full items-center justify-end gap-2">
+          <span className="select-all whitespace-nowrap text-right font-mono font-semibold text-foreground">
             {ticket.transferContent}
           </span>
           {renderCopyButton(

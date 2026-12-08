@@ -23,7 +23,7 @@ export function PublicFooter() {
               aria-hidden="true"
               className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground"
             >
-              <Icon name="stethoscope" className="h-4 w-4" />
+              <Icon name="paw" className="h-4 w-4" />
             </span>
             VetCare
           </p>

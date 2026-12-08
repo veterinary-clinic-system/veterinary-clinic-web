@@ -100,7 +100,14 @@ export function StockTakePage() {
   }, [detailQuery.data]);
 
   const detail = detailQuery.data;
-  const items = useMemo(() => detail?.items ?? [], [detail?.items]);
+  // Sắp xếp các dòng theo mã hàng (SP…, TH…, VX…) để dễ đối chiếu khi kiểm đếm.
+  const items = useMemo(
+    () =>
+      [...(detail?.items ?? [])].sort((a, b) =>
+        (a.item?.code ?? '').localeCompare(b.item?.code ?? '', 'vi', { numeric: true }),
+      ),
+    [detail?.items],
+  );
   const isDraft = detail?.status === StockTakeStatus.DRAFT;
 
   const {
@@ -559,10 +566,11 @@ export function StockTakePage() {
                 {
                   key: 'discrepancy',
                   header: 'Chênh lệch',
-                  width: '120px',
-                  minWidth: '110px',
+                  width: '140px',
+                  minWidth: '130px',
                   align: 'center',
-                  className: 'whitespace-nowrap font-medium',
+                  headerClassName: 'whitespace-nowrap text-center',
+                  className: 'whitespace-nowrap font-medium tabular-nums',
                   render: (row) => {
                     if (isDraft && row.countedQuantity !== null && parseCountValue(counts[row.id]) === null) {
                       return <span className="text-xs font-medium text-danger">cần nhập số</span>;
@@ -576,7 +584,7 @@ export function StockTakePage() {
                     if (diff === 0) return <span className="font-normal text-muted">khớp</span>;
                     return (
                       <span className={diff > 0 ? 'text-success' : 'text-danger'}>
-                        {diff > 0 ? `+${diff}` : diff}
+                        {formatSignedDiff(diff)}
                       </span>
                     );
                   },
@@ -689,7 +697,7 @@ export function StockTakePage() {
                       <span className="shrink-0 tabular-nums">
                         {line.systemQuantity} → {counted}{' '}
                         <strong className={diff > 0 ? 'text-success' : 'text-danger'}>
-                          ({diff > 0 ? `+${diff}` : diff})
+                          ({formatSignedDiff(diff)})
                         </strong>
                       </span>
                     </li>
@@ -707,4 +715,11 @@ export function StockTakePage() {
       />
     </div>
   );
+}
+
+/** "+5" / "−23" — dùng dấu trừ Unicode dính liền với số, không bị tách như dấu gạch nối. */
+function formatSignedDiff(diff: number): string {
+  if (diff > 0) return `+${diff}`;
+  if (diff < 0) return `−${Math.abs(diff)}`;
+  return '0';
 }

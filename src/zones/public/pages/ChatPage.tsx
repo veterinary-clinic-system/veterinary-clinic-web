@@ -1,5 +1,6 @@
 import { ChangeEvent, FormEvent, Fragment, ReactNode, useEffect, useRef, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { branchesApi } from '@/api/branches.api';
 import { Link } from 'react-router-dom';
 import { aiChatApi, AiChatBooking, AiChatDraft, AiChatResponse } from '@/api/prescreening.api';
 import { filesApi } from '@/api/files.api';
@@ -570,6 +571,8 @@ export function ChatPage() {
                   </div>
                 )}
 
+                {isLatest && response?.triage?.priorityColor === 'RED' && <EmergencyCallButtons />}
+
                 {isLatest &&
                   response &&
                   response.quickReplies.length > 0 &&
@@ -759,6 +762,27 @@ export function ChatPage() {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Ca Đỏ - Cấp cứu: nút gọi thẳng hotline từng chi nhánh (tel:), không bắt khách tự tra số. */
+function EmergencyCallButtons() {
+  const { data: branches } = useQuery({ queryKey: ['branches'], queryFn: branchesApi.list });
+  const withPhone = (branches ?? []).filter((branch) => branch.phone);
+  if (withPhone.length === 0) return null;
+  return (
+    <div className="flex flex-wrap gap-2 pt-1" aria-label="Gọi hotline cấp cứu">
+      {withPhone.map((branch) => (
+        <a
+          key={branch.id}
+          href={`tel:${branch.phone.replace(/\s/g, '')}`}
+          className="inline-flex items-center gap-1.5 rounded-full bg-danger px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-90"
+        >
+          <Icon name="phone" className="h-3.5 w-3.5" />
+          Gọi cấp cứu {branch.branchName.replace(/^Phòng khám thú y\s*/i, '')} · {branch.phone}
+        </a>
+      ))}
     </div>
   );
 }

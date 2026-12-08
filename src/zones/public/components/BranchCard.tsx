@@ -41,7 +41,7 @@ export function BranchCard({ branch }: { branch: Branch }) {
       <h3 className="text-base font-semibold text-foreground">{branch.branchName}</h3>
       {branch.description && <p className="mt-1.5 text-sm text-muted">{branch.description}</p>}
 
-      <dl className="mt-4 space-y-2 text-sm">
+      <dl className="mt-4 flex-1 space-y-2 text-sm">
         <div className="flex gap-2">
           <dt className="sr-only">Địa chỉ</dt>
           <Icon name="map-pin" className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
@@ -63,7 +63,13 @@ export function BranchCard({ branch }: { branch: Branch }) {
             <dd className="min-w-0 space-y-0.5 text-foreground">
               {hours.map((group) => (
                 <p key={group.days}>
-                  {group.days}: <span className="tabular-nums">{group.time}</span>
+                  <span className="whitespace-nowrap">{group.days}:</span>{' '}
+                  {group.time.split(', ').map((range, idx, all) => (
+                    <span key={range}>
+                      <span className="whitespace-nowrap tabular-nums">{range}</span>
+                      {idx < all.length - 1 ? ', ' : ''}
+                    </span>
+                  ))}
                 </p>
               ))}
             </dd>

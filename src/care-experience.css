@@ -342,8 +342,12 @@
   transition: width 0.4s;
 }
 .booking-step-content {
+  min-width: 0;
   padding: 26px;
   animation: pet-enter 0.35s both;
+}
+.booking-step-content > section {
+  min-width: 0;
 }
 .booking-step-content section > h2 {
   font-size: 24px;

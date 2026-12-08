@@ -1,3 +1,4 @@
+import { PASSWORD_POLICY_HINT } from '@/utils/password-policy';
 import { FormEvent, useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { branchesApi } from '@/api/branches.api';
@@ -191,7 +192,7 @@ export function StaffAccountModal({ open, onClose, editing }: StaffAccountModalP
                 label="Mật khẩu"
                 type="password"
                 required
-                hint="Tối thiểu 8 ký tự, có chữ hoa và số"
+                hint={PASSWORD_POLICY_HINT}
                 value={form.password}
                 onChange={(event) => setForm({ ...form, password: event.target.value })}
               />

@@ -1,3 +1,4 @@
+import { PASSWORD_POLICY_HINT } from '@/utils/password-policy';
 import { FormEvent, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { branchesApi } from '@/api/branches.api';
@@ -454,7 +455,7 @@ export function EmployeesPage() {
                     required
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    hint="Tối thiểu 8 ký tự."
+                    hint={PASSWORD_POLICY_HINT}
                   />
                 </div>
               )}

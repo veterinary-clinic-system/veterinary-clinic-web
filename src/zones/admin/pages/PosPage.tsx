@@ -171,7 +171,7 @@ export function PosPage() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">Bán hàng tại quầy</h1>
-        <div className="w-56">
+        <div className="w-full sm:w-80" title={branchesQuery.data?.find((b) => b.id === branchId)?.branchName}>
           <Select
             value={branchId}
             onChange={(value) => {
@@ -331,7 +331,7 @@ export function PosPage() {
                       input.value = String(clamped);
                       if (clamped !== (view?.discountAmount ?? 0)) setDiscount.mutate(clamped);
                     }}
-                    className="w-32 rounded border border-border bg-surface py-1 pl-2 pr-6 text-right text-sm tabular-nums disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-muted disabled:opacity-70"
+                    className="w-32 rounded border border-foreground/30 bg-surface py-1 pl-2 pr-6 text-right text-sm tabular-nums shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:cursor-not-allowed disabled:border-foreground/20 disabled:bg-surface-muted disabled:text-muted"
                     aria-label="Giảm giá (đồng)"
                   />
                   <span
@@ -453,7 +453,7 @@ function ProductGrid({
             />
             <span
               title={product.itemName}
-              className="line-clamp-2 min-h-[2.75rem] w-full text-sm font-medium leading-snug [overflow-wrap:anywhere]"
+              className="line-clamp-2 h-[2.75em] w-full shrink-0 text-sm font-medium leading-snug [overflow-wrap:anywhere]"
             >
               {product.itemName}
             </span>

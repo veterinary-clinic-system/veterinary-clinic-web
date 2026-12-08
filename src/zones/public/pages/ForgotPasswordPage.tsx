@@ -1,3 +1,4 @@
+import { PASSWORD_POLICY_HINT, checkPasswordPolicy } from '@/utils/password-policy';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
@@ -124,10 +125,11 @@ export function ForgotPasswordPage() {
           label="Mật khẩu mới"
           type="password"
           autoComplete="new-password"
+          hint={PASSWORD_POLICY_HINT}
           error={resetForm.formState.errors.newPassword?.message}
           {...resetForm.register('newPassword', {
             required: 'Vui lòng nhập mật khẩu mới',
-            minLength: { value: 6, message: 'Mật khẩu phải có ít nhất 6 ký tự' },
+            validate: checkPasswordPolicy,
           })}
         />
         <Input

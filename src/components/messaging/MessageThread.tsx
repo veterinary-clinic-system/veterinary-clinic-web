@@ -25,7 +25,7 @@ import { useCall } from '@/components/calls/call-context';
 import { getErrorMessage } from '@/utils/errors';
 import { maskDeletedPhone, toVnDateKey } from '@/utils/format';
 import { appendMessageToCache } from './messaging-shared';
-import { formatDayDivider, formatMessageTime } from './messaging-format';
+import { formatDayDivider, formatMessageTime, keepLastWordTogether } from './messaging-format';
 
 const ACCEPTED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const ACCEPTED_IMAGE_TYPES = Array.from(ACCEPTED_IMAGE_MIME_TYPES).join(',');
@@ -173,6 +173,27 @@ export function MessageThread({ conversation, myUserId, viewer, basePath }: Mess
       stickToBottomRef.current = true;
     }
   }, [lastId, lastIsMine, messages.data?.pages.length]);
+
+  // Khi khung cuộn đổi chiều cao (thêm/bỏ dải ảnh đính kèm, bàn phím ảo, thẻ cuộc gọi...),
+  // giữ sát đáy nếu người dùng đang ở cuối cuộc trò chuyện để tin cuối không bị cắt.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    let lastHeight = el.clientHeight;
+    const content = el.firstElementChild;
+    const observer = new ResizeObserver(() => {
+      const heightChanged = el.clientHeight !== lastHeight;
+      lastHeight = el.clientHeight;
+      if (stickToBottomRef.current && keepOffsetRef.current === null) {
+        el.scrollTop = el.scrollHeight;
+      } else if (heightChanged && el.scrollHeight - el.scrollTop - el.clientHeight < 120) {
+        el.scrollTop = el.scrollHeight;
+      }
+    });
+    observer.observe(el);
+    if (content) observer.observe(content);
+    return () => observer.disconnect();
+  }, [conversationId, messages.isLoading]);
 
   function onScroll() {
     const el = scrollRef.current;
@@ -484,7 +505,9 @@ export function MessageThread({ conversation, myUserId, viewer, basePath }: Mess
                                 : 'border border-border bg-surface text-foreground',
                             )}
                           >
-                            <p className="whitespace-pre-wrap break-words">{message.body}</p>
+                            <p className="whitespace-pre-wrap break-words [text-wrap:pretty]">
+                              {keepLastWordTogether(message.body ?? '')}
+                            </p>
                             <p
                               className={cn(
                                 'mt-1 text-right text-base',

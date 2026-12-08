@@ -45,7 +45,13 @@ export function BranchesPage() {
           />
         ) : (
           <>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div
+              className={
+                pageItems.length >= 3
+                  ? 'grid gap-5 sm:grid-cols-2 lg:grid-cols-3'
+                  : 'grid gap-5 sm:grid-cols-2'
+              }
+            >
               {pageItems.map((branch) => (
                 <BranchCard key={branch.id} branch={branch} />
               ))}

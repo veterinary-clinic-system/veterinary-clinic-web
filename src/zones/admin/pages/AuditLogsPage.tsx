@@ -67,9 +67,9 @@ export function AuditLogsPage() {
     {
       key: 'actor',
       header: 'Người thực hiện',
-      width: '220px',
-      minWidth: '180px',
-      className: 'whitespace-nowrap',
+      width: '200px',
+      minWidth: '160px',
+      className: 'break-words',
       render: (row) =>
         row.actorUserId ? (
           <div>
@@ -84,8 +84,8 @@ export function AuditLogsPage() {
       key: 'action',
       header: 'Hành động',
       width: '160px',
-      minWidth: '140px',
-      className: 'whitespace-nowrap',
+      minWidth: '130px',
+      className: '[&_span]:whitespace-normal',
       render: (row) => (
         <Badge variant={SENSITIVE_ACTIONS.has(row.action) ? 'warning' : 'outline'}>
           {AUDIT_ACTION_LABEL_VI[row.action] ?? row.action}
@@ -95,9 +95,9 @@ export function AuditLogsPage() {
     {
       key: 'entityName',
       header: 'Đối tượng',
-      width: '180px',
-      minWidth: '160px',
-      className: 'whitespace-nowrap',
+      width: '160px',
+      minWidth: '140px',
+      className: 'break-words',
       render: (row) => (
         <div>
           <p className="font-medium text-foreground">{AUDIT_ENTITY_LABEL_VI[row.entityName] ?? row.entityName}</p>
@@ -110,16 +110,16 @@ export function AuditLogsPage() {
     {
       key: 'ipAddress',
       header: 'IP',
-      width: '130px',
-      minWidth: '110px',
+      width: '120px',
+      minWidth: '100px',
       className: 'whitespace-nowrap font-mono text-xs text-muted',
       render: (row) => row.ipAddress ?? '—',
     },
     {
       key: 'changes',
       header: '',
-      width: '110px',
-      minWidth: '90px',
+      width: '96px',
+      minWidth: '88px',
       align: 'right',
       className: 'whitespace-nowrap',
       render: (row) => (
@@ -184,7 +184,7 @@ export function AuditLogsPage() {
       </div>
 
       <Table
-        minWidth="980px"
+        minWidth="880px"
         columns={columns}
         data={logsQuery.data?.data ?? []}
         getRowId={(row) => row.id}

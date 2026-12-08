@@ -181,6 +181,9 @@ export interface AppointmentPaymentSummary {
   remainingAmount: number;
   paid: boolean;
   paidAt: string | null;
+  /** Tổng tiền đã hoàn (số dương). Có thể thiếu nếu backend cũ. */
+  refundedAmount?: number;
+  refundedAt?: string | null;
 }
 
 export interface Appointment {

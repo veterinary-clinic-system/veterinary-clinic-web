@@ -153,7 +153,15 @@ export function HomePage() {
             ) : branchesError ? (
               <SectionLoadError what="danh sách chi nhánh" onRetry={() => void refetchBranches()} />
             ) : (
-              <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div
+                className={
+                  featuredBranches.length >= 3
+                    ? 'mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3'
+                    : featuredBranches.length === 2
+                      ? 'mt-8 grid gap-5 sm:grid-cols-2'
+                      : 'mt-8 grid max-w-xl gap-5'
+                }
+              >
                 {featuredBranches.map((branch) => (
                   <BranchCard key={branch.id} branch={branch} />
                 ))}

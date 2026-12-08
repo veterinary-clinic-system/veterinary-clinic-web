@@ -1,4 +1,4 @@
-import { ChangeEvent, InputHTMLAttributes, forwardRef, useId } from 'react';
+import { ChangeEvent, FocusEvent, InputHTMLAttributes, forwardRef, useId } from 'react';
 import { normalizeNumericInputEvent } from '@/utils/numeric-input';
 import { FieldWrapper, cn, describedBy } from './utils';
 
@@ -12,7 +12,7 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label, error, hint, type = 'text', id, className, onChange, ...rest },
+  { label, error, hint, type = 'text', id, className, onChange, onBlur, ...rest },
   ref,
 ) {
   const generatedId = useId();
@@ -25,6 +25,21 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       normalizeNumericInputEvent(event);
     }
     onChange?.(event);
+  }
+
+  // Lưới an toàn: khi rời ô số, nếu DOM vẫn còn số 0 thừa đứng đầu ("005") thì chuẩn hóa
+  // và phát lại onChange để state đồng bộ (một số trình duyệt bỏ qua cập nhật khi gõ).
+  function handleBlur(event: FocusEvent<HTMLInputElement>) {
+    if (type === 'number') {
+      const before = event.currentTarget.value;
+      const normalized = normalizeNumericInputEvent(
+        event as unknown as ChangeEvent<HTMLInputElement>,
+      );
+      if (normalized !== before) {
+        onChange?.(event as unknown as ChangeEvent<HTMLInputElement>);
+      }
+    }
+    onBlur?.(event);
   }
 
   return (
@@ -43,6 +58,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           className,
         )}
         onChange={handleChange}
+        onBlur={handleBlur}
         {...rest}
       />
     </FieldWrapper>
