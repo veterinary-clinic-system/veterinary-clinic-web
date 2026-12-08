@@ -87,7 +87,7 @@ const WELCOME_MESSAGE: DisplayMessage = {
     '1. **Đánh giá sơ bộ sức khỏe**: mô tả triệu chứng, hoặc gửi ảnh/video của bé.\n' +
     '2. **Đặt lịch khám tự động**: em sẽ hỏi những thông tin còn thiếu rồi đặt lịch ngay.\n' +
     '3. **Lịch tiêm phòng, lịch tái khám**: tra cứu khi bạn đã đăng nhập.\n\n' +
-    'Xác nhận lịch hẹn, nhắc lịch tiêm và nhắc tái khám được gửi qua **Zalo** và **Gmail**.',
+    'Xác nhận lịch hẹn, nhắc lịch tiêm và nhắc tái khám được gửi qua **Gmail** và **thông báo trên app**.',
 };
 
 const SUGGESTED_QUESTIONS = [
@@ -148,7 +148,7 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-const CHANNEL_LABEL: Record<string, string> = { ZALO: 'Zalo', EMAIL: 'Gmail', SMS: 'SMS', PUSH: 'Thông báo app' };
+const CHANNEL_LABEL: Record<string, string> = { EMAIL: 'Gmail', SMS: 'SMS', PUSH: 'Thông báo app' };
 
 function BookingCard({ booking, notifications }: { booking: AiChatBooking; notifications: AiChatResponse['notifications'] }) {
   return (

@@ -54,7 +54,7 @@ export const PRIVACY_POLICY_SECTIONS: PrivacySection[] = [
       'Để vận hành dịch vụ, một phần dữ liệu được chuyển cho các nhà cung cấp sau, chỉ trong phạm vi cần thiết:',
     ],
     bullets: [
-      'Zalo (Zalo Notification Service) và dịch vụ email: gửi tin xác nhận, nhắc lịch và mã khôi phục mật khẩu tới số điện thoại/email của bạn.',
+      'Dịch vụ email (Gmail): gửi tin xác nhận, nhắc lịch và mã khôi phục mật khẩu tới email của bạn.',
       'Expo và Google Firebase Cloud Messaging: chuyển thông báo đẩy tới app trên điện thoại.',
       'Amazon Web Services (S3, CloudFront): lưu ảnh thú cưng, ảnh đại diện và ảnh gửi trong tin nhắn.',
       'Nhà cung cấp mô hình AI: xử lý nội dung bạn gửi cho trợ lý AI để trả lời. Không gửi kèm số điện thoại hay mật khẩu của bạn.',

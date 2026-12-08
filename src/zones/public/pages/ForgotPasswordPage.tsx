@@ -18,7 +18,7 @@ interface ResetValues {
   confirmPassword: string;
 }
 
-/** Quên mật khẩu: nhận mã 6 số qua Zalo/Gmail rồi đặt mật khẩu mới. */
+/** Quên mật khẩu: nhận mã 6 số qua Gmail rồi đặt mật khẩu mới. */
 export function ForgotPasswordPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -76,7 +76,7 @@ export function ForgotPasswordPage() {
     return (
       <AuthCard
         title="Quên mật khẩu"
-        description="Nhập số điện thoại đã đăng ký, chúng tôi sẽ gửi mã xác nhận qua Zalo (và Gmail nếu bạn có lưu email)."
+        description="Nhập số điện thoại đã đăng ký, chúng tôi sẽ gửi mã xác nhận tới Gmail đã lưu trong tài khoản. Nếu tài khoản chưa có email, vui lòng liên hệ chi nhánh để được hỗ trợ."
         footer={footer}
       >
         <form onSubmit={phoneForm.handleSubmit(onPhone)} className="space-y-4" noValidate>

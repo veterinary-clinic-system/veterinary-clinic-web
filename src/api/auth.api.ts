@@ -17,7 +17,7 @@ export const authApi = {
 
   logout: (refreshToken: string) => apiClient.post('/auth/logout', { refreshToken }),
 
-  /** Gửi mã khôi phục qua Zalo/Gmail; trả cùng một kết quả dù SĐT có tài khoản hay không. */
+  /** Gửi mã khôi phục qua Gmail đã đăng ký; trả cùng một kết quả dù SĐT có tài khoản hay không. */
   forgotPassword: (phone: string) =>
     apiClient
       .post<ForgotPasswordResult>('/auth/password/forgot', { phone })
