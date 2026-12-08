@@ -148,7 +148,7 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-const CHANNEL_LABEL: Record<string, string> = { EMAIL: 'Gmail', SMS: 'SMS', PUSH: 'Thông báo app' };
+const CHANNEL_LABEL: Record<string, string> = { EMAIL: 'Gmail', PUSH: 'Thông báo app' };
 
 function BookingCard({ booking, notifications }: { booking: AiChatBooking; notifications: AiChatResponse['notifications'] }) {
   return (
