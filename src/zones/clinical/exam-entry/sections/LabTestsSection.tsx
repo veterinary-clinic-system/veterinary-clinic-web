@@ -192,61 +192,76 @@ function LabTestRow({ test, readOnly }: { test: LabTestOrder; readOnly: boolean 
           }}
         >
           {rows.map((row, index) => (
-            <div
+            // Mỗi chỉ số là một khối 2 hàng có nhãn rõ ràng: trước đây 7 ô dồn trên 1 hàng
+            // trong khung hẹp nên chữ gợi ý bị cắt ("Gi", "Đơn", "Cậ", "Cờ: tự...").
+            <fieldset
               key={index}
-              className="grid grid-cols-1 gap-2 sm:grid-cols-[2fr_1fr_1fr_1fr_1fr_1.5fr_auto]"
+              className="grid grid-cols-2 gap-x-2 gap-y-2 rounded-lg border border-border bg-surface-muted/30 p-3 sm:grid-cols-4"
             >
-              <Input
-                placeholder="Chỉ số (WBC)"
-                value={row.parameter}
-                onChange={(e) => updateRow(setRows, index, { parameter: e.target.value })}
-              />
+              <legend className="sr-only">Chỉ số {index + 1}</legend>
+              <div className="col-span-2">
+                <Input
+                  label="Chỉ số"
+                  placeholder="VD: WBC, RBC, ALT"
+                  value={row.parameter}
+                  onChange={(e) => updateRow(setRows, index, { parameter: e.target.value })}
+                />
+              </div>
               <Input
                 type="number"
                 step="any"
-                placeholder="Giá trị"
+                label="Giá trị"
+                placeholder="VD: 11.4"
                 value={row.value}
                 onChange={(e) => updateRow(setRows, index, { value: e.target.value })}
               />
               <Input
-                placeholder="Đơn vị"
+                label="Đơn vị"
+                placeholder="VD: 10^9/L"
                 value={row.unit}
                 onChange={(e) => updateRow(setRows, index, { unit: e.target.value })}
               />
               <Input
                 type="number"
                 step="any"
-                placeholder="Cận dưới"
+                label="Cận dưới"
+                placeholder="Tối thiểu"
                 value={row.referenceMin}
                 onChange={(e) => updateRow(setRows, index, { referenceMin: e.target.value })}
               />
               <Input
                 type="number"
                 step="any"
-                placeholder="Cận trên"
+                label="Cận trên"
+                placeholder="Tối đa"
                 value={row.referenceMax}
                 onChange={(e) => updateRow(setRows, index, { referenceMax: e.target.value })}
               />
               <Select
+                label="Đánh giá"
                 value={row.flag}
                 onChange={(value) => updateRow(setRows, index, { flag: value })}
                 options={[
-                  { value: '', label: 'Cờ: tự tính' },
+                  { value: '', label: 'Tự tính theo cận' },
                   ...Object.values(LabResultFlag).map((flag) => ({
                     value: flag,
                     label: LAB_RESULT_FLAG_LABEL_VI[flag],
                   })),
                 ]}
               />
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setRows((prev) => prev.filter((_, i) => i !== index))}
-              >
-                Xóa
-              </Button>
-            </div>
+              <div className="flex items-end justify-end">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="text-danger hover:bg-danger/10"
+                  aria-label={`Xóa chỉ số ${index + 1}`}
+                  onClick={() => setRows((prev) => prev.filter((_, i) => i !== index))}
+                >
+                  Xóa
+                </Button>
+              </div>
+            </fieldset>
           ))}
 
           <Button
