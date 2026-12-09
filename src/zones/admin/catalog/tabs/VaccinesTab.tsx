@@ -287,11 +287,14 @@ export function VaccinesTab() {
               onChange={(e) => setForm({ ...form, doseCount: e.target.value })}
             />
             <Input
-              label="Khoảng cách giữa các mũi (ngày)"
+              // Nhãn ngắn để nằm 1 dòng, ô nhập thẳng hàng với "Số mũi của phác đồ"
+              // (nhãn dài trước đây xuống 2 dòng làm ô lệch thấp hơn).
+              label="Cách giữa 2 mũi (ngày)"
               type="number"
               min={1}
               value={form.intervalDays}
               onChange={(e) => setForm({ ...form, intervalDays: e.target.value })}
+              hint={missingInterval ? undefined : 'Bỏ trống nếu phác đồ chỉ có 1 mũi.'}
               error={missingInterval ? 'Phác đồ nhiều hơn một mũi phải khai khoảng cách.' : undefined}
             />
             <Input
