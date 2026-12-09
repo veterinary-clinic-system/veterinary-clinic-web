@@ -135,12 +135,17 @@ export const COMMON_SYMPTOM_LABEL_VI: Record<CommonSymptom, string> = {
 
 export enum PaymentMethod {
   CASH = 'CASH',
+  /** Ngừng nhận mới - chỉ còn để hiển thị dữ liệu cũ. */
   E_WALLET = 'E_WALLET',
-  
+  /** Ngừng nhận mới - chỉ còn để hiển thị dữ liệu cũ. */
   CREDIT_CARD = 'CREDIT_CARD',
+  /** Ngừng nhận mới - chỉ còn để hiển thị dữ liệu cũ. */
   BANK_TRANSFER = 'BANK_TRANSFER',
   QR = 'QR',
 }
+
+/** Phòng khám chỉ nhận tiền mặt tại quầy và quét mã QR (VietQR/SePay). */
+export const ACCEPTED_PAYMENT_METHODS: PaymentMethod[] = [PaymentMethod.CASH, PaymentMethod.QR];
 
 export enum InvoiceSource {
   CLINIC = 'CLINIC',

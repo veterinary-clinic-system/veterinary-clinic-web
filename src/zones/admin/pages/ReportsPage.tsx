@@ -6,7 +6,7 @@ import { reportsApi } from '@/api/reports.api';
 import { Button, DatePicker, PageHeader, Select, Tabs } from '@/components/basic';
 import type { TabItem } from '@/components/basic';
 import { useToast } from '@/components/basic/Toast';
-import { PaymentMethod } from '@/types/enums';
+import { ACCEPTED_PAYMENT_METHODS } from '@/types/enums';
 import {
   addVnDays,
   startOfVnMonth,
@@ -284,7 +284,7 @@ export function ReportsPage() {
                 onChange={setPaymentMethod}
                 options={[
                   { value: '', label: 'Tất cả' },
-                  ...Object.values(PaymentMethod).map((method) => ({
+                  ...ACCEPTED_PAYMENT_METHODS.map((method) => ({
                     value: method,
                     label: PAYMENT_METHOD_LABEL_VI[method],
                   })),

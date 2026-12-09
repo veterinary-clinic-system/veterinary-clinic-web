@@ -17,6 +17,7 @@ import {
 } from '@/components/basic';
 import { useAuth } from '@/context/AuthContext';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { ACCEPTED_PAYMENT_METHODS } from '@/types/enums';
 import { CartStatus, PaymentMethod, PaymentStatus, PosProduct } from '@/types/models';
 import { formatCurrency } from '@/utils/format';
 import { getErrorMessage } from '@/utils/errors';
@@ -496,18 +497,15 @@ function PaymentModal({
 }) {
   const toast = useToast();
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(PaymentMethod.CASH);
-  const [referenceCode, setReferenceCode] = useState('');
   const [invoiceId, setInvoiceId] = useState<string | null>(null);
   const [invoiceCode, setInvoiceCode] = useState('');
-  const usesSepay =
-    paymentMethod === PaymentMethod.BANK_TRANSFER || paymentMethod === PaymentMethod.QR;
+  const usesSepay = paymentMethod === PaymentMethod.QR;
 
   const checkout = useMutation({
     mutationFn: () =>
       posApi.checkout(cartId, {
         paymentMethod,
         amountPaid: usesSepay ? 0 : undefined,
-        referenceCode: usesSepay ? undefined : referenceCode.trim() || undefined,
       }),
     onSuccess: (result) => {
       setInvoiceId(result.invoice.id);
@@ -579,24 +577,11 @@ function PaymentModal({
           label="Phương thức thanh toán"
           value={paymentMethod}
           onChange={(value) => setPaymentMethod(value as PaymentMethod)}
-          options={Object.values(PaymentMethod).map((m) => ({
+          options={ACCEPTED_PAYMENT_METHODS.map((m) => ({
             value: m,
             label: PAYMENT_METHOD_LABEL_VI[m],
           }))}
         />
-        {!usesSepay && paymentMethod !== PaymentMethod.CASH && (
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="text-muted">Mã giao dịch đã thu bên ngoài</span>
-            <input
-              value={referenceCode}
-              onChange={(e) => setReferenceCode(e.target.value)}
-              className="rounded border border-border bg-surface px-3 py-2 text-sm"
-            />
-            <span className="text-xs text-muted">
-              Dùng cho giao dịch thẻ/ví đã hoàn tất trên thiết bị hoặc ứng dụng khác.
-            </span>
-          </label>
-        )}
         {usesSepay && (
           <p className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm text-foreground">
             Sau khi tạo hóa đơn, hệ thống sẽ hiển thị VietQR và tự xác nhận khi SePay gửi webhook

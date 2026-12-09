@@ -25,21 +25,14 @@ function getPaymentOptions(): ReadonlyArray<{
   detail: string;
 }> {
   return [
+    // Phòng khám chỉ nhận 2 phương thức: tiền mặt và quét mã QR (VietQR, tự xác nhận).
     { value: PaymentMethod.CASH, icon: 'banknote', title: 'Tiền mặt', detail: 'Thu trực tiếp tại quầy' },
-    {
-      value: PaymentMethod.BANK_TRANSFER,
-      icon: 'landmark',
-      title: 'Chuyển khoản',
-      detail: 'VietQR · xác nhận tự động',
-    },
     {
       value: PaymentMethod.QR,
       icon: 'qr-code',
       title: 'Quét mã QR',
-      detail: 'Quét bằng ứng dụng ngân hàng',
+      detail: 'VietQR · ngân hàng xác nhận tự động',
     },
-    { value: PaymentMethod.CREDIT_CARD, icon: 'credit-card', title: 'Thẻ', detail: 'Ghi nhận tại quầy' },
-    { value: PaymentMethod.E_WALLET, icon: 'wallet', title: 'Ví điện tử', detail: 'Ghi nhận tại quầy' },
   ];
 }
 
@@ -48,7 +41,6 @@ export function InvoiceDetailPage() {
   const queryClient = useQueryClient();
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(PaymentMethod.CASH);
   const [amount, setAmount] = useState('');
-  const [referenceCode, setReferenceCode] = useState('');
 
   const invoiceQuery = useQuery({
     queryKey: ['invoice', id],
@@ -67,13 +59,11 @@ export function InvoiceDetailPage() {
       billingApi.pay(id!, {
         paymentMethod,
         amount: amount.trim() === '' ? undefined : Number(amount),
-        referenceCode: referenceCode.trim() || undefined,
       }),
     onSuccess: (updated) => {
       queryClient.setQueryData(['invoice', id], updated);
       queryClient.invalidateQueries({ queryKey: ['invoice-payments', id] });
       setAmount('');
-      setReferenceCode('');
     },
   });
 
@@ -111,8 +101,7 @@ export function InvoiceDetailPage() {
     outstanding > 0 &&
     invoice.status !== InvoiceStatus.CANCELLED &&
     invoice.status !== InvoiceStatus.REFUNDED;
-  const usesSepay =
-    paymentMethod === PaymentMethod.BANK_TRANSFER || paymentMethod === PaymentMethod.QR;
+  const usesSepay = paymentMethod === PaymentMethod.QR;
 
   return (
     <div className="flex flex-col gap-6">
@@ -286,10 +275,7 @@ export function InvoiceDetailPage() {
         {canPay && (
           <div className="payment-method-grid">
             {getPaymentOptions().map((option) => {
-              const disabled =
-                (option.value === PaymentMethod.BANK_TRANSFER ||
-                  option.value === PaymentMethod.QR) &&
-                paidAmount > 0;
+              const disabled = option.value === PaymentMethod.QR && paidAmount > 0;
               return (
                 <button
                   key={option.value}
@@ -337,15 +323,6 @@ export function InvoiceDetailPage() {
                 onChange={(e) => setAmount(normalizeNumericInputEvent(e))}
                 placeholder={String(outstanding)}
                 className="w-40 rounded border border-border bg-surface px-3 py-2 text-sm tabular-nums"
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted">Mã giao dịch</span>
-              <input
-                value={referenceCode}
-                onChange={(e) => setReferenceCode(e.target.value)}
-                placeholder="UNC / mã VNPay"
-                className="w-48 rounded border border-border bg-surface px-3 py-2 text-sm"
               />
             </label>
             <Button type="submit" loading={payMutation.isPending}>
