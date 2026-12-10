@@ -148,7 +148,7 @@ export function FollowUpSection({
           }}
           placeholder={freeSlots.length > 0 ? 'Chọn giờ' : '—'}
           disabled={freeSlots.length === 0}
-          hint={slotHint}
+          aria-describedby={slotHint ? 'followup-slot-hint' : undefined}
           options={freeSlots.map((slot) => ({
             value: slot.startAt,
             label: `${formatTime(slot.startAt)}`,
@@ -162,6 +162,13 @@ export function FollowUpSection({
           Đặt lịch tái khám
         </Button>
       </form>
+      {/* Gợi ý đặt dưới cả hàng thay vì trong ô "Giờ khám": nếu nằm trong ô, ô đó cao hơn các ô
+          khác và bị lệch lên khi căn đáy (items-end). */}
+      {slotHint && (
+        <p id="followup-slot-hint" className="mt-2 text-sm text-muted">
+          {slotHint}
+        </p>
+      )}
       {followUpMutation.isSuccess && followUpMutation.data && (
         <p className="mt-2 text-sm text-success">
           Đã đặt lịch tái khám —{' '}
