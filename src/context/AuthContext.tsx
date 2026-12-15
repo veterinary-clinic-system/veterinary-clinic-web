@@ -23,7 +23,7 @@ interface AuthContextValue {
     phone: string;
     password: string;
     fullName: string;
-    email?: string;
+    email: string;
   }) => Promise<void>;
   logout: () => Promise<void>;
 }

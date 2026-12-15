@@ -14,8 +14,8 @@ export interface OwnerProfile {
 
 export interface UpdateOwnerProfilePayload {
   fullName?: string;
-  /** Chuỗi rỗng = bỏ email. */
-  email?: string | null;
+  /** Bắt buộc có email (kênh nhận OTP mật khẩu) - không gửi rỗng. */
+  email?: string;
   dateOfBirth?: string | null;
   address?: string | null;
   avatarUrl?: string;
@@ -26,9 +26,6 @@ export const accountApi = {
 
   updateProfile: (payload: UpdateOwnerProfilePayload) =>
     apiClient.patch<OwnerProfile>('/users/me', payload).then((r) => r.data),
-
-  changePassword: (currentPassword: string, newPassword: string) =>
-    apiClient.patch('/users/me/password', { currentPassword, newPassword }),
 
   /** Ẩn danh hóa tài khoản; hồ sơ khám của các bé vẫn được phòng khám lưu giữ. */
   deleteAccount: (password: string) => apiClient.post('/users/me/delete', { password }),

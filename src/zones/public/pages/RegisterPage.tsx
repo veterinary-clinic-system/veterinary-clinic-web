@@ -41,7 +41,7 @@ export function RegisterPage() {
         phone: values.phone.trim(),
         password: values.password,
         fullName: values.fullName.trim(),
-        email: values.email.trim() || undefined,
+        email: values.email.trim().toLowerCase(),
       });
       const target = from ? `${from.pathname}${from.search ?? ''}` : '/my/pets';
       navigate(target, { replace: true });
@@ -85,11 +85,13 @@ export function RegisterPage() {
         />
 
         <Input
-          label="Email (không bắt buộc)"
+          label="Email"
+          hint="Dùng để nhận mã OTP khi quên hoặc đổi mật khẩu."
           type="email"
           autoComplete="email"
           error={errors.email?.message}
           {...register('email', {
+            required: 'Vui lòng nhập email',
             pattern: { value: /^\S+@\S+\.\S+$/, message: 'Email không hợp lệ' },
           })}
         />

@@ -3,6 +3,9 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { authApi } from '@/api/auth.api';
+import { tokenStore } from '@/api/token-store';
+import { STAFF_ROLES } from '@/types/enums';
+import { decodeAccessToken } from '@/utils/jwt';
 import { Alert, Button, Input } from '@/components/basic';
 import { useAuth } from '@/context/AuthContext';
 import { getErrorMessage } from '@/utils/errors';
@@ -18,7 +21,7 @@ interface ResetValues {
   confirmPassword: string;
 }
 
-/** Quên mật khẩu: nhận mã 6 số qua Gmail rồi đặt mật khẩu mới. */
+/** Quên mật khẩu: nhập SĐT hoặc email, nhận mã OTP 6 số qua email rồi đặt mật khẩu mới. */
 export function ForgotPasswordPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -56,8 +59,16 @@ export function ForgotPasswordPage() {
         code: values.code.trim(),
         newPassword: values.newPassword,
       });
+      // Đăng nhập dùng SĐT: nếu người dùng nhập email thì về trang đăng nhập.
+      if (phone.includes('@')) {
+        navigate('/login', { replace: true, state: { passwordReset: true } });
+        return;
+      }
       await login(phone, values.newPassword);
-      navigate('/my/pets', { replace: true });
+      const token = tokenStore.getAccessToken();
+      const payload = token ? decodeAccessToken(token) : null;
+      const isStaff = !!payload && STAFF_ROLES.includes(payload.role);
+      navigate(isStaff ? '/staff' : '/my/pets', { replace: true });
     } catch (error) {
       setServerError(getErrorMessage(error, 'Không đặt lại được mật khẩu. Vui lòng thử lại.'));
     }
@@ -76,17 +87,22 @@ export function ForgotPasswordPage() {
     return (
       <AuthCard
         title="Quên mật khẩu"
-        description="Nhập số điện thoại đã đăng ký, chúng tôi sẽ gửi mã xác nhận tới Gmail đã lưu trong tài khoản. Nếu tài khoản chưa có email, vui lòng liên hệ chi nhánh để được hỗ trợ."
+        description="Nhập số điện thoại hoặc email đã đăng ký, chúng tôi sẽ gửi mã OTP tới email của tài khoản. Nếu tài khoản chưa có email, vui lòng liên hệ chi nhánh để được hỗ trợ."
         footer={footer}
       >
         <form onSubmit={phoneForm.handleSubmit(onPhone)} className="space-y-4" noValidate>
           <Input
-            label="Số điện thoại"
-            type="tel"
-            autoComplete="tel"
+            label="Số điện thoại hoặc email"
+            autoComplete="username"
             autoFocus
             error={phoneForm.formState.errors.phone?.message}
-            {...phoneForm.register('phone', { required: 'Vui lòng nhập số điện thoại' })}
+            {...phoneForm.register('phone', {
+              required: 'Vui lòng nhập số điện thoại hoặc email',
+              validate: (value) =>
+                /^0\d{9}$/.test(value.trim()) ||
+                /^\S+@\S+\.\S+$/.test(value.trim()) ||
+                'Nhập số điện thoại 10 số hoặc email hợp lệ',
+            })}
           />
           {serverError && <Alert tone="danger">{serverError}</Alert>}
           <Button type="submit" fullWidth size="lg" loading={phoneForm.formState.isSubmitting}>
@@ -100,7 +116,7 @@ export function ForgotPasswordPage() {
   return (
     <AuthCard
       title="Đặt mật khẩu mới"
-      description={`Nếu ${phone} đã đăng ký, mã 6 số vừa được gửi tới bạn. Mã có hiệu lực trong 10 phút.`}
+      description={`Nếu ${phone} đã đăng ký, mã OTP 6 số vừa được gửi tới email của tài khoản. Mã có hiệu lực trong 10 phút.`}
       footer={footer}
     >
       <form onSubmit={resetForm.handleSubmit(onReset)} className="space-y-4" noValidate>
@@ -143,7 +159,7 @@ export function ForgotPasswordPage() {
         />
         {serverError && <Alert tone="danger">{serverError}</Alert>}
         <Button type="submit" fullWidth size="lg" loading={resetForm.formState.isSubmitting}>
-          Đặt mật khẩu và đăng nhập
+          {phone.includes('@') ? 'Đặt mật khẩu mới' : 'Đặt mật khẩu và đăng nhập'}
         </Button>
       </form>
 
@@ -169,7 +185,7 @@ export function ForgotPasswordPage() {
             setResent(false);
           }}
         >
-          Đổi số điện thoại
+          Nhập lại SĐT/email
         </button>
       </p>
     </AuthCard>

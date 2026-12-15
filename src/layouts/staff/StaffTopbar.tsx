@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { branchesApi } from '@/api/branches.api';
 import { Avatar, Breadcrumb, DropdownMenu, Icon, cn } from '@/components/basic';
@@ -15,6 +15,7 @@ export interface StaffTopbarProps {
 
 export function StaffTopbar({ onOpenMobileNav }: StaffTopbarProps) {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const crumbs = useBreadcrumbs();
 
   const branchesQuery = useQuery({
@@ -79,6 +80,12 @@ export function StaffTopbar({ onOpenMobileNav }: StaffTopbarProps) {
         <DropdownMenu
           items={[
             { id: 'branch', label: `Chi nhánh: ${branchName}`, icon: 'building', disabled: true },
+            {
+              id: 'account',
+              label: 'Đổi mật khẩu',
+              icon: 'user',
+              onSelect: () => navigate('/staff/account'),
+            },
             { id: 'logout', label: 'Đăng xuất', icon: 'logout', onSelect: () => void logout() },
           ]}
           trigger={({ ref, onClick, ...aria }) => (

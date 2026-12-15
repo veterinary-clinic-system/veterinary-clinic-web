@@ -19,6 +19,10 @@ const StaffHomePage = lazy(() =>
   import('./StaffHomePage').then((m) => ({ default: m.StaffHomePage })),
 );
 
+const StaffAccountPage = lazy(() =>
+  import('./StaffAccountPage').then((m) => ({ default: m.StaffAccountPage })),
+);
+
 export function AppRoutes() {
   return (
     
@@ -35,6 +39,7 @@ export function AppRoutes() {
         <Route element={<RequireAuth allow={STAFF_ROLES} />}>
           <Route element={<StaffLayout />}>
             <Route path="/staff" element={<StaffHomePage />} />
+            <Route path="/staff/account" element={<StaffAccountPage />} />
             {clinicalRoutes()}
             {adminRoutes()}
           </Route>

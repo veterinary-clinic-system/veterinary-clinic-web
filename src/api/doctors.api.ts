@@ -65,8 +65,6 @@ export const doctorsApi = {
 
 export const usersApi = {
   me: () => apiClient.get<StaffUser>('/users/me').then((r) => r.data),
-  updatePassword: (currentPassword: string, newPassword: string) =>
-    apiClient.patch('/users/me/password', { currentPassword, newPassword }),
   list: (params: { page?: number; limit?: number; role?: string; branchId?: string }) =>
     apiClient.get<PaginatedResult<StaffUser>>('/users', { params }).then((r) => r.data),
   create: (payload: Record<string, unknown>) =>

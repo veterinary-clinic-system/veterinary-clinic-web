@@ -17,6 +17,7 @@ interface LoginFormValues {
 
 interface LocationState {
   from?: { pathname: string; search?: string };
+  passwordReset?: boolean;
 }
 
 export function LoginPage() {
@@ -32,6 +33,7 @@ export function LoginPage() {
   } = useForm<LoginFormValues>();
 
   const from = (location.state as LocationState | null)?.from;
+  const passwordReset = !!(location.state as LocationState | null)?.passwordReset;
 
   const onSubmit = async (values: LoginFormValues) => {
     setServerError(null);
@@ -90,7 +92,9 @@ export function LoginPage() {
           </Link>
         </p>
 
-        {}
+        {passwordReset && !serverError && (
+          <Alert tone="success">Đã đặt mật khẩu mới. Đăng nhập bằng số điện thoại và mật khẩu mới.</Alert>
+        )}
         {serverError && <Alert tone="danger">{serverError}</Alert>}
 
         <Button type="submit" fullWidth size="lg" loading={isSubmitting}>

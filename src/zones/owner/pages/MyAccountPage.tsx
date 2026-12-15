@@ -1,7 +1,5 @@
-import { PASSWORD_POLICY_HINT, checkPasswordPolicy } from '@/utils/password-policy';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { isAxiosError } from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { accountApi, OwnerProfile } from '@/api/account.api';
@@ -18,6 +16,7 @@ import {
   Skeleton,
   useToast,
 } from '@/components/basic';
+import { ChangePasswordCard } from '@/components/ChangePasswordCard';
 import { ImageUpload } from '@/components/ImageUpload';
 import { QueryErrorState } from '@/components/QueryErrorState';
 import { useAuth } from '@/context/AuthContext';
@@ -31,11 +30,6 @@ interface ProfileValues {
   address: string;
 }
 
-interface PasswordValues {
-  currentPassword: string;
-  newPassword: string;
-  confirmPassword: string;
-}
 
 const today = () => todayLocalIso();
 
@@ -56,7 +50,7 @@ function ProfileCard({ profile }: { profile: OwnerProfile }) {
     mutationFn: (values: ProfileValues) =>
       accountApi.updateProfile({
         fullName: values.fullName.trim(),
-        email: values.email.trim() || null,
+        email: values.email.trim().toLowerCase(),
         dateOfBirth: values.dateOfBirth || null,
         address: values.address.trim() || null,
         avatarUrl,
@@ -103,9 +97,10 @@ function ProfileCard({ profile }: { profile: OwnerProfile }) {
             label="Email"
             type="email"
             autoComplete="email"
-            hint="Nhận xác nhận lịch hẹn và mã khôi phục mật khẩu qua Gmail."
+            hint="Nhận xác nhận lịch hẹn và mã OTP khi quên hoặc đổi mật khẩu."
             error={form.formState.errors.email?.message}
             {...form.register('email', {
+              required: 'Vui lòng nhập email',
               pattern: { value: /^\S+@\S+\.\S+$/, message: 'Email không đúng định dạng' },
             })}
           />
@@ -130,72 +125,6 @@ function ProfileCard({ profile }: { profile: OwnerProfile }) {
           )}
           <Button type="submit" loading={mutation.isPending}>
             Lưu thay đổi
-          </Button>
-        </form>
-      </CardBody>
-    </Card>
-  );
-}
-
-function PasswordCard() {
-  const toast = useToast();
-  const form = useForm<PasswordValues>();
-  const mutation = useMutation({
-    mutationFn: (values: PasswordValues) =>
-      accountApi.changePassword(values.currentPassword, values.newPassword),
-    onSuccess: () => {
-      form.reset();
-      toast.show('Đã đổi mật khẩu', 'success');
-    },
-  });
-
-  return (
-    <Card as="section">
-      <CardHeader>
-        <CardTitle as="h2">Đổi mật khẩu</CardTitle>
-      </CardHeader>
-      <CardBody>
-        <form
-          onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
-          className="space-y-4"
-          noValidate
-        >
-          <Input
-            label="Mật khẩu hiện tại"
-            type="password"
-            autoComplete="current-password"
-            error={form.formState.errors.currentPassword?.message}
-            {...form.register('currentPassword', { required: 'Vui lòng nhập mật khẩu hiện tại' })}
-          />
-          <Input
-            label="Mật khẩu mới"
-            type="password"
-            autoComplete="new-password"
-            hint={PASSWORD_POLICY_HINT}
-            error={form.formState.errors.newPassword?.message}
-            {...form.register('newPassword', {
-              required: 'Vui lòng nhập mật khẩu mới',
-              validate: checkPasswordPolicy,
-            })}
-          />
-          <Input
-            label="Nhập lại mật khẩu mới"
-            type="password"
-            autoComplete="new-password"
-            error={form.formState.errors.confirmPassword?.message}
-            {...form.register('confirmPassword', {
-              validate: (value, all) => value === all.newPassword || 'Mật khẩu nhập lại không khớp',
-            })}
-          />
-          {mutation.isError && (
-            <Alert tone="danger">
-              {isAxiosError(mutation.error) && mutation.error.response?.status === 401
-                ? 'Mật khẩu hiện tại không đúng.'
-                : getErrorMessage(mutation.error, 'Không đổi được mật khẩu.')}
-            </Alert>
-          )}
-          <Button type="submit" variant="secondary" loading={mutation.isPending}>
-            Đổi mật khẩu
           </Button>
         </form>
       </CardBody>
@@ -309,7 +238,7 @@ export function MyAccountPage() {
         <ProfileCard profile={profile.data} />
       ) : null}
 
-      <PasswordCard />
+      <ChangePasswordCard />
       <DeleteAccountCard />
     </div>
   );

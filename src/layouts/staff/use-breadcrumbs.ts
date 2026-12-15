@@ -6,6 +6,7 @@ const LEAF_LABELS: Record<string, string> = {
   exam: 'Phiếu khám',
   alerts: 'Cảnh báo kho',
   due: 'Nhắc lịch tiêm',
+  account: 'Tài khoản của tôi',
 };
 
 function isIdSegment(segment: string): boolean {
